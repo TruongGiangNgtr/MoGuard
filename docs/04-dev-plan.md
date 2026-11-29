@@ -1,4 +1,4 @@
-# Kế hoạch dev – Guardian
+# Kế hoạch dev – MoGuard
 
 > Kế hoạch thực thi cho phần backend và frontend, lập ngày 29/11/2026. Tài liệu này chỉ nêu thứ tự làm và điều kiện hoàn thành, không định nghĩa luật nghiệp vụ, dữ liệu hay API. Khi lệch với [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md) hoặc [03 · API Contract](03-api-contract.md), các tài liệu đó đúng.
 >

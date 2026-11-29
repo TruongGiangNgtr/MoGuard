@@ -6,7 +6,7 @@
 
 ### 1.1 Mục đích
 
-Tài liệu này mô tả chính xác hệ thống Guardian phải làm gì trong bản dự thi MoMo Tech Contest 2026, để backend, frontend và Risk Engine làm song song trên cùng một cách hiểu. Bối cảnh, lý do và định vị sản phẩm nằm ở [00 · Tổng quan](00-overview.md).
+Tài liệu này mô tả chính xác hệ thống MoGuard phải làm gì trong bản dự thi MoMo Tech Contest 2026, để backend, frontend và Risk Engine làm song song trên cùng một cách hiểu. Bối cảnh, lý do và định vị sản phẩm nằm ở [00 · Tổng quan](00-overview.md).
 
 ### 1.2 Phạm vi bản dự thi
 

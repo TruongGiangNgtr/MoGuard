@@ -1,14 +1,14 @@
-# Guardian – Tổng quan dự án
+# MoGuard – Tổng quan dự án
 
-> **Source of truth của dự án Guardian là thư mục `docs/` trong repo này** (chuyển từ Notion ngày 29/11/2026). Mọi quyết định, thay đổi kiến trúc, phân công và tiến độ cập nhật tại đây trước. Bản ý tưởng đã chốt ngày 29/11/2026.
+> **Source of truth của dự án MoGuard là thư mục `docs/` trong repo này** (chuyển từ Notion ngày 29/11/2026). Mọi quyết định, thay đổi kiến trúc, phân công và tiến độ cập nhật tại đây trước. Bản ý tưởng đã chốt ngày 29/11/2026.
 
-Guardian là lớp phanh AI cho luồng chuyển tiền của ví điện tử và ngân hàng: AI hiểu thói quen chuyển tiền của từng người với từng người nhận, chỉ lên tiếng khi có điều bất thường, và cho người thân đã được chọn từ trước cùng xác nhận các giao dịch rủi ro cao. Dự thi MoMo Tech Contest 2026, hạn nộp bài 23:59:59 ngày 03/12/2026.
+MoGuard là lớp phanh AI cho luồng chuyển tiền của ví điện tử và ngân hàng: AI hiểu thói quen chuyển tiền của từng người với từng người nhận, chỉ lên tiếng khi có điều bất thường, và cho người thân đã được chọn từ trước cùng xác nhận các giao dịch rủi ro cao. Dự thi MoMo Tech Contest 2026, hạn nộp bài 23:59:59 ngày 03/12/2026.
 
 **Tài liệu dự án:** [01 · SRS](01-srs.md) (nguồn chuẩn cho mọi luật nghiệp vụ và con số; khi trang này và SRS khác nhau, SRS đúng) · [02 · Data Model & Persona](02-data-model-persona.md) · [03 · API Contract](03-api-contract.md)
 
 ## 1. Bối cảnh cuộc thi
 
-**Đề bài:** "Imagine the Future Workspace – Human Centered, AI Powered". Guardian thuộc chủ đề **Chống lừa đảo** và **Trợ lý thanh toán**. Đội đã đăng ký thành công.
+**Đề bài:** "Imagine the Future Workspace – Human Centered, AI Powered". MoGuard thuộc chủ đề **Chống lừa đảo** và **Trợ lý thanh toán**. Đội đã đăng ký thành công.
 
 **Yêu cầu bắt buộc của BTC:**
 
@@ -20,7 +20,7 @@ Guardian là lớp phanh AI cho luồng chuyển tiền của ví điện tử v
 
 **Tiêu chí chấm** (thể lệ không công bố trọng số):
 
-| Tiêu chí | Guardian đáp ứng bằng |
+| Tiêu chí | MoGuard đáp ứng bằng |
 | --- | --- |
 | Sáng tạo | Ngưỡng do AI đề xuất theo từng người nhận; AI xác minh tình huống; người thân xác nhận dựa trên pre-commitment lúc tỉnh táo |
 | Chất lượng và hoàn thiện | Ví giả lập với các persona và kịch bản có sẵn, khoảng chờ người thân rút gọn còn 1 phút cho demo |
@@ -40,9 +40,9 @@ Phần lớn vụ lừa đảo kết thúc bằng một lệnh chuyển tiền, 
 
 **Định vị so với thị trường:**
 
-| Hệ thống hiện có | Cách làm | Guardian khác ở đâu |
+| Hệ thống hiện có | Cách làm | MoGuard khác ở đâu |
 | --- | --- | --- |
-| MoMo | Gắn nhãn tài khoản người nhận 3 màu (An toàn / Cần cân nhắc / Nguy cơ), dữ liệu từ danh sách cơ quan nhà nước, phản ánh người dùng và AI ([nguồn](https://www.momo.vn/tin-tuc/thong-bao/momo-co-chuc-nang-giup-ban-nhan-biet-muc-do-an-8058)) | Guardian nhìn vào hành vi của **người chuyển**, không chấm điểm người nhận |
+| MoMo | Gắn nhãn tài khoản người nhận 3 màu (An toàn / Cần cân nhắc / Nguy cơ), dữ liệu từ danh sách cơ quan nhà nước, phản ánh người dùng và AI ([nguồn](https://www.momo.vn/tin-tuc/thong-bao/momo-co-chuc-nang-giup-ban-nhan-biet-muc-do-an-8058)) | MoGuard nhìn vào hành vi của **người chuyển**, không chấm điểm người nhận |
 | Ngân hàng qua SIMO/NAPAS/A05 | Đối chiếu tài khoản người nhận với danh sách nghi ngờ, cảnh báo hoặc chặn ([nguồn](https://cafef.vn/chuyen-tien-thay-canh-bao-do-day-la-viec-can-lam-ngay-lap-tuc-188261104190434579.chn)) | Bổ sung, không trùng: bắt được cả tài khoản lừa đảo chưa có trong danh sách |
 | Monzo (Anh) – Trusted Contacts | Tối đa 3 người tin cậy xem giao dịch lớn, ý kiến của họ không chặn giao dịch ([nguồn](https://monzo.com/help/account-security/trustedcontacts)) | Có thêm lớp AI xác minh trước khi phải làm phiền người thân; người thân từ chối thì hủy giao dịch |
 
@@ -50,7 +50,7 @@ Câu pitch: *"AI hiểu thói quen chuyển tiền của bạn với từng ngư
 
 ## 3. Kiến trúc tổng quan
 
-Guardian là một dịch vụ API: ví gọi API trước khi chuyển tiền, API trả về trạng thái, lý do và bước tiếp theo. Trong bài dự thi, đội tự làm một ví giả lập để giám khảo trải nghiệm.
+MoGuard là một dịch vụ API: ví gọi API trước khi chuyển tiền, API trả về trạng thái, lý do và bước tiếp theo. Trong bài dự thi, đội tự làm một ví giả lập để giám khảo trải nghiệm.
 
 ```mermaid
 flowchart TB
@@ -269,7 +269,7 @@ Chờ tối đa đến 15:05. Người thân có thể gọi cho bạn để h�
 **6. Yêu cầu xác nhận (người thân)**
 
 ```text
-[Guardian] Bà Nguyễn Thị Lan cần bạn xác nhận giao dịch
+[MoGuard] Bà Nguyễn Thị Lan cần bạn xác nhận giao dịch
 Số tiền: 50.000.000đ
 Người nhận: TRAN VAN B · VCB •••• 6789 (lần đầu chuyển)
 Lý do cần xác nhận:
@@ -279,7 +279,7 @@ Hãy GỌI cho Bà Lan để hỏi rõ trước khi quyết định.
 [Duyệt]  [Từ chối]      Hết hạn: 15:05
 ```
 
-SMS dự phòng (định hướng tương lai, không link): `Guardian: Ba Nguyen Thi Lan dang chuyen 50.000.000d can ban xac nhan. Hay goi cho Ba Lan truoc. Mo ung dung vi de Duyet/Tu choi. Khong cung cap ma OTP cho bat ky ai.`
+SMS dự phòng (định hướng tương lai, không link): `MoGuard: Ba Nguyen Thi Lan dang chuyen 50.000.000d can ban xac nhan. Hay goi cho Ba Lan truoc. Mo ung dung vi de Duyet/Tu choi. Khong cung cap ma OTP cho bat ky ai.`
 
 **7. Kết quả**
 
@@ -298,14 +298,14 @@ Người thân sẽ được thông báo về giao dịch này.
 **9. Đã tự xác nhận (người thân)**
 
 ```text
-[Guardian] Bà Nguyễn Thị Lan đã tự xác nhận giao dịch 50.000.000đ đến TRAN VAN B · VCB •••• 6789 lúc 15:07.
+[MoGuard] Bà Nguyễn Thị Lan đã tự xác nhận giao dịch 50.000.000đ đến TRAN VAN B · VCB •••• 6789 lúc 15:07.
 Nếu thấy bất thường, hãy liên hệ Bà Lan ngay.
 ```
 
 **10. Yêu cầu giảm bảo vệ (người thân)**
 
 ```text
-[Guardian] Bà Nguyễn Thị Lan muốn TẮT chế độ Chuyển tiền an toàn
+[MoGuard] Bà Nguyễn Thị Lan muốn TẮT chế độ Chuyển tiền an toàn
 Kẻ gian thường yêu cầu nạn nhân tắt tính năng bảo vệ. Hãy gọi cho Bà Lan trước khi đồng ý.
 Nếu không ai phản hồi, thay đổi có hiệu lực sau 48 giờ (lúc 14:05, 01/12).
 [Đồng ý]  [Không đồng ý]
@@ -314,7 +314,7 @@ Nếu không ai phản hồi, thay đổi có hiệu lực sau 48 giờ (lúc 14
 **11. Lời mời**
 
 ```text
-[Guardian] Bà Nguyễn Thị Lan mời bạn làm người thân bảo vệ
+[MoGuard] Bà Nguyễn Thị Lan mời bạn làm người thân bảo vệ
 Khi Bà Lan có giao dịch rủi ro cao, bạn sẽ nhận yêu cầu xác nhận kèm thông tin giao dịch.
 Bạn không thể tự chuyển tiền hay xem số dư của Bà Lan.
 [Chấp nhận]  [Từ chối]

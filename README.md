@@ -1,6 +1,6 @@
-# Guardian – Lớp phanh giao dịch chống lừa đảo
+# MoGuard – Lớp phanh giao dịch chống lừa đảo
 
-Guardian là lớp phanh AI cho luồng chuyển tiền của ví điện tử và ngân hàng: AI hiểu thói quen chuyển tiền của từng người với từng người nhận, chỉ lên tiếng khi có điều bất thường, và cho người thân đã được chọn từ trước cùng xác nhận các giao dịch rủi ro cao.
+MoGuard là lớp phanh AI cho luồng chuyển tiền của ví điện tử và ngân hàng: AI hiểu thói quen chuyển tiền của từng người với từng người nhận, chỉ lên tiếng khi có điều bất thường, và cho người thân đã được chọn từ trước cùng xác nhận các giao dịch rủi ro cao.
 
 Dự thi **MoMo Tech Contest 2026**. Repo để **private** đến khi kết thúc cuộc thi (thể lệ Điều 28.6: không chia sẻ mã nguồn bài dự thi cho đội khác trong thời gian thi).
 
