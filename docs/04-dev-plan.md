@@ -18,7 +18,7 @@
 | Phase | Nội dung | Dự kiến | Trạng thái |
 | --- | --- | --- | --- |
 | 0 | Nền tảng, database và deploy | Sáng 30/11 | Xong (30/11) |
-| 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Chưa làm |
+| 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Đang làm (backend xong, còn web, `data/`, Risk Engine) |
 | 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Chưa làm |
 | 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Chưa làm |
 | 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Chưa làm |
@@ -66,6 +66,23 @@
 **Xong khi:** đăng nhập LAN / 111111 thấy đúng số dư; tài khoản mới đăng ký có 100.000.000đ; Risk Engine có URL công khai và backend gọi được `/internal/v1/health`.
 
 **Phụ thuộc:** `data/` và hướng dẫn deploy engine của Triển (M1). Ngưỡng của persona do Risk Engine tính từ lịch sử seed ([Data Model mục 8.1](02-data-model-persona.md#81-tổng-quan)): cần hỏi Triển ngưỡng có sẵn trong `data/` hay backend phải gọi `/internal/v1/thresholds/suggest` lúc nạp.
+
+**Tiến độ (30/11):**
+
+Đã xong (backend):
+
+- 7 endpoint: `POST /v1/auth/register`, `POST /v1/auth/login`, `GET /v1/me`, `GET /v1/me/transactions`, `GET /v1/banks`, `GET /v1/recipients/lookup`, `POST /v1/qr/decode` (code ở `Features/Auth`, `Features/Wallet`, `Features/Recipients`).
+- Đăng ký tặng 100.000.000đ, tạo `protection_settings` với ngưỡng mặc định theo tuổi; PIN băm BCrypt; JWT 24 giờ; số dư tính từ `transactions` (BR-36).
+- Seed tạm (`SEED_ON_START=true`): 7 persona PIN 111111 với số dư mở đầu 50.000.000đ, 4 quan hệ người thân, 8 tài khoản danh bạ của kịch bản demo; đã nạp vào Supabase.
+- Hợp đồng đã chốt: `GET /v1/me/transactions` trả `{ items, nextBefore }`; lookup và QR bọc người nhận trong `recipient` ([API Contract mục 3.2, 3.3](03-api-contract.md#32-tài-khoản)).
+- 13 test tự động (in-memory), chạy thật trên Supabase: LAN / 111111 thấy 50.000.000đ.
+
+Chưa xong:
+
+- Màn hình web: đăng nhập, đăng ký, trang chủ (số dư, lịch sử).
+- Nạp `data/` của Triển: lịch sử 6 tháng của 7 persona, khoảng 40 tài khoản danh bạ; ngưỡng persona từ Risk Engine. Hiện persona chỉ có số dư mở đầu, ngưỡng là mức mặc định theo tuổi.
+- Deploy Risk Engine lên Render (tài khoản 2), đặt `RISK_ENGINE_URL`, kiểm `/internal/v1/health`. Backend đang dùng mock.
+- Đặt `SEED_ON_START=true` trên Render để đăng nhập persona được trên bản deploy.
 
 ## Phase 2 – Chuyển tiền cơ bản: ALLOW và WARN
 
