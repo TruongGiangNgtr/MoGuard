@@ -17,7 +17,7 @@
 
 | Phase | Nội dung | Dự kiến | Trạng thái |
 | --- | --- | --- | --- |
-| 0 | Nền tảng và deploy | Tối 29/11 | Chưa làm |
+| 0 | Nền tảng và deploy | Tối 29/11 | Xong (30/11) |
 | 1 | Tài khoản, ví, dữ liệu persona | Sáng 30/11 | Chưa làm |
 | 2 | Chuyển tiền ALLOW / WARN | Chiều 30/11 | Chưa làm |
 | 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Chưa làm |
@@ -40,7 +40,7 @@
 
 **Xong khi:** link web online gọi được `/v1/config`; Swagger mở được online.
 
-**Hosting:** Vercel (web), Render free cho backend và Risk Engine ở hai tài khoản riêng, Supabase free ([Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch)). Phase 0 gồm thêm: CORS chỉ cho domain Vercel (biến môi trường), `VITE_API_BASE_URL`, rewrite SPA về `index.html` trong `vercel.json`, endpoint health check, cấu hình UptimeRobot ping mỗi 5 phút.
+**Hosting:** Vercel (web), Render free cho backend và Risk Engine ở hai tài khoản riêng, Supabase free ([Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch)). Phase 0 gồm thêm: CORS chỉ cho domain Vercel (biến môi trường), `VITE_API_BASE_URL`, rewrite SPA về `index.html` trong `vercel.json`, endpoint health check.
 
 ## Phase 1 – Tài khoản, ví và dữ liệu persona
 
@@ -153,6 +153,7 @@
 - Tối 02/12: đóng băng tính năng, chỉ sửa lỗi.
 - Test 7 kịch bản bằng trình duyệt ẩn danh trên máy khác và trên điện thoại (NFR-09).
 - README phần backend và frontend: cách chạy, công nghệ, thư viện, công cụ AI đã dùng, `DEMO_MODE`.
+- Cấu hình UptimeRobot ping `/health` mỗi 5 phút (chuyển từ Phase 0).
 - Kiểm tra hosting không "ngủ" đến 11/12 (NFR-04).
 
 ---
