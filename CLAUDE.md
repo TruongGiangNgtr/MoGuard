@@ -7,7 +7,7 @@ Hướng dẫn chung cho Claude Code khi làm việc trong repo này. File này 
 MoGuard: lớp phanh AI trước khi chuyển tiền, dự thi MoMo Tech Contest 2026.
 Deadline nộp 23:59:59 ngày 03/12/2026. Sau deadline không sửa code. Sản phẩm phải chạy ổn định đến hết 11/12.
 
-Repo hiện chỉ có `docs/`. Các thư mục `backend/`, `web/`, `engine/`, `data/` sẽ được tạo dần theo [docs/04-dev-plan.md](docs/04-dev-plan.md).
+Repo gồm `docs/`, `backend/`, `web/`; `engine/` và `data/` do Risk Engine bổ sung. Thứ tự làm theo [docs/04-dev-plan.md](docs/04-dev-plan.md).
 
 ## Nguồn sự thật
 

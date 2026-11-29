@@ -1,6 +1,6 @@
 # 02 · Data Model & Persona
 
-> Phiên bản 1.0 · 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
+> Phiên bản 1.1 (gửi lại yêu cầu người thân, mẫu N14–N17) · 30/11/2026 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
 
 ## 1. Nguyên tắc thiết kế
 
@@ -11,7 +11,7 @@
 | 3 | **Không gửi nhãn kịch bản cho Risk Engine.** Trường `scenario_tag` của danh bạ ngân hàng chỉ để đội quản lý dữ liệu | Nếu engine thấy nhãn "lừa đảo" thì kết quả demo và đánh giá mất giá trị |
 | 4 | **Người nhận có một khóa chuẩn hóa** `recipient_key` | Nhận diện theo số điện thoại hoặc (ngân hàng, số tài khoản), không theo tên (BR-02) |
 | 5 | **Dữ liệu seed tách biệt dữ liệu phát sinh** bằng cờ `is_seed` | Khôi phục chỉ xóa dữ liệu phát sinh (mục 7) |
-| 6 | **Ngày trong dữ liệu seed tính tương đối so với lúc seed** | "90 ngày gần nhất" luôn đúng dù giám khảo dùng thử vào ngày nào |
+| 6 | **Ngày trong dữ liệu seed tính tương đối so với lúc seed** | "180 ngày gần nhất" luôn đúng dù giám khảo dùng thử vào ngày nào |
 | 7 | Tiền lưu bằng `bigint` đơn vị đồng; thời gian lưu `timestamptz` (UTC), hiển thị giờ Việt Nam | Tránh sai số thập phân và lệch múi giờ |
 | 8 | Khóa chính `uuid`; trạng thái lưu dạng `text` có ràng buộc `CHECK` theo danh sách ở mục 4 | Dễ đọc khi debug, không phụ thuộc kiểu enum riêng của PostgreSQL |
 
@@ -28,7 +28,7 @@ erDiagram
   transfer_sessions ||--o{ chat_checks : "gồm"
   transactions ||--o{ assessments : "được đánh giá"
   transactions ||--o| verifications : "AI xác minh"
-  transactions ||--o| guardian_requests : "cần duyệt"
+  transactions ||--o{ guardian_requests : "cần duyệt (mỗi lần gửi một dòng)"
   guardian_requests ||--o{ guardian_request_targets : "gửi tới"
   bank_directory_accounts ||--o{ transactions : "là người nhận"
   users ||--o{ protection_change_requests : "gửi"
@@ -195,19 +195,22 @@ Không có cột nào chứa ảnh hay toàn văn đoạn chat (BR-34).
 
 ### 3.11 `guardian_requests` – yêu cầu xác nhận giao dịch
 
+Mỗi lần gửi (lần đầu hoặc gửi lại theo BR-15) là một dòng.
+
 | Cột | Kiểu | Ràng buộc | Ghi chú |
 | --- | --- | --- | --- |
 | `id` | uuid | PK | |
-| `transaction_id` | uuid | FK transactions, UQ, NN | |
+| `transaction_id` | uuid | FK transactions, NN | Một giao dịch có thể có nhiều dòng; tối đa 1 dòng `PENDING` |
+| `round` | int | NN, default 1 | Lần gửi thứ mấy của giao dịch; UQ cùng `transaction_id` |
 | `protected_user_id` | uuid | FK users, NN | |
-| `status` | text | NN | `PENDING`, `APPROVED`, `REJECTED`, `WAIT_EXPIRED`, `WITHDRAWN` |
+| `status` | text | NN | `PENDING`, `APPROVED`, `REJECTED`, `WAIT_EXPIRED` (hết khoảng chờ, hết hiệu lực), `WITHDRAWN` |
 | `wait_until` | timestamptz | NN | Lúc gửi + `wait_minutes` (hoặc 1 phút khi `DEMO_MODE`) |
 | `remind_at` | timestamptz | NN | Giữa khoảng chờ (BR-11) |
 | `reminded` | boolean | NN | |
 | `decided_by` | uuid | FK users, null | Người thân phản hồi đầu tiên (BR-12) |
 | `decided_at` | timestamptz | null | |
 | `approval_expires_at` | timestamptz | null | `decided_at` + 15 phút khi duyệt (BR-13) |
-| `self_confirm_deadline` | timestamptz | null | `wait_until` + 24 giờ (BR-15) |
+| `self_confirm_deadline` | timestamptz | null | `wait_until` của lần gửi đầu + 24 giờ; các lần gửi lại chép nguyên giá trị này (BR-15) |
 | `chat_signals_snapshot` | jsonb | null | Dấu hiệu từ đoạn chat hiển thị cho người thân (FR-GRD-04) |
 
 Ràng buộc: mỗi `protected_user_id` tối đa 1 dòng `PENDING` (BR-16), thực hiện bằng unique index có điều kiện.
@@ -243,7 +246,7 @@ Ràng buộc: mỗi user tối đa 1 dòng `PENDING` (BR-19). Người được 
 | --- | --- | --- | --- |
 | `id` | uuid | PK | |
 | `recipient_user_id` | uuid | FK users, NN | |
-| `template_code` | varchar(10) | NN | `N01` đến `N13`, theo thứ tự 13 mẫu ở [Tổng quan mục 10](00-overview.md#10-thông-báo) |
+| `template_code` | varchar(10) | NN | `N01` đến `N17`, theo thứ tự 17 mẫu ở [Tổng quan mục 10](00-overview.md#10-thông-báo) |
 | `payload` | jsonb | NN | Giá trị điền vào mẫu |
 | `action_type` | text | null | `GUARDIAN_REQUEST`, `CHANGE_REQUEST`, `INVITATION`, `TRANSACTION` |
 | `action_ref_id` | uuid | null | Id đối tượng mà nút hành động trỏ tới |
@@ -408,7 +411,7 @@ Mỗi dòng là một mẫu lặp lại trong 6 tháng. Số tiền dao động 
 | Mẫu | Người nhận / nguồn | Tần suất | Số tiền |
 | --- | --- | --- | --- |
 | Tiền vào: khách thanh toán | Bên ngoài | 15–25 lần/tháng | 200.000đ – 3.000.000đ |
-| Nhập hàng | 8 tài khoản `SUPPLIER`, mỗi tháng có 2–3 nhà cung cấp lần đầu | 6–10 lần/tháng | 2.000.000đ – 15.000.000đ |
+| Nhập hàng | 8 tài khoản `SUPPLIER`, lần lượt xuất hiện lần đầu rải trong 6 tháng (khoảng 1–2 nhà cung cấp mới mỗi tháng) | 6–10 lần/tháng | 2.000.000đ – 15.000.000đ |
 | Phí vận chuyển | 2 tài khoản `SUPPLIER` | 4 lần/tháng | 500.000đ – 1.500.000đ |
 
 </details>

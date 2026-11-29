@@ -4,7 +4,7 @@
 
 MoGuard là lớp phanh AI cho luồng chuyển tiền của ví điện tử và ngân hàng: AI hiểu thói quen chuyển tiền của từng người với từng người nhận, chỉ lên tiếng khi có điều bất thường, và cho người thân đã được chọn từ trước cùng xác nhận các giao dịch rủi ro cao. Dự thi MoMo Tech Contest 2026, hạn nộp bài 23:59:59 ngày 03/12/2026.
 
-**Tài liệu dự án:** [01 · SRS](01-srs.md) (nguồn chuẩn cho mọi luật nghiệp vụ và con số; khi trang này và SRS khác nhau, SRS đúng) · [02 · Data Model & Persona](02-data-model-persona.md) · [03 · API Contract](03-api-contract.md)
+**Tài liệu dự án:** [01 · SRS](01-srs.md) (nguồn chuẩn cho mọi luật nghiệp vụ và con số; khi trang này và SRS khác nhau, SRS đúng) · [02 · Data Model & Persona](02-data-model-persona.md) · [03 · API Contract](03-api-contract.md) · [06 · Risk Engine Spec](06-risk-engine-spec.md) · [07 · Test Plan](07-test-plan.md) · [08 · Decision Log](08-decision-log.md). Danh sách đầy đủ ở [README](../README.md).
 
 ## 1. Bối cảnh cuộc thi
 
@@ -83,7 +83,7 @@ flowchart TB
 | **CẦN NGƯỜI THÂN XÁC NHẬN** | Người nhận mới và vượt ngưỡng người thân, hoặc AI xác minh phát hiện dấu hiệu lừa đảo | Không | Có |
 
 - **Lớp nền** chỉ có ALLOW và WARN, không bao giờ chặn, không hỏi han. User chưa bật chế độ an toàn sẽ không bị LLM làm phiền.
-- **Chuyển tiền an toàn** bắt buộc có ít nhất 1 người thân. Sau một cảnh báo WARN nghiêm trọng ở lớp nền, app gợi ý bật chế độ này một lần.
+- **Chuyển tiền an toàn** bắt buộc có ít nhất 1 người thân. Sau cảnh báo đỏ đầu tiên ở lớp nền, app gợi ý bật chế độ này một lần (BR-33).
 
 ### Ma trận quyết định (chế độ an toàn)
 
@@ -95,7 +95,7 @@ flowchart TB
 
 Ở lớp nền, mọi ô không phải ALLOW đều là WARN.
 
-- **Người nhận được xác định bằng số tài khoản**, không bằng tên. Điều kiện "quen thuộc" (số lần, khoảng thời gian) sẽ chốt khi xây bộ luật và thử trên tập test.
+- **Người nhận được xác định bằng số tài khoản**, không bằng tên. Quen thuộc = đã chuyển ít nhất 3 lần, trải dài ít nhất 30 ngày (BR-03).
 - **Cộng dồn:** tổng số tiền tới cùng một người nhận mới trong 24 giờ được dùng để so với ngưỡng, chống chia nhỏ giao dịch.
 - **AI XÁC MINH chỉ hạ được tối đa một bậc** (xuống WARN). Kết quả xấu thì nâng lên CẦN NGƯỜI THÂN XÁC NHẬN.
 
@@ -134,7 +134,7 @@ Không áp dụng cho người nhận quen thuộc.
 
 ## 7. Luồng người thân xác nhận
 
-**Thiết lập (lúc tỉnh táo):** user thêm 2–3 người thân dùng cùng app ví (bắt buộc ít nhất 1). Người thân phải **chấp nhận lời mời** vì số điện thoại của họ là dữ liệu cá nhân; quyền duyệt có hiệu lực ngay sau khi chấp nhận. Kênh chính là **push trong app ví**; SMS cho người không dùng app là **định hướng tương lai**. Lúc thiết lập, app nói rõ: *"Giao dịch rủi ro cao có thể mất tối đa 1 giờ để chờ người thân xác nhận; giao dịch thông thường không bị ảnh hưởng."*
+**Thiết lập (lúc tỉnh táo):** user thêm 1–3 người thân dùng cùng app ví (bắt buộc ít nhất 1). Người thân phải **chấp nhận lời mời** vì số điện thoại của họ là dữ liệu cá nhân; quyền duyệt có hiệu lực ngay sau khi chấp nhận. Kênh chính là **push trong app ví**; SMS cho người không dùng app là **định hướng tương lai**. Lúc thiết lập, app nói rõ: *"Giao dịch rủi ro cao có thể mất tối đa 1 giờ để chờ người thân xác nhận; giao dịch thông thường không bị ảnh hưởng."*
 
 ```mermaid
 flowchart TB
@@ -142,13 +142,14 @@ flowchart TB
   R --> W["Khoảng chờ: mặc định 1 giờ (30 phút / 1 giờ / 2 giờ)<br/>nhắc 1 lần giữa khoảng chờ · DEMO: 1 phút<br/>user hủy được bất cứ lúc nào"]
   W -- "Duyệt" --> A["User bấm Chuyển + PIN trong 15 phút<br/>→ tiền đi · người thân được báo"]
   W -- "Từ chối" --> X["Hủy giao dịch<br/>user có thể tạo giao dịch mới"]
-  W -- "Hết giờ, không ai phản hồi" --> SC["User tự xác nhận: câu xác nhận + PIN<br/>→ tiền đi · người thân được báo<br/>không tự xác nhận trong 24 giờ → hết hạn"]
+  W -- "Hết giờ, không ai phản hồi" --> SC["Yêu cầu hết hiệu lực · user chọn:<br/>tự xác nhận (câu xác nhận + PIN → tiền đi, người thân được báo)<br/>hoặc gửi lại yêu cầu<br/>quá 24 giờ kể từ lần hết chờ đầu → hết hạn"]
+  SC -- "Gửi lại" --> R
 ```
 
 **Quy tắc chi tiết:**
 
 - Lần duyệt **gắn với đúng giao dịch đó**: đổi số tiền hoặc người nhận thì phải đánh giá lại; duyệt xong mà user không chuyển trong 15 phút thì hết hạn.
-- **Im lặng không có nghĩa là đồng ý, cũng không có nghĩa là phản đối:** hết khoảng chờ thì quyền quyết định quay về user. Chỉ khi người thân chủ động từ chối thì giao dịch mới bị hủy.
+- **Im lặng không có nghĩa là đồng ý, cũng không có nghĩa là phản đối:** hết khoảng chờ thì yêu cầu hết hiệu lực và quyền quyết định quay về user: tự xác nhận, hoặc gửi lại yêu cầu (không giới hạn số lần, mỗi lúc chỉ một yêu cầu đang chờ). Người thân mở yêu cầu đã hết hiệu lực chỉ thấy "Yêu cầu này đã hết hạn". Chỉ khi người thân chủ động từ chối thì giao dịch mới bị hủy.
 - Gửi push thất bại được xử lý như không phản hồi, và user được báo "chưa gửi được đến Hoa".
 - Nếu user đã gửi đoạn chat, người thân chỉ thấy các dấu hiệu và câu trích do AI rút ra; ảnh gốc đã bị xóa sau khi xử lý.
 - Màn hình chờ hiển thị tiến trình và **mốc muộn nhất**, để user luôn biết phải chờ đến bao giờ.
@@ -161,7 +162,7 @@ flowchart TB
 | **Tăng** bảo vệ | Thêm người thân, hạ ngưỡng | Có hiệu lực ngay |
 | **Giảm** bảo vệ | Tắt chế độ an toàn, user tự nâng ngưỡng | Cần 1 người thân đồng ý → có hiệu lực ngay. Người thân từ chối → hủy yêu cầu. Không ai phản hồi → tự có hiệu lực sau 48 giờ, người thân được báo lúc gửi và lúc có hiệu lực |
 | **Xóa một người thân** | Xóa Hoa | Do **những người thân còn lại** duyệt. Xóa người thân cuối cùng = tắt chế độ an toàn |
-| Người thân **tự rời** vai trò | Minh không muốn làm nữa | Có hiệu lực ngay, user được báo |
+| Người thân **tự rời** vai trò | Hoa không muốn làm nữa | Có hiệu lực ngay, user được báo |
 
 Trong thời gian chờ một yêu cầu giảm bảo vệ, chế độ an toàn vẫn hoạt động đầy đủ; user có thể rút lại yêu cầu.
 
@@ -171,9 +172,9 @@ Trong thời gian chờ một yêu cầu giảm bảo vệ, chế độ an toàn
 
 ### Ngưỡng do AI đề xuất
 
-- Tính từ lịch sử của user **theo từng nhóm người nhận** (quen thuộc / từng chuyển / mới) bằng **thống kê chống nhiễu**: trung vị và phân vị (ví dụ cảnh báo ở phân vị 95, cần người thân ở phân vị 99 hoặc k lần trung vị), không dùng trung bình vì số tiền chuyển khoản lệch mạnh.
+- Tính từ lịch sử của user **theo từng nhóm người nhận** (quen thuộc / từng chuyển / mới) bằng **thống kê chống nhiễu**: ngưỡng bất thường = phân vị 90, ngưỡng người thân = 3 × phân vị 95 (BR-23), không dùng trung bình vì số tiền chuyển khoản lệch mạnh.
 - Người nhận quen thuộc có baseline riêng theo lịch sử chuyển cho chính người nhận đó.
-- **Lúc thiết lập:** app hiển thị *"Dựa trên thói quen 90 ngày của bạn, AI đề xuất…"*; user giữ nguyên hoặc chỉnh tự do.
+- **Lúc thiết lập:** app hiển thị *"Dựa trên thói quen 6 tháng gần nhất của bạn, AI đề xuất…"*; user giữ nguyên hoặc chỉnh tự do.
 - **Mỗi tháng AI tự đặt lại ngưỡng và thông báo cho user.** Mức tăng tối đa 20% mỗi tháng, giảm không giới hạn. Giao dịch đã được user hoặc người thân đánh dấu là lừa đảo bị loại khỏi dữ liệu tính toán.
 - User tự nâng ngưỡng là giảm bảo vệ, nên theo mục 8.
 
@@ -193,7 +194,7 @@ Trong thời gian chờ một yêu cầu giảm bảo vệ, chế độ an toàn
 
 - Khởi đầu bằng **mức mặc định cấu hình cố định** theo nhóm tuổi (lấy từ eKYC do ví truyền vào), công khai trong README; không học từ dữ liệu của người khác.
 - Câu hỏi tùy chọn khi bật chế độ an toàn: *"Mỗi lần bạn thường chuyển khoảng bao nhiêu?"*
-- Chuyển dần sang baseline cá nhân: `baseline = w × cá_nhân + (1 − w) × mặc_định`, với `w = n / (n + k)`, `n` là số giao dịch đã có, `k` chọn trước (ví dụ 20).
+- Chuyển dần sang baseline cá nhân: `baseline = w × cá_nhân + (1 − w) × mặc_định`, với `w = n / (n + k)`, `n` là số giao dịch đã có, `k = 20`; mức mặc định từng nhóm tuổi ở BR-26.
 
 ## 10. Thông báo
 
@@ -214,6 +215,10 @@ Trong thời gian chờ một yêu cầu giảm bảo vệ, chế độ an toàn
 | 11 | Lời mời làm người thân bảo vệ | Người thân | Push |
 | 12 | AI cập nhật ngưỡng hằng tháng | User | Trong app |
 | 13 | Lỗi hệ thống | User | Trong app |
+| 14 | Giao dịch đã hoàn tất sau khi duyệt (FR-GRD-08) | Người thân | Push |
+| 15 | Yêu cầu xác nhận đã được rút lại (FR-GRD-11, 12) | Người thân | Push |
+| 16 | Thay đổi bảo vệ đã có hiệu lực (BR-19) | User, người thân | Trong app, push |
+| 17 | Người thân đã rời vai trò (BR-21) | User | Trong app |
 
 <details>
 <summary><b>Mẫu chi tiết</b></summary>
@@ -261,7 +266,7 @@ Mất khoảng 15 giây. Bạn có thể hủy bất cứ lúc nào.
 ```text
 Giao dịch đang chờ người thân xác nhận
 Theo thiết lập bảo vệ bạn đã chọn, giao dịch 50.000.000đ cần 1 người thân duyệt.
-Đã gửi đến: Minh (con trai), Hoa (con gái).
+Đã gửi đến: Khang (con trai), Hoa (con gái).
 Chờ tối đa đến 15:05. Người thân có thể gọi cho bạn để hỏi thêm.
 [Hủy giao dịch]
 ```
@@ -283,16 +288,16 @@ SMS dự phòng (định hướng tương lai, không link): `MoGuard: Ba Nguyen
 
 **7. Kết quả**
 
-- Đã duyệt: `Minh đã xác nhận giao dịch. Bấm [Chuyển tiền] trong 15 phút để hoàn tất.`
-- Đã từ chối: `Minh đã từ chối giao dịch này. Giao dịch đã được hủy. Nếu vẫn muốn chuyển, bạn có thể tạo giao dịch mới.`
+- Đã duyệt: `Khang đã xác nhận giao dịch. Bấm [Chuyển tiền] trong 15 phút để hoàn tất.`
+- Đã từ chối: `Khang đã từ chối giao dịch này. Giao dịch đã được hủy. Nếu vẫn muốn chuyển, bạn có thể tạo giao dịch mới.`
 
 **8. Hết khoảng chờ**
 
 ```text
 Chưa có người thân phản hồi
-Không ai phản hồi trong thời gian chờ. Nếu vẫn muốn chuyển 50.000.000đ, bạn có thể tự xác nhận.
-Người thân sẽ được thông báo về giao dịch này.
-[Hủy giao dịch]  [Tự xác nhận]
+Không ai phản hồi trong thời gian chờ. Nếu vẫn muốn chuyển 50.000.000đ, bạn có thể tự xác nhận hoặc gửi lại yêu cầu cho người thân.
+Người thân sẽ được thông báo nếu bạn tự xác nhận. Giao dịch hết hạn lúc 15:05 ngày mai.
+[Hủy giao dịch]  [Gửi lại cho người thân]  [Tự xác nhận]
 ```
 
 **9. Đã tự xác nhận (người thân)**
@@ -336,32 +341,47 @@ Hệ thống đánh giá rủi ro đang phản hồi chậm. Vui lòng kiểm tr
 [Thử lại]  [Hủy]  [Vẫn chuyển]
 ```
 
+**14. Giao dịch đã hoàn tất sau khi duyệt (người thân)**
+
+```text
+[MoGuard] Giao dịch bạn đã duyệt đã hoàn tất
+Bà Nguyễn Thị Lan đã chuyển 50.000.000đ đến TRAN VAN B · VCB •••• 6789 lúc 15:12.
+Nếu thấy bất thường, hãy liên hệ Bà Lan ngay.
+```
+
+**15. Yêu cầu đã được rút lại (người thân)**
+
+```text
+[MoGuard] Yêu cầu xác nhận đã được rút lại
+Bà Nguyễn Thị Lan đã hủy hoặc thay đổi giao dịch 50.000.000đ đến TRAN VAN B · VCB •••• 6789.
+Bạn không cần làm gì thêm với yêu cầu này.
+```
+
+**16. Thay đổi bảo vệ đã có hiệu lực (user và người thân)**
+
+```text
+[MoGuard] Thay đổi cài đặt bảo vệ của Bà Nguyễn Thị Lan đã có hiệu lực
+Thay đổi: tắt chế độ Chuyển tiền an toàn.
+Lý do có hiệu lực: Hoa đã đồng ý. (hoặc: không ai phản hồi trong 48 giờ)
+Nếu bạn không biết về thay đổi này, hãy liên hệ Bà Lan ngay.
+```
+
+**17. Người thân đã rời vai trò (user)**
+
+```text
+Hoa đã thôi làm người thân bảo vệ của bạn
+Bạn vẫn còn 1 người thân: Khang.
+(Nếu không còn ai: Chế độ Chuyển tiền an toàn đang tạm dừng. Hãy mời thêm người thân để bật lại.)
+[Mời người thân]
+```
+
 </details>
 
 ## 11. API
 
-API công khai do backend `ASP.NET Core` cung cấp, kèm OpenAPI/Swagger. Backend gọi Risk Engine (Python) qua REST nội bộ. Danh sách dưới đây là bản phác thảo ban đầu; endpoint chính thức theo tài liệu [03 · API Contract](03-api-contract.md).
+API công khai do backend `ASP.NET Core` cung cấp (tiền tố `/v1`, kèm Swagger); backend gọi Risk Engine (Python) qua REST nội bộ `/internal/v1`. Danh sách endpoint, request, response và mã lỗi chính thức nằm ở [03 · API Contract](03-api-contract.md); bản phác thảo endpoint trước đây ở mục này đã bỏ để tránh lệch.
 
-| Endpoint công khai | Mục đích |
-| --- | --- |
-| `POST /v1/assess` | Đánh giá giao dịch: xem trước khi nhập số tiền, chốt khi bấm Chuyển |
-| `POST /v1/sessions/{id}/context` | Gửi ảnh hoặc chữ đoạn chat vào phiên chuyển tiền |
-| `POST /v1/assess/{id}/verify` | Gửi mục đích và câu trả lời AI xác minh |
-| `POST /v1/assess/{id}/guardian-decision` | Người thân duyệt hoặc từ chối |
-| `POST /v1/assess/{id}/self-confirm` | User tự xác nhận sau khoảng chờ |
-| `GET/PUT /v1/users/{id}/protection` | Xem và đổi cài đặt bảo vệ, ngưỡng AI đề xuất |
-| `POST /v1/users/{id}/protection/change-requests` | Yêu cầu giảm bảo vệ, chờ người thân |
-| `POST /v1/guardians/invitations` | Mời và chấp nhận làm người thân |
-| `POST /v1/transactions/{id}/mark-scam` | Đánh dấu giao dịch là lừa đảo (loại khỏi baseline) |
-
-| Endpoint nội bộ (Risk Engine) | Mục đích |
-| --- | --- |
-| `POST /score` | Tín hiệu hành vi, mức quen thuộc người nhận, trạng thái đề xuất |
-| `POST /thresholds/suggest` | Tính ngưỡng đề xuất (lúc thiết lập và hằng tháng) |
-| `POST /analyze-context` | LLM đọc đoạn chat, trả về tín hiệu kèm trích dẫn |
-| `POST /verify/questions` và `POST /verify/evaluate` | AI xác minh |
-
-**Dữ liệu ví cần truyền vào API:** lịch sử giao dịch 90 ngày, nhóm tuổi từ eKYC, ngày mở tài khoản, danh sách người thân. Risk Engine **không truy cập database**; nếu engine hoặc LLM quá thời gian chờ, backend trả về WARN (mẫu 13) và luật theo số tiền vẫn được áp dụng.
+**Dữ liệu ví cần truyền vào API:** lịch sử giao dịch 180 ngày, nhóm tuổi từ eKYC, ngày mở tài khoản, danh sách người thân. Risk Engine **không truy cập database**; nếu engine hoặc LLM quá thời gian chờ, backend trả về WARN (mẫu 13) và luật theo số tiền vẫn được áp dụng.
 
 ## 12. Demo cho giám khảo
 
@@ -379,9 +399,9 @@ API công khai do backend `ASP.NET Core` cung cấp, kèm OpenAPI/Swagger. Backe
 | --- | --- | --- |
 | Chuyển 3 triệu cho con như mọi tháng | Bà Lan, 62 tuổi, đã bật chế độ an toàn | ALLOW |
 | Chuyển 30 triệu cho con (cao bất thường) | Bà Lan | Chỉ WARN, không làm phiền người thân |
-| Giả công an: 50 triệu vào tài khoản "tạm giữ" | Bà Lan | CẦN NGƯỜI THÂN; Minh nhận yêu cầu, từ chối → hủy |
-| Việc làm online: nạp tiền nhận nhiệm vụ | Minh, sinh viên, đã bật chế độ | AI XÁC MINH → phát hiện kịch bản → CẦN NGƯỜI THÂN |
-| Đặt cọc thuê phòng 8 triệu, có hợp đồng | An, 21 tuổi, đã bật chế độ | AI XÁC MINH → hợp lý → WARN |
+| Giả công an: 50 triệu vào tài khoản "tạm giữ" | Bà Lan | CẦN NGƯỜI THÂN; Khang và Hoa nhận yêu cầu, Khang từ chối → hủy |
+| Việc làm online: nạp tiền nhận nhiệm vụ | Bảo, sinh viên, đã bật chế độ | AI XÁC MINH → phát hiện kịch bản → CẦN NGƯỜI THÂN |
+| Đặt cọc thuê phòng (số tiền chờ hiệu chỉnh, đề xuất 6 triệu), có hợp đồng | An, 21 tuổi, đã bật chế độ | AI XÁC MINH → hợp lý → WARN |
 | Hay chuyển cho nhiều tài khoản lạ | Tú, chỉ có lớp nền | ALLOW nhờ baseline cá nhân |
 | Gửi ảnh chat lừa đảo khi chưa bật chế độ | Tú | Cảnh báo đỏ, user tự quyết |
 
@@ -459,8 +479,8 @@ Phân công chi tiết, đầu ra, tiêu chí nghiệm thu và mốc hạn nằm
 
 **Câu hỏi mở:**
 
-- [ ] Tham số bộ luật: điều kiện "người nhận quen thuộc", phân vị cho từng ngưỡng, giá trị `k`, mức mặc định theo nhóm tuổi.
-- [ ] API contract chi tiết giữa backend và Risk Engine.
+- [x] Tham số bộ luật: điều kiện "người nhận quen thuộc", phân vị cho từng ngưỡng, giá trị `k`, mức mặc định theo nhóm tuổi (SRS BR-03, BR-23, BR-26).
+- [x] API contract chi tiết giữa backend và Risk Engine ([03 · API Contract](03-api-contract.md) mục 5).
 - [x] Chọn hosting: đã chốt gói free (mục 14).
-- [ ] Chọn nhà cung cấp LLM, ước tính chi phí đến 11/12.
+- [ ] Chọn nhà cung cấp LLM, ước tính chi phí đến 11/12 ([Decision Log](08-decision-log.md) PEND-01).
 - [ ] Phỏng vấn nhanh 5–10 người dùng ví điện tử, ưu tiên phụ huynh, để có trích dẫn thật cho slide.
