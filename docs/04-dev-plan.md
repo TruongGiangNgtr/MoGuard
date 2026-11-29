@@ -2,7 +2,7 @@
 
 > Kế hoạch thực thi cho phần backend và frontend, lập ngày 29/11/2026. Tài liệu này chỉ nêu thứ tự làm và điều kiện hoàn thành, không định nghĩa luật nghiệp vụ, dữ liệu hay API. Khi lệch với [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md) hoặc [03 · API Contract](03-api-contract.md), các tài liệu đó đúng.
 >
-> **Cập nhật 29/11 (Triển chốt):** mốc chính thức theo [05 · Giao việc](05-assignments.md#2-mốc-hạn-chung): khung chạy được trước 23:59 ngày 30/11 (M1), **đóng băng tính năng 23:59 ngày 01/12** (M2), kiểm thử và sửa lỗi ngày 02/12 (M3), nộp trước 18:00 ngày 03/12 (M4). Các phase dự kiến rơi vào ngày 02/12 (phase 6, 7, 8) cần dời sớm hơn cho kịp M2; Giang cập nhật lại bảng tiến độ bên dưới.
+> **Cập nhật 30/11:** lịch đã dời cho khớp mốc chính thức ở [05 · Giao việc](05-assignments.md#2-mốc-hạn-chung): khung chạy được trước 23:59 ngày 30/11 (M1), **đóng băng tính năng 23:59 ngày 01/12** (M2), kiểm thử và sửa lỗi ngày 02/12 (M3), nộp trước 18:00 ngày 03/12 (M4). Đủ 15 bảng được tạo ở Phase 0 vì [05 mục 4](05-assignments.md#4-backend) yêu cầu database đúng 15 bảng ở M1; mục **Database** của các phase sau chỉ ghi ràng buộc và logic phase đó dùng.
 >
 > Thời lượng từng phase là ước lượng.
 
@@ -17,35 +17,42 @@
 
 | Phase | Nội dung | Dự kiến | Trạng thái |
 | --- | --- | --- | --- |
-| 0 | Nền tảng và deploy | Tối 29/11 | Xong (30/11) |
-| 1 | Tài khoản, ví, dữ liệu persona | Sáng 30/11 | Chưa làm |
-| 2 | Chuyển tiền ALLOW / WARN | Chiều 30/11 | Chưa làm |
+| 0 | Nền tảng, database và deploy | Sáng 30/11 | Đang làm (còn database) |
+| 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Chưa làm |
+| 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Chưa làm |
 | 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Chưa làm |
-| 4 | Người thân xác nhận giao dịch | Chiều 01/12 | Chưa làm |
-| 5 | Thông báo trong app | Tối 01/12 | Chưa làm |
-| 6 | Risk Engine thật, AI xác minh, kiểm tra đoạn chat | Sáng 02/12 | Chưa làm |
-| 7 | Giảm bảo vệ, đánh dấu lừa đảo, Console, khôi phục dữ liệu demo | Chiều 02/12 | Chưa làm |
-| 8 | Đóng băng và ổn định | Tối 02/12 – 03/12 | Chưa làm |
+| 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Chưa làm |
+| 5 | Thông báo trong app | Chiều 01/12 | Chưa làm |
+| 6 | Risk Engine thật, AI xác minh, kiểm tra đoạn chat | Chiều – tối 01/12 | Chưa làm |
+| 7 | Giảm bảo vệ, đánh dấu lừa đảo, Console, khôi phục dữ liệu demo | Tối 01/12 (M2) | Chưa làm |
+| 8 | Kiểm thử, sửa lỗi và nộp | 02/12 – 18:00 03/12 | Chưa làm |
 
 ---
 
-## Phase 0 – Nền tảng và deploy
+## Phase 0 – Nền tảng, database và deploy
 
 - Monorepo: `backend/` (ASP.NET Core, EF Core, PostgreSQL), `web/` (React, TypeScript, Vite).
 - Middleware lỗi theo [API Contract mục 1.1](03-api-contract.md#11-định-dạng-lỗi); JWT hết hạn 24 giờ; khóa bí mật đọc từ biến môi trường.
 - `GET /v1/config`, Swagger tại `/swagger`, CORS cho web.
 - `RiskEngineClient` với thời gian chờ theo [API Contract mục 1.2](03-api-contract.md#12-thời-gian-chờ-khi-gọi-risk-engine), tạm trỏ tới mock.
 
-**Database:** migration khởi tạo, chưa có bảng nghiệp vụ.
+**Database:**
 
-**Xong khi:** link web online gọi được `/v1/config`; Swagger mở được online.
+- Tạo project Supabase (gói free); đặt `DB_CONNECTION_STRING` trong biến môi trường Render và trong `backend/.env` local.
+- Entity và configuration cho đủ 15 bảng ở [Data Model mục 3](02-data-model-persona.md#3-bảng-dữ-liệu), theo nguyên tắc mục 1: khóa `uuid`, tiền `bigint`, thời gian `timestamptz`, trạng thái `text` + `CHECK` theo danh sách mục 4, `created_at` ở mọi bảng, `is_seed` ở bảng có dữ liệu seed.
+- Ràng buộc và index: unique `users(phone)`, `users(persona_code)`, `bank_directory_accounts(bank_code, account_number)`, `verifications(transaction_id)`, `guardian_requests(transaction_id)`; mỗi cặp người thân tối đa 1 dòng `INVITED`/`ACTIVE`; unique có điều kiện `guardian_requests(protected_user_id) WHERE status = 'PENDING'` (BR-16) và `protection_change_requests(user_id) WHERE status = 'PENDING'` (BR-19); index `transactions(sender_user_id, recipient_key, completed_at)`, `guardian_requests(status, wait_until)`, `guardian_requests(status, remind_at)`, `notifications(recipient_user_id, created_at)`; `CHECK (amount > 0)`.
+- Migration tạo 15 bảng, áp lên Supabase.
+- Ghi lệnh chạy, test, tạo và áp migration vào mục "Lệnh build, chạy, test" của `CLAUDE.md`.
+
+**Xong khi:** link web online gọi được `/v1/config`; Swagger mở được online; 15 bảng có trên Supabase và backend trên Render kết nối được database.
 
 **Hosting:** Vercel (web), Render free cho backend và Risk Engine ở hai tài khoản riêng, Supabase free ([Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch)). Phase 0 gồm thêm: CORS chỉ cho domain Vercel (biến môi trường), `VITE_API_BASE_URL`, rewrite SPA về `index.html` trong `vercel.json`, endpoint health check.
 
 ## Phase 1 – Tài khoản, ví và dữ liệu persona
 
 - API: `POST /v1/auth/register`, `POST /v1/auth/login`, `GET /v1/me`, `GET /v1/me/transactions`, `GET /v1/banks`, `GET /v1/recipients/lookup`, `POST /v1/qr/decode`.
-- Seed 7 persona, lịch sử 6 tháng (ngày tương đối, random seed cố định) và khoảng 40 tài khoản danh bạ ngân hàng ([Data Model mục 8–9](02-data-model-persona.md#8-persona)).
+- Nạp dữ liệu từ `data/` do Triển bàn giao ở M1: 7 persona, lịch sử 6 tháng (ngày tương đối), khoảng 40 tài khoản danh bạ ngân hàng ([Data Model mục 8–9](02-data-model-persona.md#8-persona)), `is_seed = true`. Trong lúc chờ `data/`, tự tạo vài user mẫu để thử ([05 mục 6](05-assignments.md#6-làm-song-song-và-bàn-giao)).
+- Deploy Risk Engine lên Render (tài khoản 2) theo hướng dẫn deploy Triển bàn giao ở M1; đặt `RISK_ENGINE_URL` cho backend. Engine chưa có thì backend vẫn dùng mock ([05 mục 4](05-assignments.md#4-backend)).
 - Màn hình: đăng nhập, đăng ký, trang chủ (số dư, lịch sử).
 
 **Database:**
@@ -56,7 +63,9 @@
 - `protection_settings`: tạo một dòng `OFF` cho mỗi user.
 - Số dư tính từ `transactions`, không lưu cứng (BR-36).
 
-**Xong khi:** đăng nhập LAN / 111111 thấy đúng số dư; tài khoản mới đăng ký có 100.000.000đ.
+**Xong khi:** đăng nhập LAN / 111111 thấy đúng số dư; tài khoản mới đăng ký có 100.000.000đ; Risk Engine có URL công khai và backend gọi được `/internal/v1/health`.
+
+**Phụ thuộc:** `data/` và hướng dẫn deploy engine của Triển (M1). Ngưỡng của persona do Risk Engine tính từ lịch sử seed ([Data Model mục 8.1](02-data-model-persona.md#81-tổng-quan)): cần hỏi Triển ngưỡng có sẵn trong `data/` hay backend phải gọi `/internal/v1/thresholds/suggest` lúc nạp.
 
 ## Phase 2 – Chuyển tiền cơ bản: ALLOW và WARN
 
@@ -70,7 +79,7 @@
 - `transfer_sessions`: `OPEN`, `CLOSED`.
 - `assessments`: chỉ đánh giá chốt; `kind` là `FINAL` hoặc `FALLBACK`; `signals`, `rules_applied` dạng `jsonb`.
 
-**Xong khi:** kịch bản 1, 2 (LAN → KHANG) và 6 (TU) chạy đúng với mock.
+**Xong khi:** kịch bản 1, 2 (LAN → KHANG) và 6 (TU) chạy đúng với mock. Đây cũng là mốc M1: cả 3 service và database đã deploy, đăng nhập persona và mở được màn hình chuyển tiền trên bản online.
 
 **Cần chốt trước:** preview có áp dụng nhánh `GUARDIAN_REQUIRED` của BR-28 khi Risk Engine lỗi không.
 
@@ -148,12 +157,14 @@
 
 **Cần chốt trước:** cách xử lý trường hợp người thân từ chối liên tục khiến user không tắt được chế độ an toàn hay xóa được người thân (BR-19, BR-20).
 
-## Phase 8 – Đóng băng và ổn định
+## Phase 8 – Kiểm thử, sửa lỗi và nộp
 
-- Tối 02/12: đóng băng tính năng, chỉ sửa lỗi.
-- Test 7 kịch bản bằng trình duyệt ẩn danh trên máy khác và trên điện thoại (NFR-09).
+- Từ 23:59 ngày 01/12 (M2): không thêm tính năng, chỉ sửa lỗi.
+- Ngày 02/12 (M3): Triển chủ trì chạy 7 kịch bản và các luồng biên; lỗi ghi vào GitHub Issues với nhãn `backend`, `frontend` hoặc `engine` ([05 mục 7](05-assignments.md#7-kiểm-thử-tích-hợp-m3)). Test bằng trình duyệt ẩn danh trên máy khác và trên điện thoại (NFR-09).
 - README phần backend và frontend: cách chạy, công nghệ, thư viện, công cụ AI đã dùng, `DEMO_MODE`.
-- Cấu hình UptimeRobot ping `/health` mỗi 5 phút (chuyển từ Phase 0).
+- Gửi Frontend danh sách tài khoản test trước sáng 03/12 ([05 mục 6](05-assignments.md#6-làm-song-song-và-bàn-giao)).
+- Cấu hình UptimeRobot gọi health check backend (`/health`) và Risk Engine (`/internal/v1/health`) mỗi 5 phút ([Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch)); chuyển từ Phase 0. Risk Engine từ chối mọi request thiếu `X-Internal-Key` ([API Contract mục 1](03-api-contract.md#1-quy-ước-chung)), nên cần kiểm tra UptimeRobot gửi được header này, hoặc thống nhất với Triển cách ping engine.
+- Nộp trước 18:00 ngày 03/12 (M4).
 - Kiểm tra hosting không "ngủ" đến 11/12 (NFR-04).
 
 ---
@@ -173,8 +184,9 @@ Cắt bất kỳ mục nào là cắt yêu cầu đã có trong SRS: báo nhóm 
 | Việc | Chặn phase | Hạn |
 | --- | --- | --- |
 | Chọn hosting (OPEN-06) | 0 | Đã chốt 29/11 |
+| Ngưỡng persona có sẵn trong `data/` hay backend gọi engine lúc nạp | 1 | Sáng 30/11 |
 | Preview có áp dụng nhánh `GUARDIAN_REQUIRED` của BR-28 không | 2 | Sáng 30/11 |
-| 90 hay 180 ngày trong câu hiển thị | 3 | Sáng 01/12 |
-| Mẫu thông báo còn thiếu | 5 | Chiều 01/12 |
-| Risk Engine thật và số tiền kịch bản 4, 5, 6 | 6 | Tối 01/12 |
-| Người thân từ chối liên tục (BR-19, BR-20) | 7 | Sáng 02/12 |
+| 90 hay 180 ngày trong câu hiển thị | 3 | Tối 30/11 |
+| Mẫu thông báo còn thiếu | 5 | Sáng 01/12 |
+| Risk Engine thật và số tiền kịch bản 4, 5, 6 | 6 | Trưa 01/12 |
+| Người thân từ chối liên tục (BR-19, BR-20) | 7 | Chiều 01/12 |
