@@ -1,6 +1,6 @@
 # 01 · SRS – Đặc tả yêu cầu phần mềm
 
-> Phiên bản 1.2 (thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05) · 29/11/2026 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
+> Phiên bản 1.3 (chốt OPEN-01, OPEN-02, OPEN-03 theo Risk Engine Spec) · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · 29/11/2026 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
 
 ## 1. Giới thiệu
 
@@ -186,7 +186,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | --- | --- |
 | BR-01 | Lớp nền chỉ trả về `ALLOW` hoặc `WARN`; mọi kết quả cao hơn đều hiển thị thành `WARN`. Chế độ an toàn dùng đủ 4 trạng thái |
 | BR-02 | Người nhận được nhận diện bằng số điện thoại ví hoặc cặp (ngân hàng, số tài khoản); không bao giờ bằng tên |
-| BR-03 | Mức quen thuộc: **Quen thuộc** = đã chuyển ít nhất N lần, trải dài ít nhất D ngày; **Từng chuyển** = đã chuyển nhưng chưa đạt điều kiện Quen thuộc; **Mới** = chưa từng chuyển. N và D: **[Chưa chốt]**, xác định khi xây bộ luật và thử trên tập test |
+| BR-03 | Mức quen thuộc: **Quen thuộc** = đã chuyển ít nhất N lần, trải dài ít nhất D ngày; **Từng chuyển** = đã chuyển nhưng chưa đạt điều kiện Quen thuộc; **Mới** = chưa từng chuyển. **N = 3, D = 30 ngày** (từ giao dịch đầu tới giao dịch cuối); cách xét chi tiết trong [Risk Engine Spec mục 5.2](06-risk-engine-spec.md#52-mức-quen-thuộc) |
 | BR-04 | Ma trận quyết định trong chế độ an toàn: xem bảng mục 5 |
 | BR-05 | Số tiền dùng để so với ngưỡng khi chuyển tới người nhận Mới = tổng các giao dịch đã hoàn tất tới người nhận đó trong 24 giờ gần nhất cộng giao dịch đang tạo |
 | BR-06 | AI xác minh chỉ hạ được tối đa một bậc (từ `AI_VERIFY` xuống `WARN`). Không áp dụng cho người nhận Quen thuộc |
@@ -221,10 +221,10 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 
 | Mã | Luật |
 | --- | --- |
-| BR-23 | Ngưỡng gồm **ngưỡng bất thường** và **ngưỡng người thân**, do Risk Engine tính từ lịch sử của chính user bằng trung vị và phân vị (không dùng trung bình); người nhận Quen thuộc được so với lịch sử chuyển cho chính người đó. Lớp nền cũng dùng ngưỡng này nhưng user không thấy và không chỉnh được. Phân vị cụ thể: **[Chưa chốt]**, chi tiết trong Risk Engine Spec |
+| BR-23 | Ngưỡng gồm **ngưỡng bất thường** và **ngưỡng người thân**, do Risk Engine tính từ lịch sử của chính user bằng trung vị và phân vị (không dùng trung bình); người nhận Quen thuộc được so với lịch sử chuyển cho chính người đó. Lớp nền cũng dùng ngưỡng này nhưng user không thấy và không chỉnh được. Ngưỡng bất thường = **P90**, ngưỡng người thân = **3 × P95** số tiền lịch sử; người nhận Quen thuộc dùng **max(2 × trung vị, P90)** số tiền đã chuyển cho chính người đó. Chi tiết trong [Risk Engine Spec mục 4](06-risk-engine-spec.md#4-ngưỡng--post-internalv1thresholdssuggest) |
 | BR-24 | Mỗi tháng ngưỡng được tính lại và áp dụng tự động: tăng tối đa 20% so với tháng trước, giảm không giới hạn. Giao dịch đã bị đánh dấu lừa đảo bị loại khỏi dữ liệu tính. User chế độ an toàn nhận thông báo khi ngưỡng thay đổi |
 | BR-25 | Trong lần thiết lập đầu tiên user chỉnh ngưỡng tự do. Sau đó, user hạ ngưỡng = tăng bảo vệ (BR-22); user nâng ngưỡng = giảm bảo vệ (BR-19) |
-| BR-26 | Tài khoản chưa đủ lịch sử dùng mức mặc định cố định theo nhóm tuổi (từ ngày sinh), hoặc theo câu trả lời FR-SAFE-03 nếu có; sau đó chuyển dần sang baseline cá nhân theo `w = n / (n + k)`. Mức mặc định theo nhóm tuổi và giá trị `k`: **[Chưa chốt]**. Mức mặc định không học từ dữ liệu của user khác |
+| BR-26 | Tài khoản chưa đủ lịch sử dùng mức mặc định cố định theo nhóm tuổi (từ ngày sinh), hoặc theo câu trả lời FR-SAFE-03 nếu có; sau đó chuyển dần sang baseline cá nhân theo `w = n / (n + k)`. **`k = 20`**. Mức mặc định (bất thường / người thân): **18–24 tuổi 1 / 5 triệu, 25–54 tuổi 5 / 20 triệu, từ 55 tuổi 2 / 10 triệu**; có câu trả lời FR-SAFE-03 thì dùng 2 × và 6 × số tiền trả lời. Mức mặc định không học từ dữ liệu của user khác |
 | BR-27 | User đánh dấu lừa đảo được mọi giao dịch đã thực hiện của mình; người thân chỉ đánh dấu được giao dịch họ từng được hỏi xác nhận |
 | BR-28 | Risk Engine quá thời gian chờ → `WARN` kèm mẫu lỗi hệ thống; nếu số tiền vượt ngưỡng người thân đã lưu và người nhận Mới thì vẫn áp dụng `GUARDIAN_REQUIRED` (chế độ an toàn). Giá trị thời gian chờ: định nghĩa trong [API Contract mục 1.2](03-api-contract.md#12-thời-gian-chờ-khi-gọi-risk-engine) |
 
@@ -357,9 +357,9 @@ Risk Engine không lưu dữ liệu; backend gửi kèm dữ liệu cần thiế
 
 | Mã | Nội dung | Chốt ở đâu |
 | --- | --- | --- |
-| OPEN-01 | N và D của mức Quen thuộc (BR-03) | Risk Engine Spec, sau khi thử trên tập test |
-| OPEN-02 | Phân vị cho ngưỡng bất thường và ngưỡng người thân (BR-23) | Risk Engine Spec |
-| OPEN-03 | Mức mặc định theo nhóm tuổi và giá trị `k` (BR-26) | Risk Engine Spec |
+| OPEN-01 | N và D của mức Quen thuộc (BR-03) | Đã chốt: BR-03 |
+| OPEN-02 | Phân vị cho ngưỡng bất thường và ngưỡng người thân (BR-23) | Đã chốt: BR-23 |
+| OPEN-03 | Mức mặc định theo nhóm tuổi và giá trị `k` (BR-26) | Đã chốt: BR-26 |
 | OPEN-04 | Số ảnh tối đa mỗi lần kiểm tra đoạn chat (BR-08) | Đã chốt: 3 ảnh (API Contract) |
 | OPEN-05 | Thời gian chờ tối đa khi backend gọi Risk Engine (BR-28) | Đã chốt: API Contract mục 1.2 |
 | OPEN-06 | Nhà cung cấp LLM và hosting | Hosting đã chốt: [Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch). Nhà cung cấp LLM: quyết định của nhóm |

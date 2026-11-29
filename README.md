@@ -16,6 +16,7 @@ Thư mục [`docs/`](docs/) là **source of truth** của dự án. Mọi thay �
 | 03 | [API Contract](docs/03-api-contract.md) | API công khai `/v1`, API nội bộ Risk Engine, mã lỗi, mã tín hiệu |
 | 04 | [Kế hoạch dev](docs/04-dev-plan.md) | Thứ tự làm và điều kiện hoàn thành cho backend và frontend (do Giang lập) |
 | 05 | [Giao việc và mốc bàn giao](docs/05-assignments.md) | Đầu ra từng vai trò, tiêu chí nghiệm thu, mốc hạn, quy tắc làm việc chung |
+| 06 | [Risk Engine Spec](docs/06-risk-engine-spec.md) | Thuật toán ngưỡng, mức quen thuộc, quy tắc nâng mức, câu hỏi xác minh, tập test và số đo |
 
 Khi các tài liệu mâu thuẫn nhau, thứ tự ưu tiên là: SRS → Data Model → API Contract → Tổng quan.
 
