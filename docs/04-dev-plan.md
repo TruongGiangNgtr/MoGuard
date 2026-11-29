@@ -17,7 +17,7 @@
 
 | Phase | Nội dung | Dự kiến | Trạng thái |
 | --- | --- | --- | --- |
-| 0 | Nền tảng, database và deploy | Sáng 30/11 | Đang làm (còn database) |
+| 0 | Nền tảng, database và deploy | Sáng 30/11 | Xong (30/11) |
 | 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Chưa làm |
 | 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Chưa làm |
 | 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Chưa làm |

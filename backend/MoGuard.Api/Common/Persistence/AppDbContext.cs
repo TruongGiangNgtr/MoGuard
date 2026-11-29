@@ -149,7 +149,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne<User>().WithMany().HasForeignKey(x => x.DecidedBy);
             e.Property(x => x.ChatSignalsSnapshot).HasColumnType("jsonb");
             In(e, "status", "PENDING", "APPROVED", "REJECTED", "WAIT_EXPIRED", "WITHDRAWN");
-            e.HasIndex(x => x.TransactionId).IsUnique();
+            e.Property(x => x.Round).HasDefaultValue(1);
+            e.HasIndex(x => new { x.TransactionId, x.Round }).IsUnique(); // one row per send (docs 3.11)
             e.HasIndex(x => x.ProtectedUserId).IsUnique().HasFilter("status = 'PENDING'"); // BR-16
             e.HasIndex(x => new { x.Status, x.WaitUntil });
             e.HasIndex(x => new { x.Status, x.RemindAt });

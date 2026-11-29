@@ -139,6 +139,7 @@ public class Verification : IdRow
 public class GuardianRequest : IdRow
 {
     public Guid TransactionId { get; set; }
+    public int Round { get; set; } = 1; // 1 = first send, 2+ = resend (BR-15)
     public Guid ProtectedUserId { get; set; }
     public string Status { get; set; } = "PENDING";
     public DateTimeOffset WaitUntil { get; set; }

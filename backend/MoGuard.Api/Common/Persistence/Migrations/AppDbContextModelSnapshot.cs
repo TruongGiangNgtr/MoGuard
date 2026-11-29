@@ -374,6 +374,12 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("reminded");
 
+                    b.Property<int>("Round")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("round");
+
                     b.Property<DateTimeOffset?>("SelfConfirmDeadline")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("self_confirm_deadline");
@@ -402,15 +408,15 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .HasDatabaseName("ix_guardian_requests_protected_user_id")
                         .HasFilter("status = 'PENDING'");
 
-                    b.HasIndex("TransactionId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_guardian_requests_transaction_id");
-
                     b.HasIndex("Status", "RemindAt")
                         .HasDatabaseName("ix_guardian_requests_status_remind_at");
 
                     b.HasIndex("Status", "WaitUntil")
                         .HasDatabaseName("ix_guardian_requests_status_wait_until");
+
+                    b.HasIndex("TransactionId", "Round")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guardian_requests_transaction_id_round");
 
                     b.ToTable("guardian_requests", null, t =>
                         {
