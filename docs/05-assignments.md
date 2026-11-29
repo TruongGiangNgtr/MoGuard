@@ -54,7 +54,7 @@ Không chia việc theo ngày: mỗi người tự sắp xếp, miễn đạt đ
 | Kiểm tra đoạn chat (multipart, chạy nền, xóa ảnh sau xử lý) | M2 | Đúng BR-08, BR-09, BR-34 |
 | AI xác minh, người thân (mời, chấp nhận, duyệt, từ chối, rời), yêu cầu giảm bảo vệ | M2 | Đúng state machine SRS mục 6 |
 | Tác vụ nền (API Contract mục 4) và `DEMO_MODE` (khoảng chờ 60 giây, nhắc ở giây 30) | M2 | Kịch bản 3 chạy hết luồng trong khoảng 1 phút |
-| Thông báo trong app: dựng `title`/`body` từ 13 mẫu | M2 | Đúng nội dung mẫu ([Tổng quan mục 10](00-overview.md#10-thông-báo)); đến trong 5 giây với polling 3 giây |
+| Thông báo trong app: dựng `title`/`body` từ 17 mẫu | M2 | Đúng nội dung mẫu ([Tổng quan mục 10](00-overview.md#10-thông-báo)); đến trong 5 giây với polling 3 giây |
 | `GET /v1/config`, `GET /v1/console/evaluation`, `POST /v1/admin/demo-reset` | M2 | Khôi phục dữ liệu đúng [Data Model mục 7](02-data-model-persona.md#7-khôi-phục-dữ-liệu-demo) |
 | Swagger tại `/swagger`; phần README của backend | M4 | Giám khảo mở Swagger thử được |
 | Giữ cả 3 service chạy ổn định đến hết 11/12/2026 | Sau M4 | Kiểm tra định kỳ; không sửa code sau hạn nộp |
@@ -69,7 +69,7 @@ Không chia việc theo ngày: mỗi người tự sắp xếp, miễn đạt đ
 | Màn hình chuyển tiền: chọn ngân hàng/ví, tra tên, quét QR (đọc ảnh ra chuỗi), ô số tiền với kết quả xem trước, nút Chuyển, nhập PIN | M1 (khung), M2 | FR-ACC-04 – 08, FR-TRF-01 – 07; debounce 500 ms |
 | Bottom sheet kiểm tra đoạn chat (1–3 ảnh hoặc chữ, đồng ý, hiển thị tín hiệu) | M2 | FR-CHAT-01 – 07; không chặn thao tác; chờ tối đa 8 giây khi bấm Chuyển |
 | Bottom sheet AI xác minh (mục đích, 2 câu Có/Không) | M2 | FR-VER-01 – 05 |
-| Màn hình chờ người thân (người được gửi, đồng hồ, mốc muộn nhất, Hủy), màn hình tự xác nhận (tick cam kết + PIN) | M2 | FR-GRD-06, FR-GRD-10; tự cập nhật mỗi 3 giây |
+| Màn hình chờ người thân (người được gửi, đồng hồ, mốc muộn nhất, Hủy), màn hình hết khoảng chờ: tự xác nhận (tick cam kết + PIN) hoặc gửi lại yêu cầu (FR-GRD-16) | M2 | FR-GRD-06, FR-GRD-10; tự cập nhật mỗi 3 giây |
 | Màn hình người thân: lời mời, danh sách, xem và duyệt/từ chối yêu cầu | M2 | FR-GRD-01 – 05, FR-GRD-15 |
 | Cài đặt bảo vệ: bật chế độ (ngưỡng AI đề xuất, câu hỏi tùy chọn, khoảng chờ), đổi cài đặt, yêu cầu giảm bảo vệ | M2 | FR-SAFE-01 – 06, FR-CHG-01 – 04 |
 | Developer Console: link Swagger, trang đánh giá, nút khôi phục dữ liệu (nhập mã quản trị) | M2 | FR-CON-01 – 03 |
@@ -98,7 +98,7 @@ Ba phần làm song song được nhờ API Contract: bên nào chưa có phần
 - **Triển chủ trì:** chạy 7 kịch bản demo và các luồng biên (từ chối, hết khoảng chờ, tự xác nhận, giảm bảo vệ, khôi phục dữ liệu) trên bản đã deploy, bằng trình duyệt ẩn danh và điện thoại.
 - **Ghi lỗi** vào GitHub Issues của repo, gắn nhãn `backend`, `frontend` hoặc `engine`; ghi rõ bước tái hiện và kết quả mong đợi.
 - **Ai phụ trách phần nào sửa phần đó.** Lỗi chặn kịch bản demo sửa trước; lỗi giao diện nhỏ sửa sau.
-- Chi tiết kịch bản, bước thao tác và kết quả mong đợi nằm trong tài liệu Test Plan (sẽ soạn).
+- Chi tiết kịch bản, bước thao tác và kết quả mong đợi nằm trong [Test Plan](07-test-plan.md).
 
 ## 8. Quy tắc làm việc chung
 

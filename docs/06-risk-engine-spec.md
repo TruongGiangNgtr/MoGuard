@@ -1,6 +1,6 @@
 # 06 · Risk Engine Spec
 
-> Phiên bản 1.0 · 29/11/2026 · Chủ sở hữu: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md) và [03 · API Contract mục 5–6](03-api-contract.md#5-api-nội-bộ-risk-engine). Tài liệu này đặc tả **cách** engine tính toán. Con số nghiệp vụ (N, D, phân vị, `k`) được ghi trong SRS mục 4; ở đây chỉ tham chiếu và mô tả thuật toán. Chốt SRS OPEN-01, OPEN-02, OPEN-03 và DM-OPEN-02.
+> Phiên bản 1.1 (số đo theo Tổng quan mục 13, thêm từ khóa) · 30/11/2026 · Bản 1.0: 29/11/2026 · Chủ sở hữu: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md) và [03 · API Contract mục 5–6](03-api-contract.md#5-api-nội-bộ-risk-engine). Tài liệu này đặc tả **cách** engine tính toán. Con số nghiệp vụ (N, D, phân vị, `k`) được ghi trong SRS mục 4; ở đây chỉ tham chiếu và mô tả thuật toán. Chốt SRS OPEN-01, OPEN-02, OPEN-03 và DM-OPEN-02.
 
 ## 1. Phạm vi và nguyên tắc
 
@@ -182,7 +182,7 @@ So khớp sau khi chuẩn hóa `note`: chữ thường, bỏ dấu tiếng Việ
 | Giả danh cơ quan | `tam giu`, `phong toa`, `dieu tra`, `nop phat`, `ho so vu an`, `tai khoan an toan`, `xac minh tai khoan` |
 | Việc làm, nhiệm vụ | `nhiem vu`, `hoa hong`, `nap tien kich hoat`, `phi kich hoat`, `phi giai ngan` |
 | Đầu tư | `loi nhuan`, `dau tu`, `san giao dich`, `cam ket lai` |
-| Khác | `phi bao hiem khoan vay`, `phi nhan qua`, `nhan thuong` |
+| Khác | `phi rut tien`, `phi bao hiem khoan vay`, `phi nhan qua`, `nhan thuong` |
 
 Danh sách nằm trong file cấu hình, bổ sung khi viết tập test; mọi bổ sung ghi vào Decision Log.
 
@@ -277,7 +277,7 @@ Ví dụ mẫu: `AMOUNT_ABOVE_GUARDIAN` → "Số tiền gấp {x} lần mức b
 
 | Mục | Nội dung |
 | --- | --- |
-| Quy mô | Khoảng 150 kịch bản có nhãn `SCAM` / `LEGIT`, tỷ lệ khoảng 1 : 2 |
+| Quy mô | Khoảng 150 kịch bản có nhãn `SCAM` / `LEGIT`, khoảng một nửa mỗi loại; phần `LEGIT` gồm cả giao dịch hợp lệ nhưng bất thường ([Tổng quan mục 13](00-overview.md#13-dữ-liệu-và-đánh-giá)) |
 | Nguồn kịch bản lừa đảo | Các dạng phổ biến đã được cơ quan chức năng và ngân hàng cảnh báo công khai: giả danh công an, việc làm online, đầu tư, giả người thân, đặt cọc thuê nhà, hàng giả. Không dùng dữ liệu người thật (BR-31) |
 | Kịch bản hợp lệ | Sinh từ thói quen persona: chuyển cho người quen, người nhận mới số tiền nhỏ, nhà cung cấp mới của TU, các khoản lớn hợp lệ hiếm gặp |
 | Tách tập | Tập phát triển (dùng chỉnh tham số) và tập test (chỉ chạy để báo cáo) tách riêng, chia cố định theo seed. Không chỉnh tham số sau khi đã xem kết quả tập test |
@@ -289,9 +289,9 @@ Ví dụ mẫu: `AMOUNT_ABOVE_GUARDIAN` → "Số tiền gấp {x} lần mức b
 
 | Số đo | Định nghĩa |
 | --- | --- |
-| Recall | Số kịch bản `SCAM` có kết quả cuối khác `ALLOW` / tổng `SCAM` |
-| Recall nghiêm | Số kịch bản `SCAM` có kết quả cuối là `GUARDIAN_REQUIRED` / tổng `SCAM` (báo kèm, không thay recall) |
-| Precision | Số `SCAM` trong các kịch bản khác `ALLOW` / tổng kịch bản khác `ALLOW` |
+| Recall | Số kịch bản `SCAM` có kết quả cuối là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED` / tổng `SCAM` (Tổng quan mục 13) |
+| Recall mở rộng | Số kịch bản `SCAM` có kết quả cuối khác `ALLOW` / tổng `SCAM` (báo kèm, không thay recall) |
+| Precision | Số `SCAM` trong các kịch bản có kết quả `AI_VERIFY` hoặc `GUARDIAN_REQUIRED` / tổng các kịch bản đó |
 | Tỷ lệ làm phiền (`interruptionRate`) | Số kịch bản `LEGIT` có kết quả khác `ALLOW` / tổng `LEGIT` |
 | Confusion matrix | Đếm theo 4 mức cho từng nhãn, đúng schema API Contract 5.6 |
 

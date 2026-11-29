@@ -1,6 +1,6 @@
 # 01 · SRS – Đặc tả yêu cầu phần mềm
 
-> Phiên bản 1.3 (chốt OPEN-01, OPEN-02, OPEN-03 theo Risk Engine Spec) · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · 29/11/2026 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
+> Phiên bản 1.4 (gửi lại yêu cầu người thân: BR-15, FR-GRD-10, FR-GRD-16; BR-28 áp dụng cho cả xem trước) · 30/11/2026 · Bản 1.3: chốt OPEN-01 – 03 · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
 
 ## 1. Giới thiệu
 
@@ -137,12 +137,13 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | FR-GRD-07 | Giữa khoảng chờ, hệ thống nhắc lại một lần những người thân chưa phản hồi | BR-11 |
 | FR-GRD-08 | Duyệt → user bấm Chuyển và nhập PIN trong thời hạn hiệu lực; người thân được báo khi giao dịch hoàn tất | BR-13 |
 | FR-GRD-09 | Từ chối → giao dịch bị hủy; user được báo và có thể tạo giao dịch mới | BR-14 |
-| FR-GRD-10 | Hết khoảng chờ mà không ai phản hồi → user được tự xác nhận (tick ô cam kết + PIN); người thân được báo khi tiền đi | BR-15 |
+| FR-GRD-10 | Hết khoảng chờ mà không ai phản hồi → yêu cầu hết hiệu lực; user chọn tự xác nhận (tick ô cam kết + PIN) hoặc gửi lại yêu cầu (FR-GRD-16). Tự xác nhận xong thì người thân được báo khi tiền đi | BR-15 |
 | FR-GRD-11 | User đổi số tiền hoặc người nhận khi đang chờ → yêu cầu cũ bị hủy, người thân được báo "yêu cầu đã được rút lại", giao dịch được đánh giá lại từ đầu | BR-13 |
 | FR-GRD-12 | User hủy khi đang chờ → người thân được báo "yêu cầu đã được rút lại" | |
 | FR-GRD-13 | Không gửi được thông báo tới một người thân → coi như người đó chưa phản hồi, user được báo "chưa gửi được đến [tên]" | |
 | FR-GRD-14 | Đang có giao dịch chờ người thân thì giao dịch mới có kết quả `GUARDIAN_REQUIRED` không được tạo; user được báo cần chờ hoặc hủy giao dịch đang chờ. Giao dịch `ALLOW` và `WARN` không bị ảnh hưởng | BR-16 |
 | FR-GRD-15 | Người thân tự rời vai trò bất cứ lúc nào | BR-21 |
+| FR-GRD-16 | User gửi lại yêu cầu xác nhận tới tất cả người thân đang `ACTIVE`; yêu cầu mới có khoảng chờ và lần nhắc như lần đầu. Người thân mở yêu cầu đã hết hiệu lực thấy "Yêu cầu này đã hết hạn" và không duyệt hay từ chối được | BR-15 |
 
 ### 3.7 Thay đổi cài đặt bảo vệ (CHG)
 
@@ -158,7 +159,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | Mã | Yêu cầu | Luật |
 | --- | --- | --- |
 | FR-NOTI-01 | Mỗi user có hộp thông báo trong app; thông báo mới xuất hiện mà không cần tải lại trang | BR-32 |
-| FR-NOTI-02 | Hệ thống dùng đúng 13 mẫu thông báo tại [Tổng quan mục 10](00-overview.md#10-thông-báo); LLM chỉ điền phần lý do | BR-35 |
+| FR-NOTI-02 | Hệ thống dùng đúng 17 mẫu thông báo tại [Tổng quan mục 10](00-overview.md#10-thông-báo); LLM chỉ điền phần lý do | BR-35 |
 | FR-NOTI-03 | Thông báo có nút hành động (Duyệt, Từ chối, Chấp nhận…) thực hiện được ngay trong app | |
 
 ### 3.9 Developer Console (CON)
@@ -203,7 +204,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | BR-12 | Một yêu cầu xác nhận gửi tới tất cả người thân; người phản hồi đầu tiên quyết định |
 | BR-13 | Lần duyệt gắn với đúng số tiền và người nhận; có hiệu lực 15 phút kể từ lúc duyệt. Quá hạn thì giao dịch hết hạn |
 | BR-14 | Người thân từ chối → giao dịch bị hủy |
-| BR-15 | Hết khoảng chờ không ai phản hồi → user được tự xác nhận bằng cách tick ô "Tôi hiểu rủi ro và tự chịu trách nhiệm với giao dịch này" và nhập PIN. Không tự xác nhận trong 24 giờ thì giao dịch hết hạn |
+| BR-15 | Hết khoảng chờ không ai phản hồi → yêu cầu đó **hết hiệu lực** (người thân không phản hồi được nữa) và user chọn một trong hai: (a) tự xác nhận bằng cách tick ô "Tôi hiểu rủi ro và tự chịu trách nhiệm với giao dịch này" và nhập PIN; (b) gửi lại yêu cầu tới người thân. Gửi lại **không giới hạn số lần** nhưng chỉ khi yêu cầu trước đã hết hiệu lực, nên mỗi lúc chỉ có một yêu cầu đang chờ. Giao dịch không hoàn tất trong **24 giờ kể từ lần hết khoảng chờ đầu tiên** thì hết hạn; yêu cầu đang chờ lúc đó cũng hết hiệu lực |
 | BR-16 | Mỗi user tối đa 1 giao dịch đang chờ người thân tại một thời điểm |
 | BR-17 | Mỗi user có 1–3 người thân khi bật chế độ an toàn. Người thân phải là user của ví và phải chấp nhận lời mời. Lời mời không hết hạn; người mời hủy được lời mời chưa trả lời |
 | BR-18 | Một user có thể là người thân của nhiều user khác, không giới hạn, đồng thời tự bật chế độ an toàn cho mình. Một user không thể tự mời chính mình |
@@ -226,7 +227,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | BR-25 | Trong lần thiết lập đầu tiên user chỉnh ngưỡng tự do. Sau đó, user hạ ngưỡng = tăng bảo vệ (BR-22); user nâng ngưỡng = giảm bảo vệ (BR-19) |
 | BR-26 | Tài khoản chưa đủ lịch sử dùng mức mặc định cố định theo nhóm tuổi (từ ngày sinh), hoặc theo câu trả lời FR-SAFE-03 nếu có; sau đó chuyển dần sang baseline cá nhân theo `w = n / (n + k)`. **`k = 20`**. Mức mặc định (bất thường / người thân): **18–24 tuổi 1 / 5 triệu, 25–54 tuổi 5 / 20 triệu, từ 55 tuổi 2 / 10 triệu**; có câu trả lời FR-SAFE-03 thì dùng 2 × và 6 × số tiền trả lời. Mức mặc định không học từ dữ liệu của user khác |
 | BR-27 | User đánh dấu lừa đảo được mọi giao dịch đã thực hiện của mình; người thân chỉ đánh dấu được giao dịch họ từng được hỏi xác nhận |
-| BR-28 | Risk Engine quá thời gian chờ → `WARN` kèm mẫu lỗi hệ thống; nếu số tiền vượt ngưỡng người thân đã lưu và người nhận Mới thì vẫn áp dụng `GUARDIAN_REQUIRED` (chế độ an toàn). Giá trị thời gian chờ: định nghĩa trong [API Contract mục 1.2](03-api-contract.md#12-thời-gian-chờ-khi-gọi-risk-engine) |
+| BR-28 | Risk Engine quá thời gian chờ → `WARN` kèm mẫu lỗi hệ thống; nếu số tiền vượt ngưỡng người thân đã lưu và người nhận Mới thì vẫn áp dụng `GUARDIAN_REQUIRED` (chế độ an toàn). Áp dụng giống nhau cho đánh giá xem trước và đánh giá chốt. Giá trị thời gian chờ: định nghĩa trong [API Contract mục 1.2](03-api-contract.md#12-thời-gian-chờ-khi-gọi-risk-engine) |
 
 ### 4.5 Ví giả lập, thông báo và quyền riêng tư
 
@@ -271,7 +272,9 @@ stateDiagram-v2
   APPROVED --> COMPLETED: Chuyển + PIN trong 15 phút
   APPROVED --> EXPIRED: quá 15 phút
   SELF_CONFIRM_AVAILABLE --> COMPLETED: tick cam kết + PIN
-  SELF_CONFIRM_AVAILABLE --> EXPIRED: quá 24 giờ
+  SELF_CONFIRM_AVAILABLE --> GUARDIAN_PENDING: gửi lại yêu cầu
+  SELF_CONFIRM_AVAILABLE --> EXPIRED: quá 24 giờ kể từ lần hết chờ đầu
+  GUARDIAN_PENDING --> EXPIRED: lượt gửi lại chạm hạn 24 giờ
   AWAITING_PIN --> COMPLETED: PIN đúng, đủ số dư
   COMPLETED --> [*]
   CANCELLED --> [*]
@@ -332,7 +335,7 @@ Chi tiết bảng và trường dữ liệu nằm trong [02 · Data Model & Pers
 | User | Số điện thoại, họ tên, ngày sinh, PIN đã băm, số dư, ngày mở tài khoản |
 | Tài khoản ngân hàng giả lập | Ngân hàng, số tài khoản, tên chủ tài khoản |
 | Giao dịch | Người gửi, người nhận, số tiền, nội dung, trạng thái (mục 6.1), dấu lừa đảo |
-| Đánh giá | Kết quả, tín hiệu, luật đã áp dụng, là xem trước hay chốt |
+| Đánh giá | Kết quả, tín hiệu, luật đã áp dụng; chỉ lưu đánh giá chốt và kết quả AI xác minh |
 | Kết quả đoạn chat | Dấu hiệu và câu trích, gắn với phiên chuyển tiền |
 | Cài đặt bảo vệ | Bật/tắt, ngưỡng, khoảng chờ, câu trả lời cold start |
 | Quan hệ người thân | User, người thân, trạng thái (mục 6.3) |

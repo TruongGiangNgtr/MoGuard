@@ -17,8 +17,12 @@ Thư mục [`docs/`](docs/) là **source of truth** của dự án. Mọi thay �
 | 04 | [Kế hoạch dev](docs/04-dev-plan.md) | Thứ tự làm và điều kiện hoàn thành cho backend và frontend (do Giang lập) |
 | 05 | [Giao việc và mốc bàn giao](docs/05-assignments.md) | Đầu ra từng vai trò, tiêu chí nghiệm thu, mốc hạn, quy tắc làm việc chung |
 | 06 | [Risk Engine Spec](docs/06-risk-engine-spec.md) | Thuật toán ngưỡng, mức quen thuộc, quy tắc nâng mức, câu hỏi xác minh, tập test và số đo |
+| 07 | [Test Plan](docs/07-test-plan.md) | Ca kiểm thử tích hợp, test tự động, hiệu chỉnh số tiền kịch bản, cách ghi lỗi |
+| 08 | [Decision Log](docs/08-decision-log.md) | Quyết định đã chốt, lý do, phương án đã loại, điểm chờ chốt |
+| 09 | [Hướng dẫn cho giám khảo](docs/09-judge-guide.md) | Nội dung gốc cho bản PDF 1 trang: link, persona, kịch bản |
+| 10 | [Nội dung AI cho slide](docs/10-ai-slide-content.md) | Phần AI và số đo cho slide, khai báo nguồn dữ liệu, README engine |
 
-Khi các tài liệu mâu thuẫn nhau, thứ tự ưu tiên là: SRS → Data Model → API Contract → Tổng quan.
+Khi các tài liệu mâu thuẫn nhau, thứ tự ưu tiên là: SRS → Data Model → API Contract → Risk Engine Spec → Tổng quan → Giao việc → Kế hoạch dev (giống [CLAUDE.md](CLAUDE.md)). Các tài liệu 07–10 chỉ tham chiếu, không định nghĩa luật.
 
 ## Cấu trúc repo (dự kiến)
 
