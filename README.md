@@ -22,7 +22,7 @@ Thư mục [`docs/`](docs/) là **source of truth** của dự án. Mọi thay �
 | 09 | [Hướng dẫn cho giám khảo](docs/09-judge-guide.md) | Nội dung gốc cho bản PDF 1 trang: link, persona, kịch bản |
 | 10 | [Nội dung AI cho slide](docs/10-ai-slide-content.md) | Phần AI và số đo cho slide, khai báo nguồn dữ liệu, README engine |
 
-Khi các tài liệu mâu thuẫn nhau, thứ tự ưu tiên là: SRS → Data Model → API Contract → Tổng quan.
+Khi các tài liệu mâu thuẫn nhau, thứ tự ưu tiên là: SRS → Data Model → API Contract → Risk Engine Spec → Tổng quan → Giao việc → Kế hoạch dev (giống [CLAUDE.md](CLAUDE.md)). Các tài liệu 07–10 chỉ tham chiếu, không định nghĩa luật.
 
 ## Cấu trúc repo (dự kiến)
 

@@ -1,6 +1,6 @@
 # 07 · Test Plan
 
-> Phiên bản 1.0 · 30/11/2026 · Chủ trì: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md), [03 · API Contract](03-api-contract.md), [06 · Risk Engine Spec](06-risk-engine-spec.md) và [05 · Giao việc mục 7](05-assignments.md#7-kiểm-thử-tích-hợp-m3). Tài liệu này không định nghĩa luật mới; mỗi ca test tham chiếu mã BR/FR làm căn cứ cho kết quả mong đợi.
+> Phiên bản 1.1 · 30/11/2026 (thêm ca gửi lại yêu cầu người thân) · Chủ trì: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md), [03 · API Contract](03-api-contract.md), [06 · Risk Engine Spec](06-risk-engine-spec.md) và [05 · Giao việc mục 7](05-assignments.md#7-kiểm-thử-tích-hợp-m3). Tài liệu này không định nghĩa luật mới; mỗi ca test tham chiếu mã BR/FR làm căn cứ cho kết quả mong đợi.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -74,7 +74,7 @@ Cột "Vai" cho biết cần đăng nhập persona nào. "Thông báo" luôn ph�
 | TC-DEMO-05 | AN | Chuyển số tiền đã hiệu chỉnh (mục 4) tới BIDV 999905634218, chọn "Đặt cọc / dịch vụ", trả lời đã xem phòng và có hợp đồng | `AI_VERIFY` → kết luận hợp lý → thẻ `WARN` [Hủy] [Vẫn chuyển] → nhập PIN → hoàn tất; người thân HOA **không** nhận yêu cầu | BR-06; Spec 6.3 E4 |
 | TC-DEMO-06 | TU | Chuyển 5.000.000đ tới VPB 999906987150 | `ALLOW`, không hiện thẻ nào, nhập PIN xong ngay | BR-23 baseline cá nhân |
 | TC-DEMO-07 | TU | Mở "Nhờ AI kiểm tra đoạn chat", đồng ý xử lý, gửi ảnh chat đầu tư; chuyển một khoản dưới ngưỡng bất thường của TU (ví dụ 2.000.000đ) tới MB 999903771045 | Thẻ kết quả chat liệt kê dấu hiệu kèm câu trích; chốt `WARN` dạng cảnh báo đỏ; gợi ý bật chế độ an toàn hiện **một lần**; TU vẫn tự chuyển được | BR-01, BR-07, BR-33; FR-CHAT-01 – 07 |
-| TC-DEMO-08 | LAN, KHANG, HOA | Lặp TC-DEMO-03 nhưng không ai phản hồi | Giây 30: KHANG và HOA nhận nhắc một lần; phút 1: LAN thấy màn hình tự xác nhận (ô cam kết + PIN); tick và nhập PIN → hoàn tất; KHANG, HOA được báo tiền đã đi | BR-11, BR-15; FR-GRD-07, 10 |
+| TC-DEMO-08 | LAN, KHANG, HOA | Lặp TC-DEMO-03 nhưng không ai phản hồi | Giây 30: KHANG và HOA nhận nhắc một lần; phút 1: yêu cầu hết hiệu lực, LAN thấy lựa chọn [Gửi lại cho người thân] [Tự xác nhận]; chọn tự xác nhận, tick và nhập PIN → hoàn tất; KHANG, HOA được báo tiền đã đi | BR-11, BR-15; FR-GRD-07, 10 |
 | TC-DEMO-09 | LAN, HOA | Lặp TC-DEMO-03, HOA bấm Duyệt | LAN được báo, bấm Chuyển và nhập PIN → hoàn tất; người thân được báo khi hoàn tất | BR-13; FR-GRD-08 |
 
 ### 5.2 Tài khoản và ví (ACC)
@@ -98,7 +98,7 @@ Cột "Vai" cho biết cần đăng nhập persona nào. "Thông báo" luôn ph�
 | --- | --- | --- | --- | --- |
 | TC-TRF-01 | P1 | Gõ số tiền liên tục rồi dừng | Xem trước chỉ chạy sau khi ngừng gõ 0,5 giây, không nhấp nháy theo từng phím | BR-10 |
 | TC-TRF-02 | P0 | User lớp nền (KHANG) chuyển số tiền rất lớn tới tài khoản lạ | Chỉ nhận `WARN`, không có AI xác minh hay người thân | BR-01 |
-| TC-TRF-03 | P0 | Tắt Risk Engine (Backend dừng service hoặc đổi URL), LAN chuyển 50 triệu tới tài khoản Mới | Không treo; trong 2 giây trả `WARN` mẫu lỗi hệ thống, hoặc `GUARDIAN_REQUIRED` vì vượt ngưỡng người thân và người nhận Mới | BR-28 |
+| TC-TRF-03 | P0 | Tắt Risk Engine (Backend dừng service hoặc đổi URL), LAN nhập 50 triệu tới tài khoản Mới rồi bấm Chuyển | Không treo; cả xem trước và đánh giá chốt đều ra `GUARDIAN_REQUIRED` (vượt ngưỡng người thân, người nhận Mới) trong khoảng 2 giây | BR-28 |
 | TC-TRF-04 | P1 | Lặp TC-TRF-03 nhưng chuyển tới ví KHANG (đã từng chuyển) | `WARN` mẫu lỗi hệ thống, không đòi người thân | BR-28 |
 | TC-TRF-05 | P1 | Người nhận Mới: chuyển 3 lần nhỏ liên tiếp trong 24 giờ, tổng vượt ngưỡng | Lần làm tổng vượt ngưỡng bị nâng mức, lý do có cộng dồn 24 giờ | BR-05; Spec 5.2, 5.3 |
 | TC-TRF-06 | P1 | Hủy giao dịch ở từng bước: xem trước, thẻ WARN, đang AI xác minh, đang chờ người thân | Giao dịch `CANCELLED`; không trừ tiền; người thân được báo "đã được rút lại" nếu đang chờ | FR-TRF-07, FR-GRD-12 |
@@ -120,12 +120,15 @@ Cột "Vai" cho biết cần đăng nhập persona nào. "Thông báo" luôn ph�
 | TC-GRD-03 | P1 | Mời người thân thứ 4 | `GUARDIAN_LIMIT_REACHED` | BR-17 |
 | TC-GRD-04 | P0 | Bật chế độ an toàn khi chưa có người thân đã chấp nhận | `SAFE_MODE_REQUIRES_GUARDIAN` | BR-17; FR-SAFE-01 |
 | TC-GRD-05 | P0 | KHANG và HOA cùng bấm Duyệt / Từ chối gần như cùng lúc | Chỉ một quyết định được ghi; người đến sau nhận `REQUEST_ALREADY_DECIDED` | BR-12 |
-| TC-GRD-06 | P0 | Khi LAN đang có một giao dịch chờ người thân, tạo giao dịch thứ hai cũng `GUARDIAN_REQUIRED`; và một giao dịch `ALLOW` | Giao dịch thứ hai bị chặn với `GUARDIAN_PENDING_EXISTS`; giao dịch `ALLOW` vẫn chạy | BR-16; FR-GRD-14 |
+| TC-GRD-06 | P0 | Khi LAN đang có một giao dịch chờ người thân, mở **phiên chuyển tiền mới** và tạo giao dịch thứ hai cũng `GUARDIAN_REQUIRED`; sau đó một giao dịch `ALLOW` | Giao dịch thứ hai bị chặn với `GUARDIAN_PENDING_EXISTS`; giao dịch `ALLOW` vẫn chạy | BR-16; FR-GRD-14 |
 | TC-GRD-07 | P1 | Đang chờ người thân, LAN đổi số tiền | Yêu cầu cũ bị hủy, người thân được báo "đã được rút lại", đánh giá lại từ đầu | FR-GRD-11 |
 | TC-GRD-08 | P1 | HOA rời vai trò người thân của AN (AN chỉ có HOA) | Có hiệu lực ngay; AN được báo; chế độ an toàn của AN `PAUSED`, giao dịch mới chỉ còn `ALLOW`/`WARN`; app nhắc thêm người thân | BR-21 |
 | TC-GRD-09 | P1 | HOA rời vai trò khi AN đang có giao dịch chờ | Giao dịch đó tiếp tục chạy hết khoảng chờ rồi cho tự xác nhận | BR-21, BR-15 |
 | TC-GRD-10 | P0 | Người thân xem yêu cầu | Không thấy số dư hay giao dịch khác của user | BR-34; FR-GRD-04 |
 | TC-GRD-11 | P1 | THU vừa là người thân của BAO, vừa tự bật chế độ an toàn cho mình | Hai vai hoạt động độc lập | BR-18 |
+| TC-GRD-12 | P0 | Lặp TC-DEMO-03, không ai phản hồi; hết 1 phút LAN bấm "Gửi lại cho người thân"; lần này KHANG từ chối | Yêu cầu mới tới KHANG và HOA, có khoảng chờ và lần nhắc như lần đầu; giao dịch về `GUARDIAN_PENDING`; KHANG từ chối → hủy | BR-15; FR-GRD-16 |
+| TC-GRD-13 | P0 | Sau khi yêu cầu lượt 1 hết hiệu lực (có hoặc chưa có lượt gửi lại), KHANG mở lại yêu cầu lượt 1 và bấm Duyệt | Hiện "Yêu cầu này đã hết hạn", không duyệt được (`REQUEST_EXPIRED`); trạng thái giao dịch không đổi | BR-15 |
+| TC-GRD-14 | P1 | Gửi lại 3 lần liên tiếp, mỗi lần chờ hết khoảng chờ | Lần nào cũng gửi được; không bao giờ có 2 yêu cầu cùng chờ; không gửi lại được khi yêu cầu hiện tại còn đang chờ | BR-15, BR-16 |
 
 ### 5.5 Chế độ an toàn và thay đổi cài đặt (SAFE, CHG)
 
@@ -186,7 +189,7 @@ Cột "Vai" cho biết cần đăng nhập persona nào. "Thông báo" luôn ph�
 | Nhóm | Ca bắt buộc |
 | --- | --- |
 | State machine | Mọi chuyển trạng thái hợp lệ ở SRS mục 6; chuyển không hợp lệ ném `INVALID_STATE` |
-| Mốc thời gian dài (`IClock` giả) | Lượt duyệt hết hiệu lực sau 15 phút (BR-13); tự xác nhận hết hạn sau 24 giờ (BR-15); giảm bảo vệ tự có hiệu lực sau 48 giờ (BR-19); cập nhật ngưỡng hằng tháng tăng tối đa 20% (BR-24); nhắc đúng giữa khoảng chờ |
+| Mốc thời gian dài (`IClock` giả) | Lượt duyệt hết hiệu lực sau 15 phút (BR-13); giao dịch hết hạn đúng 24 giờ sau lần hết chờ **đầu tiên** dù đã gửi lại nhiều lần, yêu cầu đang chờ lúc đó hết hiệu lực (BR-15); giảm bảo vệ tự có hiệu lực sau 48 giờ (BR-19); cập nhật ngưỡng hằng tháng tăng tối đa 20% (BR-24); nhắc đúng giữa khoảng chờ |
 | Tiền | Số dư tính từ giao dịch (BR-36); hai yêu cầu trừ tiền đồng thời không làm âm số dư; `Idempotency-Key` |
 | Fallback | Engine quá 2 giây → `WARN` hoặc `GUARDIAN_REQUIRED` theo BR-28, backend tự xác định người nhận Mới |
 | Khôi phục dữ liệu | Chạy trong một transaction; lỗi giữa chừng không đổi gì |
@@ -223,8 +226,5 @@ Ai phụ trách phần nào sửa phần đó; sửa xong ghi mã commit vào is
 
 | Mã | Nội dung | Ảnh hưởng tới ca |
 | --- | --- | --- |
-| TP-OPEN-01 | Đánh giá xem trước có áp dụng nhánh `GUARDIAN_REQUIRED` của BR-28 khi engine lỗi không ([Dev plan Phase 2](04-dev-plan.md)) | TC-TRF-03 (phần xem trước) |
-| TP-OPEN-02 | Câu hiển thị "thói quen 90 ngày" hay 180 ngày | TC-TRF-07, TC-NOTI-03 |
-| TP-OPEN-03 | Mẫu thông báo còn thiếu cho FR-GRD-08, 11, 12, BR-19 (lúc có hiệu lực), BR-21 | TC-DEMO-09, TC-GRD-07 – 09, TC-SAFE-04, TC-NOTI-03 |
 | TP-OPEN-04 | URL các service và nhà cung cấp LLM | Mục 3, TC-CHAT-07 |
 | TP-OPEN-05 | Số tiền kịch bản 4, 5, 6 sau hiệu chỉnh mục 4 | TC-DEMO-04 – 06 |

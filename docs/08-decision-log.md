@@ -1,6 +1,6 @@
 # 08 · Decision Log
 
-> Phiên bản 1.0 · 30/11/2026 · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
+> Phiên bản 1.1 · 30/11/2026 · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
 
 **Cách ghi:** mỗi quyết định một dòng mới, không sửa dòng cũ. Đổi một quyết định thì thêm dòng mới ghi "Thay thế DEC-xx" và đánh dấu dòng cũ là `Đã thay thế`. Thay đổi luật phải sửa SRS trước, rồi ghi vào đây trong cùng pull request.
 
@@ -45,15 +45,21 @@
 | DEC-25 | 29/11 | Câu hỏi xác minh lấy từ ngân hàng câu hỏi viết sẵn (Có/Không); LLM chỉ chọn 2 câu; chấm câu trả lời bằng luật | Kết quả tất định, test được, vẫn chạy khi LLM lỗi; LLM không tự ra quyết định cuối (NFR-05) | LLM tự sinh câu hỏi và tự chấm | [Spec 6](06-risk-engine-spec.md#6-ai-xác-minh) |
 | DEC-26 | 30/11 | Số đo tập test: recall và precision tính trên kết quả `AI_VERIFY`/`GUARDIAN_REQUIRED`; tỉ lệ làm phiền tính trên mọi kết quả khác `ALLOW`; tập test khoảng một nửa lừa đảo | Khớp định nghĩa đã thống nhất ở Tổng quan mục 13 | Recall tính cả `WARN` (vẫn báo kèm dạng "recall mở rộng") | [Spec 9.2](06-risk-engine-spec.md#92-số-đo) |
 
-## 4. Chờ chốt
+## 4. Rà soát cuối (30/11)
+
+| Mã | Ngày | Quyết định | Lý do | Phương án đã loại | Tài liệu |
+| --- | --- | --- | --- | --- | --- |
+| DEC-27 | 30/11 | Khi engine lỗi, đánh giá xem trước áp dụng BR-28 giống đánh giá chốt, gồm cả nhánh `GUARDIAN_REQUIRED` | Xem trước và chốt luôn khớp nhau; user không thấy cảnh báo nhẹ rồi bất ngờ bị chặn khi bấm Chuyển | Xem trước chỉ trả `WARN` | BR-28; API Contract 3.4 |
+| DEC-28 | 30/11 | Giữ lịch sử 180 ngày để tính ngưỡng; câu hiển thị ghi "6 tháng gần nhất" | Nhiều giao dịch hơn nên phân vị ổn định; khớp lịch sử seed 6 tháng. Ý tưởng ban đầu ghi 90 ngày, con số 180 do tài liệu Data Model đặt và nay được xác nhận | 90 ngày | Data Model 5; Tổng quan 9 |
+| DEC-29 | 30/11 | Thêm 4 mẫu thông báo N14–N17: hoàn tất sau khi duyệt, yêu cầu bị rút lại, thay đổi bảo vệ có hiệu lực, người thân đã rời | Các tình huống SRS bắt buộc báo nhưng chưa có mẫu | Dùng lại mẫu cũ không khớp nội dung | Tổng quan 10; FR-NOTI-02 |
+| DEC-30 | 30/11 | Hết khoảng chờ thì yêu cầu hết hiệu lực, người thân không phản hồi được nữa; user tự xác nhận hoặc gửi lại yêu cầu, không giới hạn số lần nhưng chỉ sau khi lượt trước hết hiệu lực; hạn 24 giờ tính từ lần hết chờ đầu tiên | Không làm rối người thân bằng nhiều yêu cầu cùng lúc; cho user thêm cơ hội nhờ người thân mà giao dịch không treo vô hạn | Cho người thân phản hồi muộn yêu cầu cũ; giới hạn số lần gửi lại | BR-15; FR-GRD-10, 16; API Contract 3.8, 3.9 |
+
+## 5. Chờ chốt
 
 Các điểm dưới đây **chưa có quyết định**. Khi chốt, thêm dòng `DEC-xx` ở mục trên và xóa dòng tương ứng ở đây.
 
 | Mã | Nội dung | Người cần quyết | Ảnh hưởng |
 | --- | --- | --- | --- |
 | PEND-01 | Nhà cung cấp và model LLM, ước tính chi phí đến 11/12 | Cả nhóm | Engine đọc đoạn chat, chọn câu hỏi xác minh |
-| PEND-02 | Đánh giá xem trước có áp dụng nhánh `GUARDIAN_REQUIRED` của BR-28 khi engine lỗi không | Triển, Giang | Backend Phase 2, TC-TRF-03 |
-| PEND-03 | Câu hiển thị "thói quen 90 ngày" hay 180 ngày (lịch sử gửi engine là 180 ngày) | Triển | Lý do hiển thị, Tổng quan mục 9 |
-| PEND-04 | Mẫu thông báo còn thiếu: FR-GRD-08, FR-GRD-11, FR-GRD-12, BR-19 (lúc có hiệu lực), BR-21 | Triển | Backend Phase 5, Tổng quan mục 10 |
 | PEND-05 | Số tiền kịch bản 4, 5, 6 sau khi có seed chính thức (đề xuất kịch bản 5: 6 triệu) | Triển | Data Model 8.3, Test Plan mục 4 |
 | PEND-06 | Mốc M1 23:59 30/11 do tài liệu đề xuất, cả nhóm chưa xác nhận lại | Cả nhóm | Giao việc |

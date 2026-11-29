@@ -72,7 +72,7 @@
 
 **Xong khi:** kịch bản 1, 2 (LAN → KHANG) và 6 (TU) chạy đúng với mock.
 
-**Cần chốt trước:** preview có áp dụng nhánh `GUARDIAN_REQUIRED` của BR-28 khi Risk Engine lỗi không.
+**Đã chốt (30/11):** preview áp dụng BR-28 giống đánh giá chốt, gồm cả nhánh `GUARDIAN_REQUIRED` (DEC-27).
 
 ## Phase 3 – Người thân và bật chế độ an toàn
 
@@ -87,19 +87,19 @@
 
 **Xong khi:** user mới mời được người thân, người thân chấp nhận, user bật được chế độ an toàn; bật khi chưa có người thân trả `SAFE_MODE_REQUIRES_GUARDIAN`.
 
-**Cần chốt trước:** câu hiển thị "thói quen 90 ngày" (Tổng quan mục 9) hay 180 ngày (Data Model mục 5).
+**Đã chốt (30/11):** lịch sử 180 ngày; câu hiển thị "Dựa trên thói quen 6 tháng gần nhất của bạn…" (DEC-28).
 
 ## Phase 4 – Người thân xác nhận giao dịch
 
 - `submit` tạo `guardian_requests` khi `GUARDIAN_REQUIRED`; đổi số tiền hoặc người nhận thì rút lại yêu cầu cũ (FR-GRD-11).
-- API: `GET /v1/guardian-requests/{id}`, `POST .../decision`, `POST /v1/transactions/{id}/self-confirm`.
-- Tác vụ nền mỗi 5 giây: nhắc người thân, hết khoảng chờ, hết hiệu lực duyệt 15 phút, hết hạn tự xác nhận 24 giờ ([API Contract mục 4](03-api-contract.md#4-tác-vụ-nền-của-backend)).
+- API: `GET /v1/guardian-requests/{id}`, `POST .../decision` (yêu cầu hết hiệu lực → `REQUEST_EXPIRED`), `POST /v1/transactions/{id}/self-confirm`, `POST /v1/transactions/{id}/guardian-request/resend` (BR-15, FR-GRD-16).
+- Tác vụ nền mỗi 5 giây: nhắc người thân, hết khoảng chờ, hết hiệu lực duyệt 15 phút, hết hạn tự xác nhận 24 giờ kể từ lần hết chờ đầu tiên ([API Contract mục 4](03-api-contract.md#4-tác-vụ-nền-của-backend)).
 - `DEMO_MODE`: khoảng chờ 60 giây, nhắc ở giây 30.
-- Màn hình: chờ người thân (đếm ngược, mốc muộn nhất), yêu cầu xác nhận của người thân, tự xác nhận.
+- Màn hình: chờ người thân (đếm ngược, mốc muộn nhất), yêu cầu xác nhận của người thân (hiện "Yêu cầu này đã hết hạn" khi hết hiệu lực), hết khoảng chờ: tự xác nhận hoặc gửi lại.
 
 **Database:**
 
-- `guardian_requests`: `wait_until`, `remind_at`, `approval_expires_at`, `self_confirm_deadline`; unique index có điều kiện cho mỗi user tối đa 1 dòng `PENDING` (BR-16).
+- `guardian_requests`: mỗi lần gửi một dòng (`round`); `wait_until`, `remind_at`, `approval_expires_at`, `self_confirm_deadline`; unique index có điều kiện cho mỗi user tối đa 1 dòng `PENDING` (BR-16).
 - `guardian_request_targets`: khóa chính `(request_id, guardian_user_id)`.
 - Người phản hồi đầu tiên thắng: cập nhật có điều kiện `status = PENDING` để tránh race condition (BR-12).
 
@@ -107,15 +107,15 @@
 
 ## Phase 5 – Thông báo trong app
 
-- Dựng `title` và `body` từ 13 mẫu ([Tổng quan mục 10](00-overview.md#10-thông-báo)); `GET /v1/notifications?since=`, `POST /v1/notifications/{id}/read`.
+- Dựng `title` và `body` từ 17 mẫu ([Tổng quan mục 10](00-overview.md#10-thông-báo)); `GET /v1/notifications?since=`, `POST /v1/notifications/{id}/read`.
 - Gắn gửi thông báo vào các sự kiện của phase 3 và 4.
 - Màn hình: hộp thông báo, poll mỗi 3 giây, nút hành động mở đúng màn hình.
 
-**Database:** `notifications` với `template_code` `N01`–`N13`, `payload` dạng `jsonb`; index `(recipient_user_id, created_at)`.
+**Database:** `notifications` với `template_code` `N01`–`N17`, `payload` dạng `jsonb`; index `(recipient_user_id, created_at)`.
 
 **Xong khi:** người thân thấy yêu cầu trong 5 giây (BR-32) và bấm Duyệt ngay từ thông báo.
 
-**Cần chốt trước:** mẫu cho các tình huống phải báo nhưng chưa có trong 13 mẫu: FR-GRD-08, FR-GRD-11, FR-GRD-12, BR-19 (lúc có hiệu lực), BR-21.
+**Đã chốt (30/11):** thêm 4 mẫu N14–N17 cho FR-GRD-08, FR-GRD-11/12, BR-19 (lúc có hiệu lực), BR-21 (DEC-29).
 
 ## Phase 6 – Risk Engine thật, AI xác minh, kiểm tra đoạn chat
 
@@ -146,7 +146,7 @@
 
 **Xong khi:** khôi phục đưa 7 persona về trạng thái seed, số dư mọi tài khoản khớp.
 
-**Cần chốt trước:** cách xử lý trường hợp người thân từ chối liên tục khiến user không tắt được chế độ an toàn hay xóa được người thân (BR-19, BR-20).
+**Đã chốt:** người thân từ chối liên tục thì chấp nhận rủi ro, không có cơ chế vượt quyền (DEC-10).
 
 ## Phase 8 – Đóng băng và ổn định
 
@@ -173,8 +173,8 @@ Cắt bất kỳ mục nào là cắt yêu cầu đã có trong SRS: báo nhóm 
 | Việc | Chặn phase | Hạn |
 | --- | --- | --- |
 | Chọn hosting (OPEN-06) | 0 | Đã chốt 29/11 |
-| Preview có áp dụng nhánh `GUARDIAN_REQUIRED` của BR-28 không | 2 | Sáng 30/11 |
-| 90 hay 180 ngày trong câu hiển thị | 3 | Sáng 01/12 |
-| Mẫu thông báo còn thiếu | 5 | Chiều 01/12 |
+| Preview có áp dụng nhánh `GUARDIAN_REQUIRED` của BR-28 không | 2 | Đã chốt 30/11: có (DEC-27) |
+| 90 hay 180 ngày trong câu hiển thị | 3 | Đã chốt 30/11: 180 ngày, ghi "6 tháng" (DEC-28) |
+| Mẫu thông báo còn thiếu | 5 | Đã chốt 30/11: N14–N17 (DEC-29) |
 | Risk Engine thật và số tiền kịch bản 4, 5, 6 | 6 | Tối 01/12 |
-| Người thân từ chối liên tục (BR-19, BR-20) | 7 | Sáng 02/12 |
+| Người thân từ chối liên tục (BR-19, BR-20) | 7 | Đã chốt: chấp nhận rủi ro (DEC-10) |

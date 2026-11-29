@@ -1,6 +1,6 @@
 # 03 · API Contract
 
-> Phiên bản 1.0 · 29/11/2026 · Dựa trên [01 · SRS](01-srs.md) và [02 · Data Model & Persona](02-data-model-persona.md). Đây là "hợp đồng" giữa frontend, backend và Risk Engine: mỗi bên code theo tài liệu này và có thể dùng dữ liệu giả (mock) trong lúc phần kia chưa xong. Thay đổi hợp đồng phải báo cả nhóm và tăng phiên bản.
+> Phiên bản 1.1 (gửi lại yêu cầu người thân, `REQUEST_EXPIRED`, xem trước theo BR-28) · 30/11/2026 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md) và [02 · Data Model & Persona](02-data-model-persona.md). Đây là "hợp đồng" giữa frontend, backend và Risk Engine: mỗi bên code theo tài liệu này và có thể dùng dữ liệu giả (mock) trong lúc phần kia chưa xong. Thay đổi hợp đồng phải báo cả nhóm và tăng phiên bản.
 
 ## 1. Quy ước chung
 
@@ -51,6 +51,7 @@ Mọi lỗi trả về cùng một cấu trúc; frontend hiển thị `message`,
 | `GUARDIAN_PENDING_EXISTS` | 409 | Đã có giao dịch chờ người thân (BR-16); `details.transactionId` |
 | `CHANGE_REQUEST_PENDING_EXISTS` | 409 | Đã có yêu cầu giảm bảo vệ đang chờ (BR-19) |
 | `REQUEST_ALREADY_DECIDED` | 409 | Người thân khác đã xử lý trước (BR-12) |
+| `REQUEST_EXPIRED` | 409 | Yêu cầu xác nhận đã hết hiệu lực (hết khoảng chờ hoặc đã có lần gửi lại mới, BR-15) |
 | `GUARDIAN_LIMIT_REACHED` | 409 | Đã đủ 3 người thân, tính cả lời mời đang chờ (BR-17) |
 | `CANNOT_INVITE_SELF` | 422 | Tự mời chính mình (BR-18) |
 | `SAFE_MODE_REQUIRES_GUARDIAN` | 422 | Bật chế độ an toàn khi chưa có người thân `ACTIVE` (FR-SAFE-01) |
@@ -91,6 +92,7 @@ Gọi Risk Engine không tự thử lại (retry) trong cùng một thao tác c�
 | | `POST /v1/transactions/{transactionId}/verification/answers` | Gửi câu trả lời, nhận kết luận | FR-VER-04 |
 | | `POST /v1/transactions/{transactionId}/confirm` | Nhập PIN để tiền đi | FR-ACC-08, FR-GRD-08 |
 | | `POST /v1/transactions/{transactionId}/self-confirm` | Tự xác nhận sau khoảng chờ | FR-GRD-10 |
+| | `POST /v1/transactions/{transactionId}/guardian-request/resend` | Gửi lại yêu cầu cho người thân sau khoảng chờ | FR-GRD-16 |
 | | `POST /v1/transactions/{transactionId}/cancel` | Hủy | FR-TRF-07 |
 | | `POST /v1/transactions/{transactionId}/mark-scam` | Đánh dấu lừa đảo | FR-ACC-09 |
 | Người thân | `GET /v1/guardians` | Người thân của tôi, người tôi bảo vệ, lời mời nhận được | FR-GRD-01, 02 |
@@ -206,7 +208,7 @@ Không tìm thấy → `RECIPIENT_NOT_FOUND`. Response **không bao giờ** có 
 }
 ```
 
-Preview dùng cùng logic với đánh giá chốt nhưng không lưu. Risk Engine lỗi thì trả `decision: "WARN"` kèm lý do lỗi hệ thống, giống BR-28.
+Preview dùng cùng logic với đánh giá chốt nhưng không lưu. Risk Engine lỗi thì áp dụng BR-28 giống hệt đánh giá chốt: `WARN` kèm lý do lỗi hệ thống, hoặc `GUARDIAN_REQUIRED` nếu chế độ an toàn, người nhận Mới và số tiền vượt ngưỡng người thân đã lưu.
 
 ### 3.5 Kiểm tra đoạn chat
 
@@ -325,7 +327,9 @@ Mỗi câu trả lời dạng **Có / Không** để người lớn tuổi trả
 
 `POST /v1/transactions/{transactionId}/confirm` – header `Idempotency-Key`; request `{ "pin": "111111" }`. Hợp lệ khi `AWAITING_PIN`, hoặc `APPROVED` còn trong 15 phút. Thành công → `{ "status": "COMPLETED", "balance": 45500000 }`. Lỗi có thể gặp: `INVALID_PIN`, `INSUFFICIENT_BALANCE`, `APPROVAL_EXPIRED`, `INVALID_STATE`.
 
-`POST /v1/transactions/{transactionId}/self-confirm` – header `Idempotency-Key`; request `{ "pin": "111111", "acknowledged": true }`. Hợp lệ khi `SELF_CONFIRM_AVAILABLE` và chưa quá 24 giờ; `acknowledged` phải là `true` (BR-15).
+`POST /v1/transactions/{transactionId}/self-confirm` – header `Idempotency-Key`; request `{ "pin": "111111", "acknowledged": true }`. Hợp lệ khi `SELF_CONFIRM_AVAILABLE` và chưa quá `selfConfirmDeadline`; `acknowledged` phải là `true` (BR-15).
+
+`POST /v1/transactions/{transactionId}/guardian-request/resend` – request rỗng. Hợp lệ khi `SELF_CONFIRM_AVAILABLE` và chưa quá `selfConfirmDeadline`. Tạo `guardian_requests` mới (`round` + 1) gửi tới mọi người thân đang `ACTIVE`, khoảng chờ và lần nhắc như lần đầu; giao dịch về `GUARDIAN_PENDING`; response giống `submit` khi `GUARDIAN_REQUIRED`. Không còn người thân `ACTIVE` → `INVALID_STATE`.
 
 `POST /v1/transactions/{transactionId}/cancel` hợp lệ ở mọi trạng thái trước `COMPLETED`; nếu đang chờ người thân thì yêu cầu chuyển `WITHDRAWN` và người thân được báo.
 
@@ -379,7 +383,7 @@ Mỗi câu trả lời dạng **Có / Không** để người lớn tuổi trả
 
 Không trả về số dư, giao dịch khác hay ảnh gốc (BR-34).
 
-`POST /v1/guardian-requests/{requestId}/decision` → request `{ "decision": "APPROVE" }` hoặc `"REJECT"`. Người đến sau → `REQUEST_ALREADY_DECIDED` kèm `details.decidedByName`. Quyết định trong lúc khoảng chờ đã hết nhưng user chưa tự xác nhận vẫn được chấp nhận (giao dịch đang `SELF_CONFIRM_AVAILABLE`).
+`POST /v1/guardian-requests/{requestId}/decision` → request `{ "decision": "APPROVE" }` hoặc `"REJECT"`. Chỉ hợp lệ khi yêu cầu còn `PENDING`. Người đến sau → `REQUEST_ALREADY_DECIDED` kèm `details.decidedByName`. Yêu cầu đã hết khoảng chờ hoặc bị rút lại → `REQUEST_EXPIRED`; web hiển thị "Yêu cầu này đã hết hạn" (BR-15).
 
 ### 3.10 Chế độ an toàn và thay đổi cài đặt
 
@@ -452,13 +456,13 @@ Không phải endpoint nhưng là một phần hợp đồng về hành vi. Ch�
 | Nhắc người thân | `remind_at` đã qua, chưa nhắc, yêu cầu còn `PENDING` | Gửi lại thông báo cho người chưa phản hồi | BR-11 |
 | Hết khoảng chờ | `wait_until` đã qua, yêu cầu `PENDING` | Yêu cầu → `WAIT_EXPIRED`, giao dịch → `SELF_CONFIRM_AVAILABLE`, gửi mẫu N08 | BR-15 |
 | Hết hiệu lực duyệt | `approval_expires_at` đã qua, giao dịch `APPROVED` | Giao dịch → `EXPIRED` | BR-13 |
-| Hết hạn tự xác nhận | `self_confirm_deadline` đã qua | Giao dịch → `EXPIRED` | BR-15 |
-| Tự áp dụng giảm bảo vệ | `auto_apply_at` đã qua, yêu cầu `PENDING` | Áp dụng, `applied_via = TIMEOUT`, báo user và người thân | BR-19 |
+| Hết hạn tự xác nhận | `self_confirm_deadline` đã qua, giao dịch `SELF_CONFIRM_AVAILABLE` hoặc `GUARDIAN_PENDING` ở lượt gửi lại | Giao dịch → `EXPIRED`; yêu cầu đang `PENDING` → `WAIT_EXPIRED` | BR-15 |
+| Tự áp dụng giảm bảo vệ | `auto_apply_at` đã qua, yêu cầu `PENDING` | Áp dụng, `applied_via = TIMEOUT`, báo user và người thân (mẫu N16) | BR-19 |
 | Tính lại ngưỡng hằng tháng | Đủ 1 tháng kể từ `thresholds_recalculated_at` | Gọi `/thresholds/suggest`, backend áp giới hạn tăng 20%, lưu `threshold_history`, gửi N12 nếu chế độ an toàn | BR-24 |
 
 ## 5. API nội bộ Risk Engine
 
-Risk Engine chứa bộ luật quyết định (ma trận SRS mục 5) và trả về kết quả cuối cùng. Backend chỉ tự quyết khi engine lỗi (BR-28) và áp giới hạn tăng ngưỡng 20% (BR-24). Engine không lưu dữ liệu và không nhận họ tên, số điện thoại, tên người nhận hay `scenario_tag`.
+Risk Engine chứa bộ luật quyết định (ma trận SRS mục 5) và trả về kết quả cuối cùng. Lỗi trả về theo định dạng mục 1.1; riêng `/chat/analyze` có thêm mã nội bộ `LLM_UNAVAILABLE` (HTTP 502, chỉ dùng giữa engine và backend). Backend chỉ tự quyết khi engine lỗi (BR-28) và áp giới hạn tăng ngưỡng 20% (BR-24). Engine không lưu dữ liệu và không nhận họ tên, số điện thoại, tên người nhận hay `scenario_tag`.
 
 | Endpoint | Mục đích | Chờ tối đa |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # 06 · Risk Engine Spec
 
-> Phiên bản 1.0 · 29/11/2026 · Chủ sở hữu: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md) và [03 · API Contract mục 5–6](03-api-contract.md#5-api-nội-bộ-risk-engine). Tài liệu này đặc tả **cách** engine tính toán. Con số nghiệp vụ (N, D, phân vị, `k`) được ghi trong SRS mục 4; ở đây chỉ tham chiếu và mô tả thuật toán. Chốt SRS OPEN-01, OPEN-02, OPEN-03 và DM-OPEN-02.
+> Phiên bản 1.1 (số đo theo Tổng quan mục 13, thêm từ khóa) · 30/11/2026 · Bản 1.0: 29/11/2026 · Chủ sở hữu: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md) và [03 · API Contract mục 5–6](03-api-contract.md#5-api-nội-bộ-risk-engine). Tài liệu này đặc tả **cách** engine tính toán. Con số nghiệp vụ (N, D, phân vị, `k`) được ghi trong SRS mục 4; ở đây chỉ tham chiếu và mô tả thuật toán. Chốt SRS OPEN-01, OPEN-02, OPEN-03 và DM-OPEN-02.
 
 ## 1. Phạm vi và nguyên tắc
 
@@ -182,7 +182,7 @@ So khớp sau khi chuẩn hóa `note`: chữ thường, bỏ dấu tiếng Việ
 | Giả danh cơ quan | `tam giu`, `phong toa`, `dieu tra`, `nop phat`, `ho so vu an`, `tai khoan an toan`, `xac minh tai khoan` |
 | Việc làm, nhiệm vụ | `nhiem vu`, `hoa hong`, `nap tien kich hoat`, `phi kich hoat`, `phi giai ngan` |
 | Đầu tư | `loi nhuan`, `dau tu`, `san giao dich`, `cam ket lai` |
-| Khác | `phi bao hiem khoan vay`, `phi nhan qua`, `nhan thuong` |
+| Khác | `phi rut tien`, `phi bao hiem khoan vay`, `phi nhan qua`, `nhan thuong` |
 
 Danh sách nằm trong file cấu hình, bổ sung khi viết tập test; mọi bổ sung ghi vào Decision Log.
 

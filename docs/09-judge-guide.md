@@ -46,7 +46,7 @@ Muốn xem phía người thân: mở **cửa sổ ẩn danh** hoặc trình duy
 | --- | --- | --- | --- |
 | 1 | Bà Lan | Chuyển 3.000.000đ cho ví Khang (0900000002) | Chuyển bình thường, không bị làm phiền |
 | 2 | Bà Lan | Chuyển 30.000.000đ cho ví Khang | Chỉ một thẻ lưu ý, không hỏi người thân |
-| 3 | Bà Lan + Khang | Chuyển 50.000.000đ tới VCB 999901236789, nội dung "nop tien tam giu" | Cần người thân xác nhận; đăng nhập Khang ở tab khác và bấm Từ chối → giao dịch bị hủy. Không ai phản hồi trong 1 phút → bà Lan được tự xác nhận |
+| 3 | Bà Lan + Khang | Chuyển 50.000.000đ tới VCB 999901236789, nội dung "nop tien tam giu" | Cần người thân xác nhận; đăng nhập Khang ở tab khác và bấm Từ chối → giao dịch bị hủy. Không ai phản hồi trong 1 phút → bà Lan chọn tự xác nhận hoặc gửi lại yêu cầu |
 | 4 | Bảo | Chuyển 2.000.000đ tới TCB 999902458812, chọn "Việc làm online", trả lời Có ở câu nạp tiền trước | AI xác minh phát hiện kịch bản → chuyển sang hỏi mẹ (Thu) |
 | 5 | An | Chuyển **[số tiền sau hiệu chỉnh]** tới BIDV 999905634218, chọn "Đặt cọc / dịch vụ", trả lời đã xem phòng và có hợp đồng | AI xác minh thấy hợp lý → chỉ lưu ý, An tự quyết |
 | 6 | Tú | Chuyển 5.000.000đ tới VPB 999906987150 (nhà cung cấp mới) | Không bị làm phiền, vì Tú vốn hay chuyển cho tài khoản mới |
