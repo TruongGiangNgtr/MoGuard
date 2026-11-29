@@ -280,7 +280,7 @@ Ràng buộc: mỗi user tối đa 1 dòng `PENDING` (BR-19). Người được 
 | **Lịch sử gửi Risk Engine** | Giao dịch `TRANSFER` đã `COMPLETED` của user gửi trong 180 ngày gần nhất |
 | **Cộng dồn 24 giờ** | Tổng `amount` giao dịch `COMPLETED` cùng `sender_user_id` và `recipient_key` có `completed_at` trong 24 giờ gần nhất, cộng giao dịch đang tạo (BR-05). Risk Engine tính từ lịch sử được gửi |
 | **Lượt kiểm tra đoạn chat còn lại** | 10 trừ số dòng `chat_checks` của user có `created_at` trong ngày theo giờ Việt Nam (BR-08) |
-| **Nhóm tuổi** | Suy ra từ `date_of_birth`; cách chia nhóm và mức mặc định của từng nhóm nằm trong Risk Engine Spec (OPEN-03) |
+| **Nhóm tuổi** | Suy ra từ `date_of_birth`; cách chia nhóm và mức mặc định của từng nhóm theo SRS BR-26 và [Risk Engine Spec mục 4.3](06-risk-engine-spec.md#43-mức-mặc-định) |
 | **Người nhận Mới khi Risk Engine không phản hồi** | Backend tự xác định: không có giao dịch `COMPLETED` nào trước đó tới cùng `recipient_key` (BR-28) |
 
 ## 6. Dữ liệu gửi cho Risk Engine
@@ -457,5 +457,5 @@ Các tài khoản trong kịch bản demo **không được xuất hiện** tron
 | Mã | Nội dung | Chốt ở đâu |
 | --- | --- | --- |
 | DM-OPEN-01 | Số tiền chính xác của kịch bản 4, 5, 6 sau khi có ngưỡng thật | Test Plan |
-| DM-OPEN-02 | Cách chia nhóm tuổi và mức mặc định từng nhóm (OPEN-03 của SRS) | Risk Engine Spec |
+| DM-OPEN-02 | Cách chia nhóm tuổi và mức mặc định từng nhóm (OPEN-03 của SRS) | Đã chốt: SRS BR-26 |
 | DM-OPEN-03 | Schema JSON chi tiết của `signals`, `scam_signals`, `payload` | API Contract |

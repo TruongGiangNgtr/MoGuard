@@ -17,9 +17,10 @@ Khi các tài liệu mâu thuẫn, ưu tiên theo thứ tự:
 1. [01-srs.md](docs/01-srs.md) (luật nghiệp vụ BR, yêu cầu FR/NFR)
 2. [02-data-model-persona.md](docs/02-data-model-persona.md)
 3. [03-api-contract.md](docs/03-api-contract.md)
-4. [00-overview.md](docs/00-overview.md)
-5. [05-assignments.md](docs/05-assignments.md) (vai trò, đầu ra, mốc hạn chính thức)
-6. [04-dev-plan.md](docs/04-dev-plan.md) (chỉ nêu thứ tự làm, không định nghĩa luật)
+4. [06-risk-engine-spec.md](docs/06-risk-engine-spec.md) (thuật toán Risk Engine, không định nghĩa lại BR)
+5. [00-overview.md](docs/00-overview.md)
+6. [05-assignments.md](docs/05-assignments.md) (vai trò, đầu ra, mốc hạn chính thức)
+7. [04-dev-plan.md](docs/04-dev-plan.md) (chỉ nêu thứ tự làm, không định nghĩa luật)
 
 Quy tắc làm việc:
 - Không có trong docs thì không bịa. Mơ hồ thì hỏi.
