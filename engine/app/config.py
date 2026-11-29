@@ -3,13 +3,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ENGINE_ROOT = Path(__file__).resolve().parent.parent
+# Risk Engine Spec 9.2: the evaluation script writes this file; /evaluation only reads it.
+EVALUATION_RESULT_PATH = ENGINE_ROOT / "evaluation" / "result.json"
 
 
 @dataclass(frozen=True)
 class Settings:
-    internal_api_key: str
+    internal_key: str
     llm_provider: str
-    evaluation_results_path: Path
+    llm_model: str
+    evaluation_result_path: Path
     docs_enabled: bool
 
 
@@ -18,15 +21,15 @@ def _env_flag(name: str) -> bool:
 
 
 def load_settings() -> Settings:
-    key = os.getenv("INTERNAL_API_KEY", "").strip()
+    # Variable names follow Risk Engine Spec 10 and backend/.env.example.
+    key = os.getenv("INTERNAL_KEY", "").strip()
     if not key:
         # Fail fast: an engine without a key would accept requests from anyone.
-        raise RuntimeError("INTERNAL_API_KEY environment variable is required")
+        raise RuntimeError("INTERNAL_KEY environment variable is required")
     return Settings(
-        internal_api_key=key,
-        llm_provider=os.getenv("LLM_PROVIDER", "mock").strip().lower(),
-        evaluation_results_path=Path(
-            os.getenv("EVALUATION_RESULTS_PATH", str(ENGINE_ROOT / "evaluation" / "results.json"))
-        ),
+        internal_key=key,
+        llm_provider=os.getenv("LLM_PROVIDER", "").strip().lower() or "mock",
+        llm_model=os.getenv("LLM_MODEL", "").strip(),
+        evaluation_result_path=EVALUATION_RESULT_PATH,
         docs_enabled=_env_flag("ENGINE_DOCS_ENABLED"),
     )

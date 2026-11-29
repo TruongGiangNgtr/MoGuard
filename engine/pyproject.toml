@@ -1,5 +1,5 @@
 [project]
-name = "guardian-risk-engine"
+name = "moguard-risk-engine"
 version = "0.0.1"
 requires-python = ">=3.12"
 

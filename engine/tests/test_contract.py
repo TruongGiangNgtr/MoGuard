@@ -138,23 +138,88 @@ def test_validation_error_never_echoes_chat_content(client):
     assert "Noi dung rieng tu" not in response.text
 
 
-@pytest.mark.parametrize("purpose", ["GOODS", "FAMILY", "DEPOSIT_SERVICE", "INVESTMENT", "GOVERNMENT", "ONLINE_JOB", "OTHER"])
-def test_verify_questions_two_per_purpose(client, purpose):
+@pytest.mark.parametrize(
+    "purpose,expected_ids",
+    [
+        ("GOODS", ["GD1", "GD2"]),
+        ("FAMILY", ["FM1", "FM2"]),
+        ("DEPOSIT_SERVICE", ["DS1", "DS2"]),
+        ("INVESTMENT", ["IV1", "IV2"]),
+        ("GOVERNMENT", ["GV1", "GV2"]),
+        ("ONLINE_JOB", ["OJ1", "OJ2"]),
+        ("OTHER", ["G1", "G2"]),
+    ],
+)
+def test_verify_questions_default_pick_from_bank(client, purpose, expected_ids):
+    # Spec 6.2 step 3: without an LLM, the first two questions of the purpose; OTHER uses G1, G2.
     body = client.post(
         "/internal/v1/verify/questions",
         json={"purpose": purpose, "familiarity": "NEW", "amount": 2000000, "signals": [], "chatSignals": []},
     ).json()
-    assert len(body["questions"]) == 2
-    assert all(set(q) == {"id", "text"} for q in body["questions"])
+    assert [q["id"] for q in body["questions"]] == expected_ids
+    assert all(set(q) == {"id", "text"} and q["text"] for q in body["questions"])
 
 
-def test_verify_evaluate_outcome_is_warn_or_guardian(client, evaluate_body):
-    body = client.post("/internal/v1/verify/evaluate", json=evaluate_body).json()
-    assert body["outcome"] == "GUARDIAN_REQUIRED"
-    assert all(s["code"].startswith("VERIFY_") for s in body["signals"])
+def _evaluate(client, body, **changes):
+    body.update(changes)
+    response = client.post("/internal/v1/verify/evaluate", json=body)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["outcome"] in {"WARN", "GUARDIAN_REQUIRED"}
+    assert len(result["reasons"]) <= 2 and all(len(r) <= 80 for r in result["reasons"])
+    return result
 
-    evaluate_body["answers"] = [{"id": "q1", "value": "NO"}, {"id": "q2", "value": "NO"}]
-    assert client.post("/internal/v1/verify/evaluate", json=evaluate_body).json()["outcome"] == "WARN"
+
+def test_verify_e1_red_flag_yes(client, evaluate_body):
+    result = _evaluate(client, evaluate_body)
+    assert result["outcome"] == "GUARDIAN_REQUIRED"
+    assert [s["code"] for s in result["signals"]] == ["VERIFY_UPFRONT_PAYMENT", "VERIFY_TASK_REFUND_PROMISE"]
+
+
+def test_verify_e1_red_flag_can_be_no(client, evaluate_body):
+    # GD1 asks whether the goods were received: answering NO is the red flag.
+    result = _evaluate(
+        client, evaluate_body, purpose="GOODS",
+        questions=[{"id": "GD1", "text": "a"}, {"id": "GD2", "text": "b"}],
+        answers=[{"id": "GD1", "value": "NO"}, {"id": "GD2", "value": "NO"}],
+    )
+    assert result["outcome"] == "GUARDIAN_REQUIRED"
+    assert [s["code"] for s in result["signals"]] == ["VERIFY_UNSEEN_GOODS"]
+
+
+def test_verify_e2_chat_signals(client, evaluate_body):
+    result = _evaluate(
+        client, evaluate_body,
+        answers=[{"id": "OJ1", "value": "NO"}, {"id": "OJ2", "value": "NO"}],
+        chatSignals=[{"type": "UPFRONT_PAYMENT", "quote": "nạp trước 500k"}],
+    )
+    assert result["outcome"] == "GUARDIAN_REQUIRED"
+
+
+def test_verify_e3_government_new_recipient(client, evaluate_body):
+    result = _evaluate(
+        client, evaluate_body, purpose="GOVERNMENT",
+        questions=[{"id": "GV1", "text": "a"}, {"id": "GV2", "text": "b"}],
+        answers=[{"id": "GV1", "value": "NO"}, {"id": "GV2", "value": "NO"}],
+    )
+    assert result["outcome"] == "GUARDIAN_REQUIRED"
+    assert [s["code"] for s in result["signals"]] == ["VERIFY_AUTHORITY_REQUEST"]
+
+
+def test_verify_e4_lowers_one_step_to_warn(client, evaluate_body):
+    result = _evaluate(client, evaluate_body, answers=[{"id": "OJ1", "value": "NO"}, {"id": "OJ2", "value": "NO"}])
+    assert result["outcome"] == "WARN"
+    assert result["signals"] == []
+
+
+def test_verify_government_previous_recipient_without_red_flag_is_warn(client, evaluate_body):
+    evaluate_body["score"]["familiarity"] = "PREVIOUS"
+    result = _evaluate(
+        client, evaluate_body, purpose="GOVERNMENT",
+        questions=[{"id": "GV1", "text": "a"}, {"id": "GV2", "text": "b"}],
+        answers=[{"id": "GV1", "value": "NO"}, {"id": "GV2", "value": "NO"}],
+    )
+    assert result["outcome"] == "WARN"
 
 
 @pytest.mark.parametrize(
@@ -162,12 +227,21 @@ def test_verify_evaluate_outcome_is_warn_or_guardian(client, evaluate_body):
     [
         lambda b: b["score"].update(decision="WARN"),  # BR-06: only from AI_VERIFY
         lambda b: b["score"].update(familiarity="FAMILIAR"),  # BR-06: not for familiar
-        lambda b: b.update(answers=[{"id": "q1", "value": "YES"}, {"id": "q3", "value": "NO"}]),
-        lambda b: b.update(answers=[{"id": "q1", "value": "MAYBE"}, {"id": "q2", "value": "NO"}]),
+        lambda b: b.update(answers=[{"id": "OJ1", "value": "YES"}, {"id": "G1", "value": "NO"}]),  # id mismatch
+        lambda b: b.update(answers=[{"id": "OJ1", "value": "MAYBE"}, {"id": "OJ2", "value": "NO"}]),
+        lambda b: b.update(  # ids outside the bank cannot be graded
+            questions=[{"id": "q1", "text": "a"}, {"id": "q2", "text": "b"}],
+            answers=[{"id": "q1", "value": "YES"}, {"id": "q2", "value": "YES"}],
+        ),
     ],
 )
 def test_verify_evaluate_rejects_invalid_input(client, evaluate_body, mutate):
     mutate(evaluate_body)
+    assert client.post("/internal/v1/verify/evaluate", json=evaluate_body).status_code == 400
+
+
+def test_signal_codes_outside_contract_are_rejected(client, evaluate_body):
+    evaluate_body["score"]["signals"] = [{"code": "VERIFY_MADE_UP", "detail": "x"}]
     assert client.post("/internal/v1/verify/evaluate", json=evaluate_body).status_code == 400
 
 
@@ -188,7 +262,7 @@ def test_evaluation_reads_results_file(tmp_path):
         "recall": 0.9, "precision": 0.8, "interruptionRate": 0.1,
         "confusionMatrix": {"labels": ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"], "scam": [5, 3, 30, 37], "legit": [60, 8, 5, 2]},
     }
-    path = tmp_path / "results.json"
+    path = tmp_path / "result.json"
     path.write_text(json.dumps(results), encoding="utf-8")
-    client = TestClient(create_app(make_settings(evaluation_results_path=path)), headers={"X-Internal-Key": TEST_KEY})
+    client = TestClient(create_app(make_settings(evaluation_result_path=path)), headers={"X-Internal-Key": TEST_KEY})
     assert client.get("/internal/v1/evaluation").json()["testCases"] == 150

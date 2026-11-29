@@ -51,11 +51,25 @@ def test_docs_enabled_are_reachable_without_key():
 
 
 def test_engine_refuses_to_start_without_key(monkeypatch):
-    monkeypatch.delenv("INTERNAL_API_KEY", raising=False)
+    monkeypatch.delenv("INTERNAL_KEY", raising=False)
     with pytest.raises(RuntimeError):
         load_settings()
 
 
 def test_key_is_read_from_environment(monkeypatch):
-    monkeypatch.setenv("INTERNAL_API_KEY", TEST_KEY)
-    assert load_settings().internal_api_key == TEST_KEY
+    # Same variable name as the backend (backend/.env.example, Risk Engine Spec 10).
+    monkeypatch.setenv("INTERNAL_KEY", TEST_KEY)
+    assert load_settings().internal_key == TEST_KEY
+
+
+def test_health_requires_key_per_api_contract(anon_client):
+    # API Contract 1 (ranked above the Spec) rejects every request without the key.
+    assert anon_client.get("/internal/v1/health").status_code == 401
+
+
+def test_request_log_has_no_body_content(client, caplog):
+    caplog.set_level("INFO", logger="engine.request")
+    client.post("/internal/v1/chat/analyze", json={"requestId": "log-test-1", "text": "Bí mật riêng tư"})
+    lines = [r.getMessage() for r in caplog.records if r.name == "engine.request"]
+    assert any("requestId=log-test-1" in line and "status=200" in line for line in lines)
+    assert all("riêng tư" not in line for line in lines)

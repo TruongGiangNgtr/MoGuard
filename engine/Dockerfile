@@ -15,4 +15,4 @@ RUN useradd --create-home --uid 10001 engine
 USER engine
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:create_app --factory --host 0.0.0.0 --port ${PORT} --no-server-header"]
+CMD ["sh", "-c", "uvicorn app.main:create_app --factory --host 0.0.0.0 --port ${PORT} --no-server-header --no-access-log"]

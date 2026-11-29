@@ -9,9 +9,10 @@ TEST_KEY = "test-internal-key"
 
 def make_settings(**overrides) -> Settings:
     values = {
-        "internal_api_key": TEST_KEY,
+        "internal_key": TEST_KEY,
         "llm_provider": "mock",
-        "evaluation_results_path": ENGINE_ROOT / "evaluation" / "does-not-exist.json",
+        "llm_model": "",
+        "evaluation_result_path": ENGINE_ROOT / "evaluation" / "does-not-exist.json",
         "docs_enabled": False,
     }
     values.update(overrides)
@@ -57,11 +58,11 @@ def score_body() -> dict:
 
 @pytest.fixture
 def evaluate_body() -> dict:
-    # Example from API Contract 5.5.
+    # API Contract 5.5 example, with question ids from the bank (Risk Engine Spec 6.1).
     return {
         "purpose": "ONLINE_JOB",
-        "questions": [{"id": "q1", "text": "Câu 1"}, {"id": "q2", "text": "Câu 2"}],
-        "answers": [{"id": "q1", "value": "YES"}, {"id": "q2", "value": "YES"}],
+        "questions": [{"id": "OJ1", "text": "Câu 1"}, {"id": "OJ2", "text": "Câu 2"}],
+        "answers": [{"id": "OJ1", "value": "YES"}, {"id": "OJ2", "value": "YES"}],
         "score": {"decision": "AI_VERIFY", "familiarity": "NEW", "signals": []},
         "chatSignals": [],
     }

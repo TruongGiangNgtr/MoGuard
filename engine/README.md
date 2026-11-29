@@ -1,12 +1,12 @@
-# Guardian Risk Engine
+# MoGuard Risk Engine
 
-Dịch vụ Python + FastAPI, stateless, không truy cập database. Chỉ backend gọi được, qua header `X-Internal-Key`. Hợp đồng API: [docs/03-api-contract.md mục 5](../docs/03-api-contract.md#5-api-nội-bộ-risk-engine).
+Dịch vụ Python + FastAPI, stateless, không truy cập database. Chỉ backend gọi được, qua header `X-Internal-Key`. Hợp đồng API: [API Contract mục 5](../docs/03-api-contract.md#5-api-nội-bộ-risk-engine). Thuật toán: [Risk Engine Spec](../docs/06-risk-engine-spec.md).
 
-> **Trạng thái: scaffold (v0.0.1).** Cả 7 endpoint đã đúng schema và kiểm tra dữ liệu đầu vào, nhưng kết quả trả về là **placeholder**, chưa phải bộ luật thật. Xem mục "Hành vi placeholder" bên dưới.
+> **Trạng thái: scaffold (v0.0.1).** Cả 7 endpoint đúng schema và kiểm tra dữ liệu đầu vào. `/verify/questions` và `/verify/evaluate` đã chạy theo luật của Spec mục 6. `/score`, `/thresholds/suggest` và `/chat/analyze` vẫn là **placeholder**, xem mục "Hành vi placeholder".
 
 ## Endpoint
 
-Tất cả dùng tiền tố `/internal/v1` và đều cần `X-Internal-Key`.
+Tất cả dùng tiền tố `/internal/v1` và đều cần `X-Internal-Key`, kể cả `/health` (API Contract mục 1).
 
 | Method | Path | Timeout phía backend |
 | --- | --- | --- |
@@ -29,35 +29,37 @@ Lỗi trả về theo định dạng chung `{ "error": { "code", "message", "det
 
 ## Biến môi trường
 
+Theo [Spec mục 10](../docs/06-risk-engine-spec.md#10-vận-hành). Mẫu tên biến ở [.env.example](.env.example); không commit `.env`.
+
 | Biến | Bắt buộc | Mặc định | Ghi chú |
 | --- | --- | --- | --- |
-| `INTERNAL_API_KEY` | Có | – | Phải trùng với khóa backend gửi. Thiếu thì engine không khởi động |
-| `LLM_PROVIDER` | Không | `mock` | Bản scaffold chỉ có `mock` |
-| `ENGINE_DOCS_ENABLED` | Không | `false` | `true` thì bật Swagger tại `/docs`; chỉ dùng khi chạy local |
-| `EVALUATION_RESULTS_PATH` | Không | `evaluation/results.json` | File kết quả tập test cho `/evaluation` |
+| `INTERNAL_KEY` | Có | – | Trùng giá trị `INTERNAL_KEY` của backend. Thiếu thì engine không khởi động |
+| `LLM_PROVIDER` | Không | `mock` | Bản scaffold chỉ có `mock` (không gọi mạng, không tốn phí) |
+| `LLM_MODEL` | Không | – | Dùng khi có LLM thật (SRS OPEN-06) |
+| `LLM_API_KEY` | Không | – | Dùng khi có LLM thật |
 | `PORT` | Không | `8000` | Render tự đặt |
+| `ENGINE_DOCS_ENABLED` | Không | tắt | `true` thì bật Swagger tại `/docs`; chỉ dùng khi chạy local |
 
-Mẫu ở [.env.example](.env.example). Không commit `.env`.
+File kết quả tập test cố định ở `engine/evaluation/result.json` (Spec mục 9.2).
 
 ## Chạy local
 
-Cần Python 3.12.
+Cần Python 3.12. Chạy từ thư mục `engine`:
 
 ```powershell
-cd engine
 py -3.12 -m venv .venv
 .venv\Scripts\pip install -r requirements-dev.txt
-$env:INTERNAL_API_KEY = "dev-key"; $env:ENGINE_DOCS_ENABLED = "true"
-.venv\Scripts\uvicorn app.main:create_app --factory --reload --port 8000
+$env:INTERNAL_KEY = "dev-key"; $env:ENGINE_DOCS_ENABLED = "true"
+.venv\Scripts\uvicorn app.main:create_app --factory --reload --port 8000 --no-access-log
 ```
 
-Swagger: http://localhost:8000/docs. Thử nhanh:
+Swagger: http://localhost:8000/docs. Bấm **Authorize**, nhập khóa (ví dụ `dev-key`) để Swagger gửi kèm `X-Internal-Key`. Thử nhanh:
 
 ```powershell
 curl.exe -H "X-Internal-Key: dev-key" http://localhost:8000/internal/v1/health
 ```
 
-Chạy test:
+Chạy test tự động:
 
 ```powershell
 .venv\Scripts\python -m pytest
@@ -65,36 +67,42 @@ Chạy test:
 
 ## Deploy (cho Backend)
 
-**Docker** (khuyến nghị, Render "Docker" service với Root Directory = `engine`):
+**Docker** (Render "Docker" service, Root Directory = `engine`):
 
 ```powershell
-docker build -t guardian-engine engine
-docker run -p 8000:8000 -e INTERNAL_API_KEY=dev-key guardian-engine
+docker build -t moguard-engine engine
+docker run -p 8000:8000 -e INTERNAL_KEY=dev-key moguard-engine
 ```
 
 **Không dùng Docker** (Render "Python" service, Root Directory = `engine`):
 
 - Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT`
+- Start command: `uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT --no-server-header --no-access-log`
 - Python 3.12 (đặt `PYTHON_VERSION=3.12.10` trên Render)
 
-Cả hai cách đều cần đặt `INTERNAL_API_KEY` trong phần biến môi trường của nền tảng.
+Cả hai cách đều cần đặt `INTERNAL_KEY` trong phần biến môi trường của nền tảng.
 
-**Health check:** `/internal/v1/health` hiện cũng cần `X-Internal-Key` đúng như hợp đồng. Health check của nền tảng hosting hoặc UptimeRobot không gửi được header này thì sẽ nhận 401. Việc có miễn khóa cho `/health` hay không đang chờ chốt.
+**Health check:** `/internal/v1/health` cần `X-Internal-Key` đúng như API Contract mục 1. Spec mục 1 lại ghi miễn khóa cho `/health`; vì API Contract được ưu tiên hơn Spec nên engine đang theo API Contract. Nếu nhóm đổi API Contract, chỉ cần thêm `/internal/v1/health` vào `exempt_paths` trong `app/main.py`.
 
 ## Hành vi placeholder (sẽ thay ở các phase sau)
 
 | Endpoint | Bản scaffold trả về |
 | --- | --- |
-| `/score` | `ALLOW`; chỉ phân biệt `NEW` / `PREVIOUS` (chưa có `FAMILIAR` vì N, D chưa chốt). Có `chatSignals` thì `WARN` + `redWarning = true` |
+| `/score` | `ALLOW`; chỉ phân biệt `NEW` / `PREVIOUS` (chưa áp luật quen thuộc Spec 5.2). Có `chatSignals` thì `WARN` + `redWarning = true` |
 | `/thresholds/suggest` | Cố định 5.000.000đ / 15.000.000đ; `source = DEFAULT` nếu không có lịch sử, ngược lại `AI`; `personalWeight = 0` |
 | `/chat/analyze` | Chữ: dò từ khóa (mock LLM). Ảnh: luôn không có dấu hiệu |
-| `/verify/questions` | 2 câu cố định theo mục đích, id `q1`, `q2`; mọi câu đặt sao cho "Có" là câu trả lời rủi ro |
-| `/verify/evaluate` | Có câu "Có" hoặc có `chatSignals` → `GUARDIAN_REQUIRED`, ngược lại `WARN` |
-| `/evaluation` | Chưa có file kết quả thì trả số 0, `testCases = 0`, `generatedAt = null` |
+| `/evaluation` | Chưa có `evaluation/result.json` thì trả số 0, `testCases = 0`, `generatedAt = null` |
+
+Đã theo Spec:
+
+| Endpoint | Hành vi |
+| --- | --- |
+| `/verify/questions` | Ngân hàng câu hỏi Spec 6.1, id dạng `OJ1`, `G1`. Chưa có LLM nên luôn dùng thứ tự mặc định (Spec 6.2 bước 3): 2 câu đầu của mục đích; `OTHER` dùng `G1`, `G2` |
+| `/verify/evaluate` | Luật E1–E4 (Spec 6.3). Câu hỏi có id ngoài ngân hàng → `400 VALIDATION_ERROR` |
 
 ## Quyền riêng tư
 
-- Không lưu ảnh hay đoạn chat; không log nội dung request.
+- Không lưu ảnh hay đoạn chat; không ghi nội dung request vào log.
+- Mỗi request ghi một dòng log: `requestId`, endpoint, mã kết quả, thời gian xử lý (Spec mục 1). Chạy uvicorn với `--no-access-log` để log không có IP.
 - Lỗi kiểm tra dữ liệu không lặp lại nội dung đã gửi (BR-34).
 - Trường thừa như `scenarioTag` bị bỏ qua, không bao giờ được dùng làm input.

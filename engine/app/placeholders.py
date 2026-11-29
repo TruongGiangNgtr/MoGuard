@@ -2,9 +2,9 @@
 
 Every function here returns schema-valid data but is NOT the business logic:
 - score / thresholds: replaced by the behavior module (decision matrix, quantiles, cold start).
-- chat / verify: a keyword "mock LLM"; replaced by the LLM adapter. The mock provider
+- chat: a keyword "mock LLM"; replaced by the LLM adapter. The mock provider
   will stay available for offline tests.
-None of the numbers here are decided parameters (OPEN-01..03 are still open).
+Verification is real rule logic and lives in app/verification.py.
 """
 
 import json
@@ -14,7 +14,6 @@ from pathlib import Path
 from app import ENGINE_VERSION
 from app.schemas import (
     MAX_QUOTE_CHARS,
-    AnswerValue,
     ChatAnalyzeRequest,
     ChatAnalyzeResponse,
     ChatSignal,
@@ -24,19 +23,12 @@ from app.schemas import (
     EvaluationResponse,
     Familiarity,
     Mode,
-    Purpose,
-    Question,
     ScoreRequest,
     ScoreResponse,
     Signal,
     ThresholdSource,
     ThresholdsRequest,
     ThresholdsResponse,
-    VerifyEvaluateRequest,
-    VerifyEvaluateResponse,
-    VerifyOutcome,
-    VerifyQuestionsRequest,
-    VerifyQuestionsResponse,
 )
 
 PLACEHOLDER_THRESHOLD_UNUSUAL = 5_000_000
@@ -46,7 +38,7 @@ PLACEHOLDER_THRESHOLD_GUARDIAN = 15_000_000
 def score(request: ScoreRequest) -> ScoreResponse:
     tx = request.transaction
     seen_before = any(h.recipient_key == tx.recipient_key for h in request.history)
-    # FAMILIAR needs N and D (OPEN-01), so the placeholder only separates NEW / PREVIOUS.
+    # Placeholder: the real familiarity rule (Spec 5.2, N=3, D=30, 24h window) lands with Phase 2.
     familiarity = Familiarity.PREVIOUS if seen_before else Familiarity.NEW
 
     signals: list[Signal] = []
@@ -126,60 +118,6 @@ def analyze_chat(request: ChatAnalyzeRequest) -> ChatAnalyzeResponse:
         else "(mock) Không phát hiện dấu hiệu lừa đảo rõ ràng."
     )
     return ChatAnalyzeResponse(has_scam_signals=bool(signals), signals=signals, summary=summary)
-
-
-# Every question is phrased so that "YES" is the risky answer.
-_MOCK_QUESTIONS: dict[Purpose, tuple[str, str]] = {
-    Purpose.GOODS: (
-        "Người bán yêu cầu bạn chuyển khoản trước dù chưa từng gặp hoặc chưa nhận hàng?",
-        "Người bán hối thúc bạn chuyển ngay để giữ giá hoặc giữ hàng?",
-    ),
-    Purpose.FAMILY: (
-        "Người thân nhờ chuyển tiền qua tin nhắn mà bạn chưa gọi điện kiểm tra được?",
-        "Bạn được dặn không kể chuyện này với người khác trong gia đình?",
-    ),
-    Purpose.DEPOSIT_SERVICE: (
-        "Bạn phải đặt cọc trước khi được xem tận nơi hoặc ký hợp đồng?",
-        "Bên nhận tiền hối thúc bạn cọc ngay vì có nhiều người khác đang hỏi?",
-    ),
-    Purpose.INVESTMENT: (
-        "Bạn được hứa lợi nhuận cao hoặc chắc chắn không lỗ?",
-        "Có người lạ trên mạng đang hướng dẫn bạn nạp tiền đầu tư?",
-    ),
-    Purpose.GOVERNMENT: (
-        "Có người tự xưng cán bộ yêu cầu bạn chuyển tiền vào tài khoản cá nhân?",
-        "Bạn được dặn giữ bí mật hoặc đang bị giữ máy liên tục?",
-    ),
-    Purpose.ONLINE_JOB: (
-        "Bạn có phải nạp tiền trước để nhận nhiệm vụ hoặc hoa hồng không?",
-        "Có ai đang hướng dẫn bạn chuyển tiền qua điện thoại hoặc tin nhắn không?",
-    ),
-    Purpose.OTHER: (
-        "Có ai đang hướng dẫn bạn chuyển tiền qua điện thoại hoặc tin nhắn không?",
-        "Bạn bị hối thúc phải chuyển ngay, không có thời gian kiểm tra?",
-    ),
-}
-
-
-def verify_questions(request: VerifyQuestionsRequest) -> VerifyQuestionsResponse:
-    first, second = _MOCK_QUESTIONS[request.purpose]
-    return VerifyQuestionsResponse(questions=[Question(id="q1", text=first), Question(id="q2", text=second)])
-
-
-def verify_evaluate(request: VerifyEvaluateRequest) -> VerifyEvaluateResponse:
-    risky = [a for a in request.answers if a.value is AnswerValue.YES]
-    if risky or request.chat_signals:
-        return VerifyEvaluateResponse(
-            outcome=VerifyOutcome.GUARDIAN_REQUIRED,
-            reasons=["Câu trả lời có dấu hiệu của kịch bản lừa đảo"],
-            signals=[Signal(code="VERIFY_RISKY_ANSWER", detail="(mock) Có câu trả lời rủi ro")],
-        )
-    # BR-06: the best verification can do is lower AI_VERIFY by one step, to WARN.
-    return VerifyEvaluateResponse(
-        outcome=VerifyOutcome.WARN,
-        reasons=["Câu trả lời hợp lý, hãy kiểm tra kỹ người nhận"],
-        signals=[],
-    )
 
 
 def evaluation(results_path: Path) -> EvaluationResponse:

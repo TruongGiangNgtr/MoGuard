@@ -12,6 +12,8 @@ from typing import Annotated
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
+from app import question_bank
+
 MAX_REASONS = 2
 MAX_REASON_CHARS = 80  # API Contract 5.1
 MAX_QUOTE_CHARS = 120  # API Contract 5.3
@@ -105,7 +107,26 @@ class BehaviorSignalCode(str, Enum):
 
 
 BEHAVIOR_CODES = {c.value for c in BehaviorSignalCode}
-VERIFY_CODE_PATTERN = re.compile(r"^VERIFY_[A-Z0-9_]+$")
+
+# Full VERIFY_* list from Risk Engine Spec 6.1 (API Contract 6 points there).
+VERIFY_CODES = {
+    "VERIFY_REMOTE_GUIDANCE",
+    "VERIFY_SECRECY",
+    "VERIFY_URGENCY",
+    "VERIFY_UNSEEN_GOODS",
+    "VERIFY_NAME_MISMATCH",
+    "VERIFY_UNCONFIRMED_RELATIVE",
+    "VERIFY_NEW_CONTACT_CHANNEL",
+    "VERIFY_UNSEEN_SERVICE",
+    "VERIFY_NO_CONTRACT",
+    "VERIFY_GUARANTEED_PROFIT",
+    "VERIFY_STRANGER_REFERRAL",
+    "VERIFY_AUTHORITY_REQUEST",
+    "VERIFY_SAFE_ACCOUNT",
+    "VERIFY_UPFRONT_PAYMENT",
+    "VERIFY_TASK_REFUND_PROMISE",
+}
+SIGNAL_CODES = BEHAVIOR_CODES | VERIFY_CODES
 
 Money = Annotated[int, Field(gt=0)]
 Reason = Annotated[str, StringConstraints(min_length=1, max_length=MAX_REASON_CHARS)]
@@ -122,9 +143,9 @@ class Signal(CamelModel):
     @field_validator("code")
     @classmethod
     def known_code(cls, value: str) -> str:
-        if value in BEHAVIOR_CODES or VERIFY_CODE_PATTERN.match(value):
+        if value in SIGNAL_CODES:
             return value
-        raise ValueError("unknown signal code (API Contract section 6)")
+        raise ValueError("unknown signal code (API Contract 6, Risk Engine Spec 6.1)")
 
 
 class ChatSignal(CamelModel):
@@ -325,6 +346,9 @@ class VerifyEvaluateRequest(CamelModel):
             raise ValueError("question ids must be unique")
         if sorted(a.id for a in self.answers) != sorted(question_ids):
             raise ValueError("answers must cover exactly the given questions")
+        # Questions come from /verify/questions, so an id outside the bank cannot be graded.
+        if any(qid not in question_bank.BY_ID for qid in question_ids):
+            raise ValueError("question id is not in the question bank (Risk Engine Spec 6.1)")
         # BR-06: verification only starts from AI_VERIFY and never for familiar recipients.
         if self.score.decision is not Decision.AI_VERIFY:
             raise ValueError("score.decision must be AI_VERIFY (BR-06)")
