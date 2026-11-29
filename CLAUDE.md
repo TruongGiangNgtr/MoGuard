@@ -45,4 +45,13 @@ Quy tắc làm việc:
 
 ## Lệnh build, chạy, test
 
-Chưa có. Bổ sung vào mục này khi tạo `backend/` và `web/` ở Phase 0.
+Backend (chạy từ `backend/`, cần .NET 10 SDK và `dotnet tool install -g dotnet-ef`):
+
+- Chạy local: copy `backend/.env.example` thành `backend/.env`, điền giá trị, rồi `dotnet run --project MoGuard.Api` (http://localhost:5193, Swagger tại `/swagger`). Chỉ khi `ASPNETCORE_ENVIRONMENT=Development` thì `.env` mới được nạp.
+- Build: `dotnet build MoGuard.sln`
+- Test: `dotnet test MoGuard.sln`
+- Tạo migration: `dotnet ef migrations add <Tên> --project MoGuard.Api -o Common/Persistence/Migrations`
+- Áp migration lên database của `DB_CONNECTION_STRING` (Supabase): `dotnet ef database update --project MoGuard.Api`. Chạy với `ASPNETCORE_ENVIRONMENT=Development` để nạp `backend/.env`. Backend không tự chạy migration khi khởi động.
+- Docker (Render): `backend/Dockerfile`, đặt Root Directory của service là `backend`.
+
+Web (chạy từ `web/`): `npm install`, `npm run dev`, `npm run build`, `npm run lint`, `npm test`. Biến `VITE_API_BASE_URL` trỏ tới backend (Vercel đọc lúc build, cần Redeploy khi đổi).

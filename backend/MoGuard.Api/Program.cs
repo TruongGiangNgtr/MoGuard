@@ -29,7 +29,7 @@ builder.Services.AddControllers().ConfigureApiBehaviorOptions(o =>
     });
 
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(
-    config["DB_CONNECTION_STRING"] ?? throw new InvalidOperationException("DB_CONNECTION_STRING is missing.")));
+    config["DB_CONNECTION_STRING"] ?? throw new InvalidOperationException("DB_CONNECTION_STRING is missing.")).UseSnakeCaseNamingConvention());
 builder.Services.AddJwtAuth(config);
 builder.Services.AddSingleton<IClock, SystemClock>();
 if (config["RISK_ENGINE_URL"] is { Length: > 0 } engineUrl)
