@@ -51,6 +51,10 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+if (config.GetValue<bool>("SEED_ON_START"))
+    using (var scope = app.Services.CreateScope())
+        await SeedData.RunAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), app.Services.GetRequiredService<IClock>());
+
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseSwagger();
 app.UseSwaggerUI();

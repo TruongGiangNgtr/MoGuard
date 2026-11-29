@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text;
 using MoGuard.Api.Common.Errors;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace MoGuard.Api.Common.Auth;
@@ -14,6 +15,16 @@ public static class AuthExtensions
         Guid.TryParse(user.FindFirstValue("sub"), out var id)
             ? id
             : throw new ApiException("UNAUTHORIZED", 401, "Thiếu hoặc sai thông tin đăng nhập.");
+
+    public static string IssueToken(this IConfiguration config, Guid userId, DateTimeOffset now) =>
+        new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Claims = new Dictionary<string, object> { ["sub"] = userId.ToString() },
+            NotBefore = now.UtcDateTime,
+            Expires = now.UtcDateTime.AddHours(JwtLifetimeHours),
+            SigningCredentials = new SigningCredentials(
+                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["JWT_SECRET"]!)), SecurityAlgorithms.HmacSha256),
+        });
 
     public static IServiceCollection AddJwtAuth(this IServiceCollection services, IConfiguration config)
     {

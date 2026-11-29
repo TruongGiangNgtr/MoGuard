@@ -172,23 +172,60 @@ Kiểm tra: `phone` 10 chữ số bắt đầu bằng 0; `pin` đúng 6 chữ s�
 }
 ```
 
+`GET /v1/me/transactions?limit=20&before=<ISO>` → chỉ trả giao dịch `COMPLETED` mà user là người gửi hoặc người nhận, mới nhất trước. `limit` mặc định 20, tối đa 100; `before` chỉ lấy giao dịch có `completedAt` sớm hơn.
+
+```json
+{
+  "items": [
+    {
+      "id": "…", "type": "TRANSFER", "direction": "OUT", "amount": 3000000,
+      "note": "tien an cho me", "counterpartName": "TRAN MINH KHANG",
+      "completedAt": "2026-11-10T03:00:00Z"
+    }
+  ],
+  "nextBefore": "2026-11-10T03:00:00Z"
+}
+```
+
+`type` là `TRANSFER`, `GRANT` hoặc `INCOME`. `direction` là `IN` (tiền vào ví user) hoặc `OUT` (tiền ra), tính theo người gọi API: cùng một giao dịch, người gửi thấy `OUT`, người nhận là ví thấy `IN`. `counterpartName` là tên người nhận khi `OUT`, tên người gửi khi `IN`; `null` với `GRANT` và `INCOME` (frontend hiển thị nhãn theo `type`). `nextBefore` truyền vào `before` để lấy trang tiếp, `null` khi hết dữ liệu. Response không có `recipientKey`, `category` hay `scenario_tag`.
+
 ### 3.3 Người nhận
 
 `GET /v1/recipients/lookup?type=BANK&bankCode=VCB&accountNumber=999901236789` hoặc `?type=WALLET&phone=0900000002`
 
 ```json
 {
-  "recipientType": "BANK",
-  "recipientKey": "B:VCB:999901236789",
-  "displayName": "TRAN VAN BINH",
-  "bankCode": "VCB",
-  "maskedAccount": "•••• 6789"
+  "recipient": {
+    "recipientType": "BANK",
+    "recipientKey": "B:VCB:999901236789",
+    "displayName": "TRAN VAN BINH",
+    "bankCode": "VCB",
+    "maskedAccount": "•••• 6789"
+  }
 }
+```
+
+Response luôn bọc trong `recipient`. Với `type=WALLET`, `recipient` không có `bankCode` và `maskedAccount`:
+
+```json
+{ "recipient": { "recipientType": "WALLET", "recipientKey": "W:0900000002", "displayName": "Trần Minh Khang", "phone": "0900000002" } }
 ```
 
 Không tìm thấy → `RECIPIENT_NOT_FOUND`. Response **không bao giờ** có `category` hay `scenario_tag`.
 
-`POST /v1/qr/decode` → request `{ "payload": "GQR|1|B|VCB|999901236789|50000000|nop tien tam giu" }`, response gồm đối tượng người nhận như trên cộng `amount` và `note` (có thể `null`). Chuỗi sai định dạng → `VALIDATION_ERROR`.
+`POST /v1/qr/decode` → request `{ "payload": "GQR|1|B|VCB|999901236789|50000000|nop tien tam giu" }`. Response gồm `recipient` (đối tượng người nhận như kết quả lookup ở trên), cùng `amount` và `note` ở cấp ngoài; `amount` và `note` là `null` khi mã QR để trống:
+
+```json
+{
+  "recipient": {
+    "recipientType": "BANK", "recipientKey": "B:VCB:999901236789", "displayName": "TRAN VAN BINH",
+    "bankCode": "VCB", "maskedAccount": "•••• 6789"
+  },
+  "amount": 50000000, "note": "nop tien tam giu"
+}
+```
+
+Chuỗi sai định dạng → `VALIDATION_ERROR`.
 
 ### 3.4 Phiên chuyển tiền và đánh giá xem trước
 

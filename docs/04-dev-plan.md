@@ -29,7 +29,7 @@
 
 ---
 
-## Phase 0 – Nền tảng, database và deploy
+## Phase 0 – Nền tảng, database và deploy | DONE
 
 - Monorepo: `backend/` (ASP.NET Core, EF Core, PostgreSQL), `web/` (React, TypeScript, Vite).
 - Middleware lỗi theo [API Contract mục 1.1](03-api-contract.md#11-định-dạng-lỗi); JWT hết hạn 24 giờ; khóa bí mật đọc từ biến môi trường.
