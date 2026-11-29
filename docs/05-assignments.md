@@ -98,7 +98,7 @@ Ba phần làm song song được nhờ API Contract: bên nào chưa có phần
 - **Triển chủ trì:** chạy 7 kịch bản demo và các luồng biên (từ chối, hết khoảng chờ, tự xác nhận, giảm bảo vệ, khôi phục dữ liệu) trên bản đã deploy, bằng trình duyệt ẩn danh và điện thoại.
 - **Ghi lỗi** vào GitHub Issues của repo, gắn nhãn `backend`, `frontend` hoặc `engine`; ghi rõ bước tái hiện và kết quả mong đợi.
 - **Ai phụ trách phần nào sửa phần đó.** Lỗi chặn kịch bản demo sửa trước; lỗi giao diện nhỏ sửa sau.
-- Chi tiết kịch bản, bước thao tác và kết quả mong đợi nằm trong tài liệu Test Plan (sẽ soạn).
+- Chi tiết kịch bản, bước thao tác và kết quả mong đợi nằm trong [Test Plan](07-test-plan.md).
 
 ## 8. Quy tắc làm việc chung
 

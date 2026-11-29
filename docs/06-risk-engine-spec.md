@@ -277,7 +277,7 @@ Ví dụ mẫu: `AMOUNT_ABOVE_GUARDIAN` → "Số tiền gấp {x} lần mức b
 
 | Mục | Nội dung |
 | --- | --- |
-| Quy mô | Khoảng 150 kịch bản có nhãn `SCAM` / `LEGIT`, tỷ lệ khoảng 1 : 2 |
+| Quy mô | Khoảng 150 kịch bản có nhãn `SCAM` / `LEGIT`, khoảng một nửa mỗi loại; phần `LEGIT` gồm cả giao dịch hợp lệ nhưng bất thường ([Tổng quan mục 13](00-overview.md#13-dữ-liệu-và-đánh-giá)) |
 | Nguồn kịch bản lừa đảo | Các dạng phổ biến đã được cơ quan chức năng và ngân hàng cảnh báo công khai: giả danh công an, việc làm online, đầu tư, giả người thân, đặt cọc thuê nhà, hàng giả. Không dùng dữ liệu người thật (BR-31) |
 | Kịch bản hợp lệ | Sinh từ thói quen persona: chuyển cho người quen, người nhận mới số tiền nhỏ, nhà cung cấp mới của TU, các khoản lớn hợp lệ hiếm gặp |
 | Tách tập | Tập phát triển (dùng chỉnh tham số) và tập test (chỉ chạy để báo cáo) tách riêng, chia cố định theo seed. Không chỉnh tham số sau khi đã xem kết quả tập test |
@@ -289,9 +289,9 @@ Ví dụ mẫu: `AMOUNT_ABOVE_GUARDIAN` → "Số tiền gấp {x} lần mức b
 
 | Số đo | Định nghĩa |
 | --- | --- |
-| Recall | Số kịch bản `SCAM` có kết quả cuối khác `ALLOW` / tổng `SCAM` |
-| Recall nghiêm | Số kịch bản `SCAM` có kết quả cuối là `GUARDIAN_REQUIRED` / tổng `SCAM` (báo kèm, không thay recall) |
-| Precision | Số `SCAM` trong các kịch bản khác `ALLOW` / tổng kịch bản khác `ALLOW` |
+| Recall | Số kịch bản `SCAM` có kết quả cuối là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED` / tổng `SCAM` (Tổng quan mục 13) |
+| Recall mở rộng | Số kịch bản `SCAM` có kết quả cuối khác `ALLOW` / tổng `SCAM` (báo kèm, không thay recall) |
+| Precision | Số `SCAM` trong các kịch bản có kết quả `AI_VERIFY` hoặc `GUARDIAN_REQUIRED` / tổng các kịch bản đó |
 | Tỷ lệ làm phiền (`interruptionRate`) | Số kịch bản `LEGIT` có kết quả khác `ALLOW` / tổng `LEGIT` |
 | Confusion matrix | Đếm theo 4 mức cho từng nhãn, đúng schema API Contract 5.6 |
 
