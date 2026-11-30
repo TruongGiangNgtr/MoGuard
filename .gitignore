@@ -31,3 +31,5 @@ CLAUDE.local.md
 
 #Claude Code skill
 /.impeccable/
+# BankSim raw data (DEC-34): scripts and derived parameters only, never the source file
+**/data/raw/
