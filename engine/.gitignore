@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+
+# Fake aiVerdict runs (format checks only)
+evaluation/ai_verdict_fake_result.json
+evaluation/runs/ai_verdict_fake_*.json

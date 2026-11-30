@@ -10,7 +10,6 @@ from pathlib import Path
 
 from app import ENGINE_VERSION
 from app.schemas import (
-    ConfusionMatrix,
     Decision,
     EvaluationResponse,
     Familiarity,
@@ -77,13 +76,5 @@ def suggest_thresholds(request: ThresholdsRequest) -> ThresholdsResponse:
 def evaluation(results_path: Path) -> EvaluationResponse:
     if results_path.is_file():
         return EvaluationResponse.model_validate(json.loads(results_path.read_text(encoding="utf-8")))
-    # No test run yet: zeros with testCases = 0 signal "not evaluated", per the 5.6 sample format.
-    labels = [Decision.ALLOW, Decision.WARN, Decision.AI_VERIFY, Decision.GUARDIAN_REQUIRED]
-    return EvaluationResponse(
-        generated_at=None,
-        test_cases=0,
-        recall=0.0,
-        precision=0.0,
-        interruption_rate=0.0,
-        confusion_matrix=ConfusionMatrix(labels=labels, scam=[0, 0, 0, 0], legit=[0, 0, 0, 0]),
-    )
+    # No test-set run yet: testCases = 0, generatedAt and every number null (not a fake 0.0).
+    return EvaluationResponse()

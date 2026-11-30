@@ -417,13 +417,34 @@ class ConfusionMatrix(CamelModel):
     legit: list[int] = Field(min_length=4, max_length=4)
 
 
+Rate = Annotated[float, Field(ge=0.0, le=1.0)]
+
+
+class AiVerdictMetrics(CamelModel):
+    accuracy: Rate
+    scam_likely_recall: Rate
+    plausible_on_scam_rate: Rate
+    legit_to_guardian_rate: Rate
+
+
+class AiVerdict(CamelModel):
+    story_cases: int = Field(ge=0)
+    with_profile: AiVerdictMetrics
+    without_profile: AiVerdictMetrics
+
+
 class EvaluationResponse(CamelModel):
-    generated_at: AwareDatetime | None
-    test_cases: int = Field(ge=0)
-    recall: float = Field(ge=0.0, le=1.0)
-    precision: float = Field(ge=0.0, le=1.0)
-    interruption_rate: float = Field(ge=0.0, le=1.0)
-    confusion_matrix: ConfusionMatrix
+    """API Contract 5.6. Before a real test-set run every number is null, never a fake 0.0."""
+
+    generated_at: AwareDatetime | None = None
+    test_cases: int = Field(default=0, ge=0)
+    recall: Rate | None = None
+    recall_extended: Rate | None = None
+    precision: Rate | None = None
+    interruption_rate: Rate | None = None
+    bank_sim_interruption_rate: Rate | None = None
+    confusion_matrix: ConfusionMatrix | None = None
+    ai_verdict: AiVerdict | None = None
 
 
 # ---------- GET /health ----------

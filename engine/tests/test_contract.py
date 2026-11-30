@@ -117,10 +117,17 @@ def test_validation_error_never_echoes_chat_content(client):
     assert "Noi dung rieng tu" not in response.text
 
 
-def test_evaluation_placeholder_when_no_results(client):
+EVALUATION_KEYS = {
+    "generatedAt", "testCases", "recall", "recallExtended", "precision", "interruptionRate",
+    "bankSimInterruptionRate", "confusionMatrix", "aiVerdict",
+}
+
+
+def test_evaluation_without_results_has_no_fake_numbers(client):
     body = client.get("/internal/v1/evaluation").json()
-    assert body["testCases"] == 0
-    assert body["confusionMatrix"]["labels"] == ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"]
+    assert set(body) == EVALUATION_KEYS
+    assert body["testCases"] == 0 and body["generatedAt"] is None
+    assert all(body[key] is None for key in EVALUATION_KEYS - {"testCases"})
 
 
 def test_evaluation_reads_results_file(tmp_path):
@@ -129,12 +136,16 @@ def test_evaluation_reads_results_file(tmp_path):
     from app.main import create_app
     from tests.conftest import TEST_KEY, make_settings
 
+    metrics = {"accuracy": 0.8, "scamLikelyRecall": 0.7, "plausibleOnScamRate": 0.05, "legitToGuardianRate": 0.2}
     results = {
         "generatedAt": "2026-12-01T10:00:00Z", "testCases": 150,
-        "recall": 0.9, "precision": 0.8, "interruptionRate": 0.1,
+        "recall": 0.9, "recallExtended": 0.95, "precision": 0.8, "interruptionRate": 0.1, "bankSimInterruptionRate": 0.04,
         "confusionMatrix": {"labels": ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"], "scam": [5, 3, 30, 37], "legit": [60, 8, 5, 2]},
+        "aiVerdict": {"storyCases": 60, "withProfile": metrics, "withoutProfile": metrics},
     }
     path = tmp_path / "result.json"
     path.write_text(json.dumps(results), encoding="utf-8")
     client = TestClient(create_app(make_settings(evaluation_result_path=path)), headers={"X-Internal-Key": TEST_KEY})
-    assert client.get("/internal/v1/evaluation").json()["testCases"] == 150
+    body = client.get("/internal/v1/evaluation").json()
+    assert body == results | {"generatedAt": body["generatedAt"]}
+    assert body["aiVerdict"]["withProfile"] == metrics
