@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.security import APIKeyHeader
 
-from app import ENGINE_VERSION, chat, placeholders, verification
+from app import ENGINE_VERSION, chat, placeholders, thresholds, verification
 from app.config import Settings, load_settings
 from app.errors import register_error_handlers
 from app.llm import LLMClient, LLMResult
@@ -56,7 +56,7 @@ def score(body: ScoreRequest, request: Request) -> ScoreResponse:
 
 @router.post("/thresholds/suggest", response_model=ThresholdsResponse)
 def suggest_thresholds(body: ThresholdsRequest) -> ThresholdsResponse:
-    return placeholders.suggest_thresholds(body)
+    return thresholds.suggest(body)
 
 
 @router.post("/chat/analyze", response_model=ChatAnalyzeResponse)

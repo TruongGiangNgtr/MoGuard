@@ -12,6 +12,21 @@ LLM_EFFORT = "low"  # P-16
 LLM_TIMEOUT_SECONDS = 12.0
 MAX_MEMORIES = 50  # P-15: newest first, sent by the backend
 
+# Thresholds, Risk Engine Spec 2 and 4.
+UNUSUAL_PERCENTILE = 90  # P-03
+GUARDIAN_PERCENTILE = 95  # P-04
+GUARDIAN_MULTIPLIER = 3  # P-04
+PERSONAL_WEIGHT_K = 20  # P-06: w = n / (n + k)
+THRESHOLD_ROUND_STEP = 100_000  # P-08, rounded up
+# P-07, Spec 4.3: (min age, max age, default unusual, default guardian)
+AGE_DEFAULTS = (
+    (18, 24, 1_000_000, 5_000_000),
+    (25, 54, 5_000_000, 20_000_000),
+    (55, 200, 2_000_000, 10_000_000),
+)
+USUAL_ANSWER_UNUSUAL_FACTOR = 2  # Spec 4.3, FR-SAFE-03
+USUAL_ANSWER_GUARDIAN_FACTOR = 6
+
 
 @dataclass(frozen=True)
 class Settings:

@@ -1,8 +1,8 @@
 """Scaffold placeholders so Backend can integrate before the real logic lands.
 
 Every function here returns schema-valid data but is NOT the business logic:
-- score / thresholds: replaced by the behavior module (decision matrix, quantiles, cold start).
-Chat reading and AI verification are real and live in app/chat.py and app/verification.py.
+- score: replaced by the behavior module (decision matrix, familiarity, escalation).
+Thresholds, chat reading and AI verification are real and live in app/thresholds.py, app/chat.py and app/verification.py.
 """
 
 import json
@@ -17,14 +17,7 @@ from app.schemas import (
     ScoreRequest,
     ScoreResponse,
     Signal,
-    ThresholdSource,
-    ThresholdsRequest,
-    ThresholdsResponse,
 )
-
-PLACEHOLDER_THRESHOLD_UNUSUAL = 5_000_000
-PLACEHOLDER_THRESHOLD_GUARDIAN = 15_000_000
-
 
 def score(request: ScoreRequest) -> ScoreResponse:
     tx = request.transaction
@@ -59,17 +52,6 @@ def score(request: ScoreRequest) -> ScoreResponse:
         rules_applied=rules,
         reasons=reasons,
         engine_version=ENGINE_VERSION,
-    )
-
-
-def suggest_thresholds(request: ThresholdsRequest) -> ThresholdsResponse:
-    usable = [h for h in request.history if not h.marked_scam]  # BR-24
-    return ThresholdsResponse(
-        threshold_unusual=PLACEHOLDER_THRESHOLD_UNUSUAL,
-        threshold_guardian=PLACEHOLDER_THRESHOLD_GUARDIAN,
-        source=ThresholdSource.AI if usable else ThresholdSource.DEFAULT,
-        based_on_transactions=len(usable),
-        personal_weight=0.0,
     )
 
 
