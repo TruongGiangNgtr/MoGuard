@@ -160,6 +160,23 @@ public class GuardianRequestFlowTests : IClassFixture<DemoClockApp>
         Assert.Equal(HttpStatusCode.BadRequest, (await khang.PostAsJsonAsync($"/v1/guardian-requests/{request}/decision", new { decision = "MAYBE" })).StatusCode);
     }
 
+    [Fact] // BR-21: a guardian who has left can no longer see or answer a request that is still waiting for the others
+    public async Task A_guardian_who_left_cannot_see_or_answer_but_the_others_still_can()
+    {
+        var user = await Flow.Protected(app);
+        var khang = await TransferTests.As(app, "0900000002");
+        var hoa = await TransferTests.As(app, "0900000003");
+        var (_, tx, request, _) = await Flow.Wait(user);
+        var hoaLink = (await TransferTests.Json(await user.GetAsync("/v1/guardians"))).GetProperty("myGuardians").EnumerateArray()
+            .Single(g => g.GetProperty("name").GetString() == "Trần Thu Hoa").GetProperty("linkId").GetGuid();
+        Assert.Equal(HttpStatusCode.OK, (await hoa.PostAsync($"/v1/guardians/links/{hoaLink}/leave", null)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await hoa.GetAsync($"/v1/guardian-requests/{request}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Flow.Decide(hoa, request, "APPROVE")).StatusCode);
+        Assert.Equal("GUARDIAN_PENDING", (await Flow.TxState(user, tx)).GetProperty("status").GetString()); // nothing was decided
+        Assert.Equal("APPROVED", (await TransferTests.Json(await Flow.Decide(khang, request, "APPROVE"))).GetProperty("status").GetString());
+    }
+
     [Fact] // BR-12, BR-13, FR-GRD-05, 08 (TC-DEMO-09)
     public async Task First_answer_wins_and_an_approval_lets_the_user_confirm_within_15_minutes()
     {

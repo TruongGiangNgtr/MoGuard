@@ -104,6 +104,9 @@ public class GuardianRequestsController(AppDbContext db, IClock clock) : Control
             ?? throw new ApiException("NOT_FOUND", 404, "Không tìm thấy yêu cầu.");
         if (!await db.GuardianRequestTargets.AnyAsync(t => t.RequestId == requestId && t.GuardianUserId == guardianId, ct))
             throw new ApiException("FORBIDDEN", 403, "Bạn không phải người thân được gửi yêu cầu này.");
+        // BR-21: leaving takes effect at once. The request keeps running for the others, but whoever left can no longer see or answer it.
+        if (!await db.GuardianLinks.AnyAsync(l => l.ProtectedUserId == owner && l.GuardianUserId == guardianId && l.Status == "ACTIVE", ct))
+            throw new ApiException("FORBIDDEN", 403, "Bạn không còn là người thân của người này.");
         return (owner, requestId);
     }
 
