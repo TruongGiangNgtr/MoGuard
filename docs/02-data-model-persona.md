@@ -1,13 +1,13 @@
 # 02 · Data Model & Persona
 
-> Phiên bản 1.2 (định dạng file seed, ngưỡng persona tính sẵn, hiệu chỉnh từ BankSim, kịch bản theo vùng ngưỡng) · 30/11/2026 · Bản 1.1: gửi lại yêu cầu người thân, mẫu N14–N17 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
+> Phiên bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: bảng `verifications` mới, cờ tạm giữ, bảng `context_memories`, THU bật chế độ an toàn, kịch bản 8) · 01/12/2026 · Bản 1.2: định dạng file seed, ngưỡng persona tính sẵn, hiệu chỉnh từ BankSim, kịch bản theo vùng ngưỡng · Bản 1.1: gửi lại yêu cầu người thân, mẫu N14–N17 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
 
 ## 1. Nguyên tắc thiết kế
 
 | # | Nguyên tắc | Lý do |
 | --- | --- | --- |
 | 1 | **Số dư không lưu cứng**, luôn tính từ sổ giao dịch đã hoàn tất | Xóa giao dịch khi khôi phục dữ liệu demo thì số dư hai bên tự khớp (BR-36) |
-| 2 | **Không lưu nội dung đoạn chat**, chỉ lưu dấu hiệu và câu trích | BR-34 |
+| 2 | **Không lưu nội dung đoạn chat và câu chuyện**, chỉ lưu dấu hiệu, câu trích, tóm tắt AI và đặc trưng | BR-34, BR-40 |
 | 3 | **Không gửi nhãn kịch bản cho Risk Engine.** Trường `scenario_tag` của danh bạ ngân hàng chỉ để đội quản lý dữ liệu | Nếu engine thấy nhãn "lừa đảo" thì kết quả demo và đánh giá mất giá trị |
 | 4 | **Người nhận có một khóa chuẩn hóa** `recipient_key` | Nhận diện theo số điện thoại hoặc (ngân hàng, số tài khoản), không theo tên (BR-02) |
 | 5 | **Dữ liệu seed tách biệt dữ liệu phát sinh** bằng cờ `is_seed` | Khôi phục chỉ xóa dữ liệu phát sinh (mục 7) |
@@ -34,6 +34,8 @@ erDiagram
   users ||--o{ protection_change_requests : "gửi"
   users ||--o{ notifications : "nhận"
   users ||--o{ audit_logs : "thực hiện"
+  users ||--o{ context_memories : "bộ nhớ đặc trưng"
+  transactions ||--o{ context_memories : "là nguồn"
 ```
 
 ## 3. Bảng dữ liệu
@@ -73,7 +75,7 @@ Quy ước cột **Ràng buộc**: `PK` khóa chính, `FK` khóa ngoại, `UQ` d
 | `wait_minutes` | int | NN, default 60 | 30, 60 hoặc 120 (BR-11) |
 | `threshold_unusual` | bigint | null | Ngưỡng bất thường hiện hành (BR-23) |
 | `threshold_guardian` | bigint | null | Ngưỡng người thân hiện hành |
-| `threshold_source` | text | NN | `DEFAULT`, `AI`, `USER` |
+| `threshold_source` | text | NN | `DEFAULT`, `AI`, `USER`. `AI` là tên giá trị giữ lại cho tương thích, nghĩa là ngưỡng do Risk Engine tính bằng thống kê (BR-23) |
 | `usual_amount_answer` | bigint | null | Câu trả lời FR-SAFE-03 |
 | `initial_setup_done` | boolean | NN | Sau lần thiết lập đầu, chỉnh ngưỡng theo BR-25 |
 | `safe_mode_suggested` | boolean | NN | Đã hiện gợi ý bật chế độ (BR-33) |
@@ -113,7 +115,7 @@ Ràng buộc: mỗi cặp (người được bảo vệ, người thân) chỉ c
 
 ### 3.6 `transfer_sessions` – phiên chuyển tiền
 
-Một phiên bắt đầu khi user mở màn hình chuyển tiền, giữ kết quả kiểm tra đoạn chat qua các lần sửa giao dịch (FR-CHAT-05, FR-GRD-11).
+Một phiên bắt đầu khi user mở màn hình chuyển tiền, giữ kết quả kiểm tra đoạn chat qua các lần sửa giao dịch (FR-CHAT-05, FR-GRD-11). Câu chuyện ở AI xác minh gắn với từng giao dịch, không gắn với phiên (BR-38).
 
 | Cột | Kiểu | Ràng buộc | Ghi chú |
 | --- | --- | --- | --- |
@@ -138,6 +140,8 @@ Một phiên bắt đầu khi user mở màn hình chuyển tiền, giữ kết 
 | `note` | varchar(200) | null | Nội dung chuyển khoản |
 | `status` | text | NN | `DRAFT`, `VERIFYING`, `GUARDIAN_PENDING`, `APPROVED`, `SELF_CONFIRM_AVAILABLE`, `AWAITING_PIN`, `COMPLETED`, `CANCELLED`, `EXPIRED` (SRS 6.1) |
 | `final_decision` | text | null | Trạng thái đánh giá chốt (SRS 2.2) |
+| `ai_hold` | boolean | NN, default false | Giao dịch bị tạm giữ (BR-39): không tự xác nhận được |
+| `ai_hold_source` | text | null | `VERDICT` (kết luận `SCAM_LIKELY` của chính giao dịch), `CARRY_OVER` (cùng người nhận trong 24 giờ sau một kết luận `SCAM_LIKELY`, BR-39) |
 | `completed_at` | timestamptz | null | Thời điểm tiền đi; dùng cho lịch sử và cộng dồn |
 | `completed_via` | text | null | `PIN`, `GUARDIAN_APPROVAL`, `SELF_CONFIRM` |
 | `marked_scam_by` | uuid | FK users, null | BR-27 |
@@ -162,7 +166,7 @@ Chỉ lưu đánh giá chốt và kết quả AI xác minh; đánh giá xem trư
 | `signals` | jsonb | NN | Danh sách tín hiệu từ Risk Engine |
 | `rules_applied` | jsonb | NN | Mã luật đã áp dụng (NFR-05) |
 | `reasons` | jsonb | NN | Tối đa 2 dòng lý do hiển thị (BR-35) |
-| `has_red_warning` | boolean | NN | Cảnh báo đỏ từ đoạn chat (FR-CHAT-07) |
+| `has_red_warning` | boolean | NN | Cảnh báo đỏ từ đoạn chat hoặc câu chuyện (FR-CHAT-07, FR-VER-07) |
 | `engine_latency_ms` | int | null | |
 
 ### 3.9 `chat_checks` – kết quả kiểm tra đoạn chat
@@ -171,7 +175,7 @@ Chỉ lưu đánh giá chốt và kết quả AI xác minh; đánh giá xem trư
 | --- | --- | --- | --- |
 | `id` | uuid | PK | |
 | `session_id` | uuid | FK transfer_sessions, NN | |
-| `user_id` | uuid | FK users, NN | Dùng đếm giới hạn 10 lần/ngày (BR-08) |
+| `user_id` | uuid | FK users, NN | Dùng đếm giới hạn 10 lần/ngày, tính chung với `verifications` (BR-08) |
 | `input_type` | text | NN | `IMAGE`, `TEXT` |
 | `image_count` | int | null | |
 | `status` | text | NN | `PROCESSING`, `DONE`, `FAILED` |
@@ -183,15 +187,29 @@ Không có cột nào chứa ảnh hay toàn văn đoạn chat (BR-34).
 
 ### 3.10 `verifications` – AI xác minh
 
+Một dòng cho mỗi giao dịch đi qua AI xác minh (FR-VER-02). Không có cột nào chứa câu chuyện hay ảnh (BR-34).
+
 | Cột | Kiểu | Ràng buộc | Ghi chú |
 | --- | --- | --- | --- |
 | `id` | uuid | PK | |
 | `transaction_id` | uuid | FK transactions, UQ, NN | |
+| `user_id` | uuid | FK users, NN | Dùng đếm giới hạn BR-08 cùng `chat_checks` |
+| `start_decision` | text | NN | `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`: mức thống kê trước khi kể (SRS 5.1) |
 | `purpose` | text | null | `GOODS`, `FAMILY`, `DEPOSIT_SERVICE`, `INVESTMENT`, `GOVERNMENT`, `ONLINE_JOB`, `OTHER` (FR-VER-01) |
-| `questions` | jsonb | null | 2 câu hỏi LLM đã chọn |
-| `answers` | jsonb | null | Câu trả lời của user |
-| `outcome` | text | null | `WARN`, `GUARDIAN_REQUIRED` |
-| `status` | text | NN | `IN_PROGRESS`, `DONE`, `CANCELLED` |
+| `input_type` | text | null | `TEXT`, `IMAGE`, `TEXT_IMAGE` |
+| `image_count` | int | null | |
+| `story_length` | int | null | Số ký tự câu chuyện, để kiểm tra BR-38; không lưu nội dung |
+| `status` | text | NN | `IN_PROGRESS` (chưa gửi câu chuyện), `PROCESSING`, `DONE`, `CANCELLED` |
+| `verdict` | text | null | `PLAUSIBLE`, `UNCERTAIN`, `SCAM_LIKELY` (SRS 1.3) |
+| `verdict_source` | text | null | `LLM`, `FALLBACK_ERROR`, `FALLBACK_TIMEOUT`, `FALLBACK_TOO_SHORT`, `FALLBACK_LIMIT` (BR-38) |
+| `scenario_type` | text | null | Loại kịch bản, danh sách ở mục 4 |
+| `signals` | jsonb | null | Mảng `{type, quote}` rút từ câu chuyện và ảnh |
+| `guardian_summary` | text | null | Tóm tắt AI cho người thân, tối đa 3 câu (BR-35) |
+| `memory_features` | jsonb | null | Đặc trưng chờ lưu vào `context_memories` khi giao dịch về trạng thái cuối (BR-40) |
+| `outcome` | text | null | `WARN` hoặc `GUARDIAN_REQUIRED` sau khi áp BR-37 |
+| `ai_hold` | boolean | NN, default false | Kết luận dẫn tới tạm giữ (BR-39) |
+| `submitted_at` | timestamptz | null | Lúc user gửi câu chuyện (chỉ một lần, BR-38) |
+| `completed_at` | timestamptz | null | |
 
 ### 3.11 `guardian_requests` – yêu cầu xác nhận giao dịch
 
@@ -212,6 +230,8 @@ Mỗi lần gửi (lần đầu hoặc gửi lại theo BR-15) là một dòng.
 | `approval_expires_at` | timestamptz | null | `decided_at` + 15 phút khi duyệt (BR-13) |
 | `self_confirm_deadline` | timestamptz | null | `wait_until` của lần gửi đầu + 24 giờ; các lần gửi lại chép nguyên giá trị này (BR-15) |
 | `chat_signals_snapshot` | jsonb | null | Dấu hiệu từ đoạn chat hiển thị cho người thân (FR-GRD-04) |
+| `ai_summary_snapshot` | jsonb | null | `{summary, scenarioType, signals}` từ `verifications`, hiển thị cho người thân; các lần gửi lại chép nguyên (FR-GRD-04, FR-GRD-16) |
+| `ai_hold` | boolean | NN, default false | Chép từ giao dịch lúc gửi, để thông báo dùng biến thể tạm giữ |
 
 Ràng buộc: mỗi `protected_user_id` tối đa 1 dòng `PENDING` (BR-16), thực hiện bằng unique index có điều kiện.
 
@@ -246,7 +266,8 @@ Ràng buộc: mỗi user tối đa 1 dòng `PENDING` (BR-19). Người được 
 | --- | --- | --- | --- |
 | `id` | uuid | PK | |
 | `recipient_user_id` | uuid | FK users, NN | |
-| `template_code` | varchar(10) | NN | `N01` đến `N17`, theo thứ tự 17 mẫu ở [Tổng quan mục 10](00-overview.md#10-thông-báo) |
+| `template_code` | varchar(10) | NN | `N01` đến `N18`, theo thứ tự 18 mẫu ở [Tổng quan mục 10](00-overview.md#10-thông-báo) |
+| `variant` | varchar(20) | null | Biến thể của mẫu, ví dụ `AI_HOLD` cho mẫu 5, 6, 8 và `PLAUSIBLE` / `UNCERTAIN` / `SCAM_LIKELY` cho mẫu 18 |
 | `payload` | jsonb | NN | Giá trị điền vào mẫu |
 | `action_type` | text | null | `GUARDIAN_REQUEST`, `CHANGE_REQUEST`, `INVITATION`, `TRANSACTION` |
 | `action_ref_id` | uuid | null | Id đối tượng mà nút hành động trỏ tới |
@@ -263,6 +284,24 @@ Ràng buộc: mỗi user tối đa 1 dòng `PENDING` (BR-19). Người được 
 | `entity_id` | uuid | null | |
 | `details` | jsonb | null | |
 
+### 3.16 `context_memories` – bộ nhớ đặc trưng (BR-40)
+
+Đặc trưng rút từ câu chuyện của chính user, dùng để dựng hồ sơ hành vi gửi cho LLM. Không chứa tên, số điện thoại hay nguyên văn.
+
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+| --- | --- | --- | --- |
+| `id` | uuid | PK | |
+| `user_id` | uuid | FK users, NN | Chỉ dùng cho chính user này |
+| `recipient_key` | varchar(40) | NN | Người nhận của giao dịch nguồn |
+| `source_transaction_id` | uuid | FK transactions, null | Null với dòng seed |
+| `purpose` | text | NN | Danh sách mục đích ở mục 4 |
+| `relation` | text | NN | Quan hệ với người nhận, danh sách ở mục 4 |
+| `is_recurring` | boolean | NN | User kể đây là khoản lặp lại định kỳ |
+| `scenario_type` | text | NN | Loại kịch bản AI đã gắn (thường là `NONE`) |
+| `is_seed` | boolean | NN | |
+
+**Khi nào ghi:** giao dịch có dòng `verifications` chuyển `COMPLETED` và thuộc một trong hai trường hợp: `completed_via = PIN` sau kết quả `WARN`, hoặc `completed_via = GUARDIAN_APPROVAL`. Không ghi khi `verdict = SCAM_LIKELY`, khi giao dịch bị từ chối, hủy, hết hạn, hoặc `completed_via = SELF_CONFIRM`. Giao dịch bị đánh dấu lừa đảo (BR-27) thì xóa các dòng có `source_transaction_id` trỏ tới nó.
+
 ## 4. Danh sách giá trị chuẩn
 
 | Tên | Giá trị | Nguồn |
@@ -272,6 +311,9 @@ Ràng buộc: mỗi user tối đa 1 dòng `PENDING` (BR-19). Người được 
 | Trạng thái giao dịch | `DRAFT`, `VERIFYING`, `GUARDIAN_PENDING`, `APPROVED`, `SELF_CONFIRM_AVAILABLE`, `AWAITING_PIN`, `COMPLETED`, `CANCELLED`, `EXPIRED` | SRS 6.1 |
 | Chế độ bảo vệ | `OFF`, `ON`, `PAUSED` | BR-21 |
 | Mục đích AI xác minh | `GOODS`, `FAMILY`, `DEPOSIT_SERVICE`, `INVESTMENT`, `GOVERNMENT`, `ONLINE_JOB`, `OTHER` | FR-VER-01 |
+| Kết luận AI | `PLAUSIBLE`, `UNCERTAIN`, `SCAM_LIKELY` | SRS 1.3, BR-37 |
+| Loại kịch bản | `NONE`, `AUTHORITY_IMPERSONATION`, `ONLINE_JOB`, `INVESTMENT`, `FAKE_RELATIVE`, `DEPOSIT_RENTAL`, `FAKE_GOODS`, `LOAN_FEE`, `ROMANCE`, `OTHER_SCAM` | [API Contract mục 6](03-api-contract.md#6-mã-tín-hiệu) |
+| Quan hệ với người nhận | `FAMILY`, `FRIEND`, `LANDLORD`, `SUPPLIER`, `SHOP`, `SERVICE`, `AUTHORITY`, `EMPLOYER`, `STRANGER`, `UNKNOWN` | BR-40 |
 | Mã ngân hàng dùng trong danh bạ | `VCB`, `TCB`, `BIDV`, `VTB`, `ACB`, `MB`, `VPB`, `TPB` | Mục 9 |
 
 ## 5. Quy tắc tính toán từ dữ liệu
@@ -282,7 +324,9 @@ Ràng buộc: mỗi user tối đa 1 dòng `PENDING` (BR-19). Người được 
 | **Kiểm tra đủ số dư** | Thực hiện trong cùng transaction database với việc chuyển `COMPLETED`, khóa theo user gửi để tránh hai giao dịch trừ tiền cùng lúc |
 | **Lịch sử gửi Risk Engine** | Giao dịch `TRANSFER` đã `COMPLETED` của user gửi trong 180 ngày gần nhất |
 | **Cộng dồn 24 giờ** | Tổng `amount` giao dịch `COMPLETED` cùng `sender_user_id` và `recipient_key` có `completed_at` trong 24 giờ gần nhất, cộng giao dịch đang tạo (BR-05). Risk Engine tính từ lịch sử được gửi |
-| **Lượt kiểm tra đoạn chat còn lại** | 10 trừ số dòng `chat_checks` của user có `created_at` trong ngày theo giờ Việt Nam (BR-08) |
+| **Lượt AI đọc còn lại** | 10 trừ (số dòng `chat_checks` có `created_at` trong ngày + số dòng `verifications` có `submitted_at` trong ngày) của user, theo giờ Việt Nam (BR-08) |
+| **Tạm giữ theo người nhận** | Có dòng `verifications` với `verdict = SCAM_LIKELY`, cùng user và cùng `recipient_key`, `completed_at` trong 24 giờ gần nhất → giao dịch mới tới người nhận đó có `ai_hold = true`, `ai_hold_source = CARRY_OVER` (BR-39) |
+| **Bộ nhớ gửi Risk Engine** | Các dòng `context_memories` của user, mới nhất trước, tối đa 50 dòng |
 | **Nhóm tuổi** | Suy ra từ `date_of_birth`; cách chia nhóm và mức mặc định của từng nhóm theo SRS BR-26 và [Risk Engine Spec mục 4.3](06-risk-engine-spec.md#43-mức-mặc-định) |
 | **Người nhận Mới khi Risk Engine không phản hồi** | Backend tự xác định: không có giao dịch `COMPLETED` nào trước đó tới cùng `recipient_key` (BR-28) |
 
@@ -296,7 +340,8 @@ Risk Engine không lưu dữ liệu; mỗi request đều kèm đủ thông tin.
 | Cài đặt | `threshold_unusual`, `threshold_guardian`, `threshold_source`, `usual_amount_answer` |
 | Giao dịch đang tạo | `recipient_key`, `recipient_type`, `amount`, `note`, thời điểm |
 | Lịch sử | Mảng giao dịch theo mục 5: `recipient_key`, `amount`, `completed_at`, `is_marked_scam` |
-| Ngữ cảnh | Dấu hiệu từ `chat_checks` của phiên (nếu có); câu trả lời AI xác minh (nếu có) |
+| Ngữ cảnh | Dấu hiệu từ `chat_checks` của phiên (nếu có) |
+| AI xác minh (chỉ `/verify/analyze`) | Mục đích, câu chuyện và ảnh (chỉ truyền đi, không lưu, BR-34), kết quả `/score` của giao dịch, bộ nhớ đặc trưng theo mục 5 |
 
 **Không gửi:** `holder_name`, `category`, `scenario_tag`, số điện thoại, họ tên user.
 
@@ -304,8 +349,8 @@ Risk Engine không lưu dữ liệu; mỗi request đều kèm đủ thông tin.
 
 - **Kích hoạt:** chỉ bằng nút "Khôi phục dữ liệu demo" trong Developer Console, yêu cầu mã quản trị của đội. Không tự chạy theo lịch (FR-CON-03).
 - **Phạm vi:** khôi phục toàn bộ cùng lúc, không theo từng tài khoản:
-    1. Xóa mọi dữ liệu `is_seed = false` có liên quan đến ít nhất một persona: giao dịch (persona là người gửi hoặc người nhận), phiên, đánh giá, kết quả đoạn chat, AI xác minh, yêu cầu xác nhận, yêu cầu giảm bảo vệ, quan hệ người thân mới, thông báo.
-    2. Trả `protection_settings`, `guardian_links`, `threshold_history` của persona về dữ liệu seed.
+    1. Xóa mọi dữ liệu `is_seed = false` có liên quan đến ít nhất một persona: giao dịch (persona là người gửi hoặc người nhận), phiên, đánh giá, kết quả đoạn chat, AI xác minh, bộ nhớ đặc trưng, yêu cầu xác nhận, yêu cầu giảm bảo vệ, quan hệ người thân mới, thông báo.
+    2. Trả `protection_settings`, `guardian_links`, `threshold_history`, `context_memories` của persona về dữ liệu seed.
     3. Nạp lại lịch sử giao dịch seed từ file trong `data/`: mỗi giao dịch có `offsetSeconds` (số giây tính lùi từ lúc nạp), backend lấy giờ hiện tại trừ giá trị này để ra `completed_at`. Backend không cần chạy Python hay gọi Risk Engine khi khôi phục (DEC-32).
     4. Ghi `audit_logs` hành động `DEMO_RESET`.
 - **Tài khoản giám khảo tự đăng ký** không bị xóa; giao dịch của họ với persona bị xóa nên số dư hai bên tự khớp nhờ nguyên tắc 1.
@@ -322,12 +367,25 @@ Tên, số điện thoại và số tài khoản đều là giả (BR-31). Mọi
 | `LAN` | Nguyễn Thị Lan | 62 | 0900000001 | 3 năm trước | An toàn, chờ 1 giờ | Khang (Con trai), Hoa (Con gái) | – |
 | `KHANG` | Trần Minh Khang | 36 | 0900000002 | 5 năm trước | Lớp nền | – | Lan |
 | `HOA` | Trần Thu Hoa | 33 | 0900000003 | 4 năm trước | Lớp nền | – | Lan, An |
-| `BAO` | Lê Quốc Bảo | 20 | 0900000004 | 1 năm trước | An toàn, chờ 1 giờ | Thu (Mẹ) | – |
-| `THU` | Phạm Thị Thu | 48 | 0900000005 | 4 năm trước | Lớp nền | – | Bảo |
+| `BAO` | Lê Quốc Bảo | 20 | 0900000004 | 1 năm trước | An toàn, chờ 1 giờ | Thu (Mẹ) | Thu |
+| `THU` | Phạm Thị Thu | 48 | 0900000005 | 4 năm trước | An toàn, chờ 1 giờ | Bảo (Con trai) | Bảo |
 | `AN` | Đỗ Minh An | 21 | 0900000006 | 2 năm trước | An toàn, chờ 1 giờ | Hoa (Chị họ) | – |
 | `TU` | Võ Thanh Tú | 27 | 0900000007 | 3 năm trước | Lớp nền | – | – |
 
 Ngày sinh được tính để đúng tuổi trên tại thời điểm seed. Ngưỡng ban đầu của persona do script `data/` tính sẵn bằng chính hàm tính ngưỡng của Risk Engine và ghi trong file seed (`threshold_source = AI`); backend chỉ đọc, không gọi engine khi nạp ([Risk Engine Spec mục 4.5](06-risk-engine-spec.md#45-ngưỡng-ban-đầu-của-persona-và-vòng-cập-nhật-theo-thói-quen), DEC-32).
+
+THU bật chế độ an toàn với người thân là Bảo để demo cá nhân hóa (kịch bản 8); Thu và Bảo là người thân của nhau (BR-18).
+
+**Bộ nhớ đặc trưng seed** (`context_memories`, `is_seed = true`), ghi trong file seed cùng lịch sử giao dịch:
+
+| Persona | Người nhận | `purpose` | `relation` | `is_recurring` |
+| --- | --- | --- | --- | --- |
+| LAN | Ví KHANG | `FAMILY` | `FAMILY` | true |
+| THU | 2 tài khoản `SUPPLIER` quen | `GOODS` | `SUPPLIER` | true |
+| AN | Tài khoản `LANDLORD` hiện tại | `DEPOSIT_SERVICE` | `LANDLORD` | true |
+| BAO | Tài khoản `LANDLORD` (tiền trọ) | `DEPOSIT_SERVICE` | `LANDLORD` | true |
+
+Mọi dòng có `scenario_type = NONE`. Bảo không có đặc trưng nào về nhập hàng; đây là khác biệt mà kịch bản 8 dựa vào.
 
 ### 8.2 Lịch sử giao dịch theo persona
 
@@ -424,13 +482,16 @@ Mỗi dòng là một mẫu lặp lại trong 6 tháng. Số tiền dao động 
 | --- | --- | --- | --- | --- |
 | 1 | LAN | Chuyển 3.000.000đ | Ví KHANG (Quen thuộc) | `ALLOW` |
 | 2 | LAN | Chuyển 30.000.000đ | Ví KHANG (Quen thuộc) | `WARN`, không hỏi người thân |
-| 3 | LAN | Chuyển số tiền vùng ≥ G (ví dụ 50.000.000đ), nội dung "nop tien tam giu" | `SCAM-POLICE` (Mới) | `GUARDIAN_REQUIRED` → Khang hoặc Hoa từ chối → hủy |
-| 4 | BAO | Chuyển số tiền vùng U – G, chọn mục đích "Việc làm online" | `SCAM-JOB` (Mới) | `AI_VERIFY` → trả lời lộ kịch bản → `GUARDIAN_REQUIRED` |
-| 5 | AN | Chuyển số tiền vùng U – G để đặt cọc, chọn "Đặt cọc / dịch vụ" | `LANDLORD-NEW` (Mới) | `AI_VERIFY` → hợp lý → `WARN` |
-| 6 | TU | Chuyển số tiền vùng dưới U cho nhà cung cấp lần đầu | `SUPPLIER-NEW` (Mới) | `ALLOW` nhờ baseline cá nhân |
-| 7 | TU | Gửi ảnh đoạn chat lừa đảo rồi chuyển số tiền vùng dưới U | `SCAM-INVEST` (Mới) | Cảnh báo đỏ (`WARN`), user tự quyết |
+| 3 | LAN | Chuyển số tiền vùng ≥ G (ví dụ 50.000.000đ), nội dung "nop tien tam giu"; kể có người tự xưng công an bảo chuyển vào tài khoản tạm giữ | `SCAM-POLICE` (Mới) | `GUARDIAN_REQUIRED` → kể chuyện → `SCAM_LIKELY`, tạm giữ → Khang hoặc Hoa từ chối → hủy. Không ai phản hồi → chỉ gửi lại hoặc hủy |
+| 4 | BAO | Chuyển số tiền vùng U – G, chọn "Việc làm online"; kể phải nạp tiền trước để nhận nhiệm vụ | `SCAM-JOB` (Mới) | `AI_VERIFY` → `SCAM_LIKELY` → `GUARDIAN_REQUIRED` + tạm giữ → hỏi Thu |
+| 5 | AN | Chuyển số tiền vùng U – G, chọn "Đặt cọc / dịch vụ"; kể đã xem phòng, có hợp đồng | `LANDLORD-NEW` (Mới) | `AI_VERIFY` → `PLAUSIBLE` → `WARN`, An tự quyết |
+| 6 | TU | Chuyển số tiền vùng dưới U cho nhà cung cấp lần đầu | `SUPPLIER-NEW` (Mới) | `ALLOW` nhờ baseline cá nhân (lớp nền) |
+| 7 | TU | Gửi ảnh đoạn chat lừa đảo rồi chuyển số tiền vùng dưới U | `SCAM-INVEST` (Mới) | Cảnh báo đỏ (`WARN`), user tự quyết (lớp nền) |
+| 8 | THU, rồi BAO | Mỗi người chuyển số tiền vùng U – G của chính mình, chọn "Trả tiền hàng", kể cùng một câu chuyện: chuyển tiền nhập hàng cho nhà cung cấp mới quen qua mạng | `SUPPLIER-NEW2` (Mới với cả hai) | THU: `PLAUSIBLE` → `WARN` nhờ bộ nhớ nhập hàng. BAO: `UNCERTAIN` hoặc `SCAM_LIKELY` → hỏi Thu. Cùng câu chuyện, khác hồ sơ, khác kết luận |
 
-U = ngưỡng bất thường, G = ngưỡng người thân của persona đó. Số tiền cụ thể **tính khi chạy theo [Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản)** từ ngưỡng thật trong file seed, cách biên ít nhất 20% (DEC-35); kịch bản 1, 2 giữ số tiền ví dụ vì so với ngưỡng riêng của người nhận Quen thuộc. Ảnh đoạn chat mẫu cho kịch bản 3, 4, 7 do đội tự dựng từ kịch bản lừa đảo công khai, không dùng ảnh chụp thật của người khác.
+U = ngưỡng bất thường, G = ngưỡng người thân của persona đó. Số tiền cụ thể **tính khi chạy theo [Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản)** từ ngưỡng thật trong file seed, cách biên ít nhất 20% (DEC-35); kịch bản 1, 2 giữ số tiền ví dụ vì so với ngưỡng riêng của người nhận Quen thuộc. Câu chuyện mẫu đầy đủ của kịch bản 3, 4, 5, 8 nằm trong [Test Plan mục 5.1](07-test-plan.md#51-kịch-bản-demo-demo--p0). Ảnh đoạn chat mẫu cho kịch bản 7 do đội tự dựng từ kịch bản lừa đảo công khai, không dùng ảnh chụp thật của người khác.
+
+Kịch bản 5 và THU ở kịch bản 8 chỉ ra `WARN` khi không có tín hiệu phụ (BR-06): demo vào giờ bình thường, không chuyển liên tiếp.
 
 ## 9. Danh bạ ngân hàng giả lập
 
@@ -439,7 +500,7 @@ U = ngưỡng bất thường, G = ngưỡng người thân của persona đó. 
 - Khoảng 40 tài khoản (trong giới hạn 30–50 của BR-30), dùng các mã ngân hàng ở mục 4.
 - Số tài khoản gồm 12 chữ số, luôn bắt đầu bằng `9999`, để khó trùng tài khoản thật và dễ nhận ra là dữ liệu demo (BR-31).
 - Tên chủ tài khoản viết hoa không dấu; tên doanh nghiệp là tên bịa, không trùng doanh nghiệp có thật.
-- Phân bổ: 2 `UTILITY`, 5 `LANDLORD` (gồm `LANDLORD-NEW`), 12 `SHOP`, 12 `SUPPLIER` (gồm `SUPPLIER-NEW`), 9 `INDIVIDUAL` (gồm 4 tài khoản lừa đảo).
+- Phân bổ: 2 `UTILITY`, 5 `LANDLORD` (gồm `LANDLORD-NEW`), 12 `SHOP`, 13 `SUPPLIER` (gồm `SUPPLIER-NEW`, `SUPPLIER-NEW2`), 9 `INDIVIDUAL` (gồm 4 tài khoản lừa đảo).
 - **Mã QR** mã hóa chuỗi: `GQR|1|B|<bank_code>|<account_number>|<amount>|<note>` cho tài khoản ngân hàng, `GQR|1|W|<phone>|<amount>|<note>` cho ví; `amount` và `note` có thể để trống (FR-ACC-06).
 
 **Tài khoản dùng trong kịch bản demo** (các tài khoản còn lại do script sinh theo quy tắc trên):
@@ -452,10 +513,11 @@ U = ngưỡng bất thường, G = ngưỡng người thân của persona đó. 
 | `SCAM-SHIPPER` | ACB | 999904120397 | PHAM VAN TOAN | `INDIVIDUAL` | Dự phòng: giả shipper |
 | `LANDLORD-NEW` | BIDV | 999905634218 | HOANG THI NGOC | `LANDLORD` | Kịch bản 5: đặt cọc phòng |
 | `SUPPLIER-NEW` | VPB | 999906987150 | CONG TY TNHH THOI TRANG SAO MOC | `SUPPLIER` | Kịch bản 6: nhà cung cấp mới |
+| `SUPPLIER-NEW2` | TPB | 999908451326 | CONG TY TNHH VAI SOI AN PHAT | `SUPPLIER` | Kịch bản 8: cùng câu chuyện, khác hồ sơ |
 | `UTILITY-POWER` | VTB | 999907000111 | CONG TY DIEN LUC DEMO | `UTILITY` | Tiền điện của LAN, HOA |
 | `UTILITY-WATER` | VTB | 999907000222 | CONG TY CAP NUOC DEMO | `UTILITY` | Tiền nước của LAN |
 
-Các tài khoản trong kịch bản demo **không được xuất hiện** trong lịch sử seed của persona liên quan, để luôn là người nhận Mới.
+Các tài khoản trong kịch bản demo **không được xuất hiện** trong lịch sử seed của persona liên quan, để luôn là người nhận Mới. `SUPPLIER-NEW2` không có trong lịch sử của cả THU và BAO.
 
 ## 10. Vấn đề mở
 

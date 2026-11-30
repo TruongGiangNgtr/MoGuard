@@ -33,7 +33,7 @@ Quy tắc làm việc:
 - Thời gian: `timestamptz`, lưu UTC. Khóa chính: `uuid`. Cột trạng thái: `text` + `CHECK`.
 - JSON dùng camelCase. Lỗi trả dạng `{ "error": { "code", "message", "details" } }`.
 - JWT 24 giờ. Header đặc biệt: `X-Admin-Key`, `X-Internal-Key`, `Idempotency-Key`.
-- Risk Engine gọi qua `/internal/v1/*`, timeout 2s / 15s / 8s, không retry. Engine timeout thì dùng fallback WARN theo BR-28.
+- Risk Engine gọi qua `/internal/v1/*`, timeout 2s (`/score`, `/thresholds/suggest`, `/verify/prompts`) / 15s (`/chat/analyze`, `/verify/analyze`), không retry. `/score` timeout thì dùng fallback WARN theo BR-28; `/verify/analyze` lỗi hoặc timeout thì kết luận `UNCERTAIN` theo BR-38.
 - Hằng số nghiệp vụ ở web lấy từ `GET /v1/config`, không hard-code.
 
 ## Bảo mật

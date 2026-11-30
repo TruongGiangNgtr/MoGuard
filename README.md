@@ -16,7 +16,7 @@ Thư mục [`docs/`](docs/) là **source of truth** của dự án. Mọi thay �
 | 03 | [API Contract](docs/03-api-contract.md) | API công khai `/v1`, API nội bộ Risk Engine, mã lỗi, mã tín hiệu |
 | 04 | [Kế hoạch dev](docs/04-dev-plan.md) | Thứ tự làm và điều kiện hoàn thành cho backend và frontend (do Giang lập) |
 | 05 | [Giao việc và mốc bàn giao](docs/05-assignments.md) | Đầu ra từng vai trò, tiêu chí nghiệm thu, mốc hạn, quy tắc làm việc chung |
-| 06 | [Risk Engine Spec](docs/06-risk-engine-spec.md) | Thuật toán ngưỡng, mức quen thuộc, quy tắc nâng mức, câu hỏi xác minh, tập test và số đo |
+| 06 | [Risk Engine Spec](docs/06-risk-engine-spec.md) | Thuật toán ngưỡng, mức quen thuộc, quy tắc nâng mức, AI xác minh bằng câu chuyện và hồ sơ hành vi, tập test và số đo, kết nối LLM |
 | 07 | [Test Plan](docs/07-test-plan.md) | Ca kiểm thử tích hợp, test tự động, hiệu chỉnh số tiền kịch bản, cách ghi lỗi |
 | 08 | [Decision Log](docs/08-decision-log.md) | Quyết định đã chốt, lý do, phương án đã loại, điểm chờ chốt |
 | 09 | [Hướng dẫn cho giám khảo](docs/09-judge-guide.md) | Nội dung gốc cho bản PDF 1 trang: link, persona, kịch bản |
