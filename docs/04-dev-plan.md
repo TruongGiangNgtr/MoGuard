@@ -30,7 +30,7 @@ Khối **Nghiệm thu** ở từng phase chỉ trỏ tới tài liệu gốc, kh
 | 0 | Nền tảng, database và deploy | Sáng 30/11 | Xong (30/11) |
 | 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Đang làm (backend xong, còn web, `data/`, Risk Engine) |
 | 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Đang làm (backend xong và đã deploy; còn web, `data/`, luật thật của engine) |
-| 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Đang làm (backend xong; còn web, ngưỡng đề xuất theo lịch sử thật của engine) |
+| 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Đang làm (backend xong và đã deploy; còn web, ngưỡng đề xuất theo lịch sử thật của engine) |
 | 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Chưa làm |
 | 5 | Thông báo trong app | Chiều 01/12 | Chưa làm |
 | 6 | Risk Engine thật, AI xác minh, kiểm tra đoạn chat | Chiều – tối 01/12 | Chưa làm |
@@ -183,7 +183,9 @@ Việc của bộ phận khác:
 - Ngưỡng đề xuất: `IRiskEngineClient.SuggestThresholdsAsync` (`HttpRiskEngineClient` gọi `/internal/v1/thresholds/suggest`; Mock tính theo Risk Engine Spec 4.1 đến 4.3). Engine lỗi hoặc quá 2 giây thì trả ngưỡng hiện tại.
 - Audit: `GUARDIAN_INVITED`, `GUARDIAN_ACCEPTED`, `GUARDIAN_DECLINED`, `GUARDIAN_INVITATION_REVOKED`, `GUARDIAN_LEFT`, `SAFE_MODE_ENABLED`, `SAFE_MODE_RESUMED`, `PROTECTION_TIGHTENED`.
 - 54 test (chạy cả trên Postgres 16): TC-GRD-01, 02, 03, 04, 08, 11; TC-SAFE-01, 02, 03; công thức ngưỡng của Mock.
-- Server Render đã bỏ `RISK_ENGINE_URL` (30/11) để dùng Mock, vì engine placeholder luôn trả `ALLOW`.
+- Server Render đã bỏ `RISK_ENGINE_URL` (30/11) để dùng Mock, vì engine placeholder luôn trả `ALLOW`. Nhờ đó nhánh WARN và `GUARDIAN_REQUIRED` tái hiện được trên server: TU → nhà cung cấp mới 5 triệu ra `WARN`; LAN → tài khoản lạ 50 triệu ra `GUARDIAN_REQUIRED`.
+- Đã deploy (30/11) và chạy thật trên Render với một user đăng ký mới: bật khi chưa có người thân (`SAFE_MODE_REQUIRES_GUARDIAN`); số chưa có ví, tự mời mình; Khang chấp nhận, chấp nhận lần hai trả `INVALID_STATE`; gợi ý 5 / 20 triệu, có câu trả lời 2 triệu thì 4 / 12 triệu; `waitMinutes = 45` bị từ chối; bật thành công; hạ ngưỡng và kéo dài khoảng chờ áp ngay, nâng ngưỡng bị từ chối; khi `ON`, xem trước 4 triệu ra `AI_VERIFY`, 30 triệu ra `GUARDIAN_REQUIRED`; người thân cuối rời thì `PAUSED`, xem trước 30 triệu chỉ còn `WARN`, bật lại bị từ chối. Đã kiểm `audit_logs`, `notifications` (mẫu 11, 17) và `threshold_history` trên Supabase.
+- Còn lại trên database demo từ lần test này: user `0988000001` (`PAUSED`) và liên kết `LEFT` với Khang, cần dọn khi có `demo-reset` (Phase 7).
 
 Chưa xong:
 
