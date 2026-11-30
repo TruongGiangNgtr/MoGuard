@@ -13,6 +13,16 @@
 - **Ghi `audit_logs` ngay trong từng phase** cho các hành động NFR-06 yêu cầu.
 - **Deploy sau mỗi phase.**
 
+## Nghiệm thu mỗi phase
+
+Khối **Nghiệm thu** ở từng phase chỉ trỏ tới tài liệu gốc, không chép luật sang đây. AC của mỗi tính năng là cột "Kết quả mong đợi" của các TC trong [07 · Test Plan mục 5](07-test-plan.md#5-ca-kiểm-thử-tích-hợp).
+
+1. **Trước khi code:** agent lập plan gồm bảng FR/BR → AC (TC) → endpoint → file → test. Người làm duyệt plan xong mới cho code. Mã FR/BR hoặc TC của phase mà không có trong bảng thì coi như thiếu.
+2. **Khi code:** mỗi lần chỉ một tính năng, xong thì commit riêng.
+3. **Review:** người làm tự đọc kỹ các mục "Review kỹ" của phase; quy ước ở `CLAUDE.md` thì cho một session mới (không phải session đã viết code) rà.
+4. **Bằng chứng:** phase chỉ xong khi mục "Xong khi" đúng **và** mọi TC trong khối Nghiệm thu pass, kèm log thật của `dotnet build MoGuard.sln` và `dotnet test MoGuard.sln` (thêm `npm run build`, `npm run lint`, `npm test` khi đụng `web/`). Mỗi TC của phase có ít nhất một test, hoặc người làm tự chạy tay các TC P0. Lời agent báo "xong" không phải bằng chứng.
+5. **Audit (NFR-06):** mỗi phase ghi `audit_logs` cho đúng các hành động liệt kê trong khối Nghiệm thu của phase đó.
+
 ## Tiến độ
 
 | Phase | Nội dung | Dự kiến | Trạng thái |
@@ -65,6 +75,13 @@
 
 **Xong khi:** đăng nhập LAN / 111111 thấy đúng số dư; tài khoản mới đăng ký có 100.000.000đ; Risk Engine có URL công khai và backend gọi được `/internal/v1/health`.
 
+**Nghiệm thu:**
+
+- **Căn cứ:** FR-ACC-01 – 06; BR-29, BR-30, BR-31, BR-36; NFR-07.
+- **Test:** TC-ACC-01 – 05 ([07 · Test Plan mục 5](07-test-plan.md#5-ca-kiểm-thử-tích-hợp)). Test tự động: `AuthWalletTests.cs` có sẵn.
+- **Thư mục:** `Features/Auth`, `Features/Wallet`, `Features/Recipients`; web: `web/src/features/`.
+- **Review kỹ:** PIN lưu dạng băm; số dư tính từ `transactions`, không lưu cứng; `scenario_tag` không xuất hiện trong response nào; dữ liệu seed có `is_seed = true`.
+
 **Phụ thuộc:** `data/` và hướng dẫn deploy engine của Triển (M1). Ngưỡng của persona do Risk Engine tính từ lịch sử seed ([Data Model mục 8.1](02-data-model-persona.md#81-tổng-quan)): cần hỏi Triển ngưỡng có sẵn trong `data/` hay backend phải gọi `/internal/v1/thresholds/suggest` lúc nạp.
 
 **Tiến độ (30/11):**
@@ -98,6 +115,14 @@ Chưa xong:
 
 **Xong khi:** kịch bản 1, 2 (LAN → KHANG) và 6 (TU) chạy đúng với mock. Đây cũng là mốc M1: cả 3 service và database đã deploy, đăng nhập persona và mở được màn hình chuyển tiền trên bản online.
 
+**Nghiệm thu:**
+
+- **Căn cứ:** FR-ACC-04 – 08; FR-TRF-01 – 07; BR-01 – 05, BR-10, BR-23, BR-28, BR-35, BR-36; NFR-01.
+- **Test:** TC-DEMO-01, 02, 06; TC-ACC-06, 07, 08; TC-TRF-01 – 04, 06 (các bước hủy ở phase sau kiểm tiếp), 07. xUnit ([07 mục 6.2](07-test-plan.md#62-backend-xunit-giang)): state machine, tiền, fallback. TC-TRF-05 (cộng dồn 24 giờ) kiểm ở Phase 6 vì cần Risk Engine thật.
+- **Thư mục (đề xuất, chốt khi duyệt plan):** `Features/Transfers`; audit ở `Common/Audit`; test ở `backend/MoGuard.Tests`.
+- **Review kỹ:** `confirm` kiểm số dư và trừ tiền trong cùng database transaction, khóa theo người gửi; `Idempotency-Key` (bấm 2 lần chỉ trừ một lần); chỉ trừ tiền khi đúng PIN; chuyển trạng thái chỉ đi qua state machine trong entity; fallback 2 giây (BR-28) và backend tự xác định người nhận Mới; user lớp nền không bao giờ nhận trên `WARN` (BR-01).
+- **Audit:** đánh giá chốt.
+
 **Đã chốt (30/11):** preview áp dụng BR-28 giống đánh giá chốt, gồm cả nhánh `GUARDIAN_REQUIRED` (DEC-27).
 
 ## Phase 3 – Người thân và bật chế độ an toàn
@@ -112,6 +137,14 @@ Chưa xong:
 - `threshold_history`: ghi mỗi lần thiết lập.
 
 **Xong khi:** user mới mời được người thân, người thân chấp nhận, user bật được chế độ an toàn; bật khi chưa có người thân trả `SAFE_MODE_REQUIRES_GUARDIAN`.
+
+**Nghiệm thu:**
+
+- **Căn cứ:** FR-GRD-01, 02, 15; FR-SAFE-01 – 04, FR-SAFE-06 (chiều tăng bảo vệ); FR-CHG-01; BR-17, BR-18, BR-21, BR-22, BR-23, BR-25, BR-26.
+- **Test:** TC-GRD-01 – 04, 08, 11; TC-SAFE-01 – 03. TC-SAFE-02 cần Risk Engine trả ngưỡng đề xuất (xem mục Phụ thuộc ở Phase 1). xUnit ([07 mục 6.2](07-test-plan.md#62-backend-xunit-giang)): state machine.
+- **Thư mục (đề xuất, chốt khi duyệt plan):** `Features/Guardians`, `Features/Protection`.
+- **Review kỹ:** giới hạn số người thân và unique cặp `INVITED`/`ACTIVE` (BR-17); không tự mời chính mình (`CANNOT_INVITE_SELF`); `PATCH /v1/protection` chỉ nhận chiều tăng bảo vệ, chiều giảm để Phase 7; người thân cuối rời → `PAUSED` ngay và user được báo (BR-21); `threshold_history` ghi mỗi lần thiết lập.
+- **Audit:** bật chế độ an toàn, mọi thay đổi cài đặt.
 
 **Đã chốt (30/11):** lịch sử 180 ngày; câu hiển thị "Dựa trên thói quen 6 tháng gần nhất của bạn…" (DEC-28).
 
@@ -131,6 +164,14 @@ Chưa xong:
 
 **Xong khi:** kịch bản 3 (LAN giả công an → Khang từ chối → hủy) chạy được bằng hai tab.
 
+**Nghiệm thu:**
+
+- **Căn cứ:** FR-GRD-03 – 12, 14, 16; FR-DEMO-01; BR-11 – 16; NFR-06.
+- **Test:** TC-DEMO-03, 08, 09; TC-GRD-05, 06, 07, 09, 10, 12, 13, 14; TC-TRF-06; TC-OPS-03. Các bước thông báo trong TC kiểm lại ở Phase 5. xUnit ([07 mục 6.2](07-test-plan.md#62-backend-xunit-giang)): mốc thời gian dài với `IClock` giả (15 phút BR-13, 24 giờ tính từ lần hết chờ đầu tiên BR-15, nhắc giữa khoảng chờ), state machine.
+- **Thư mục (đề xuất, chốt khi duyệt plan):** `Features/GuardianRequests`; tác vụ nền ở `BackgroundJobs`.
+- **Review kỹ:** người phản hồi đầu tiên thắng bằng update có điều kiện `status = PENDING` (BR-12); mỗi user tối đa 1 yêu cầu `PENDING` (BR-16); lượt cũ hết hiệu lực trả `REQUEST_EXPIRED` (BR-15); mốc 24 giờ tự xác nhận không bị reset khi gửi lại; tác vụ nền chỉ dựa mốc thời gian lưu trong DB, chạy lại sau khi restart vẫn đúng; lần duyệt gắn đúng số tiền và người nhận (BR-13); người thân chỉ thấy thông tin của yêu cầu, số tài khoản che dạng `•••• 6789` (FR-GRD-04, BR-34).
+- **Audit:** duyệt, từ chối, tự xác nhận.
+
 ## Phase 5 – Thông báo trong app
 
 - Dựng `title` và `body` từ 17 mẫu ([Tổng quan mục 10](00-overview.md#10-thông-báo)); `GET /v1/notifications?since=`, `POST /v1/notifications/{id}/read`.
@@ -140,6 +181,14 @@ Chưa xong:
 **Database:** `notifications` với `template_code` `N01`–`N17`, `payload` dạng `jsonb`; index `(recipient_user_id, created_at)`.
 
 **Xong khi:** người thân thấy yêu cầu trong 5 giây (BR-32) và bấm Duyệt ngay từ thông báo.
+
+**Nghiệm thu:**
+
+- **Căn cứ:** FR-NOTI-01 – 03; FR-GRD-08, 12, 13; BR-32, BR-35; NFR-03.
+- **Test:** TC-NOTI-01, 02, 03; kiểm lại phần thông báo của TC-DEMO-03, 08, 09, TC-TRF-06.
+- **Thư mục:** `Common/Notifications` (đã có `.gitkeep`); `Features/Notifications` (đề xuất).
+- **Review kỹ:** đủ 17 mẫu N01 – N17, không link ngoài app, không xin OTP hay mật khẩu (BR-35); nút hành động gọi cùng endpoint với màn hình chính (FR-NOTI-03); thông báo đến trong 5 giây không cần tải lại trang.
+- **Lưu ý:** FR-GRD-13 (không gửi được thông báo tới người thân thì coi như người đó chưa phản hồi) trước đây không nằm trong phase nào; xếp vào đây vì phụ thuộc việc gửi thông báo. Nhóm xác nhận.
 
 **Đã chốt (30/11):** thêm 4 mẫu N14–N17 cho FR-GRD-08, FR-GRD-11/12, BR-19 (lúc có hiệu lực), BR-21 (DEC-29).
 
@@ -157,6 +206,13 @@ Chưa xong:
 
 **Xong khi:** kịch bản 4, 5, 7 ra đúng kết quả mong đợi.
 
+**Nghiệm thu:**
+
+- **Căn cứ:** FR-CHAT-01 – 07; FR-VER-01 – 05; BR-06, BR-07, BR-08, BR-09, BR-33, BR-34; NFR-02, NFR-05, NFR-08.
+- **Test:** TC-DEMO-04, 05, 07; TC-CHAT-01 – 07; TC-TRF-05.
+- **Thư mục (đề xuất, chốt khi duyệt plan):** `Features/ChatChecks`, `Features/Verification`; client Risk Engine ở `RiskEngine/`.
+- **Review kỹ:** ảnh và chữ chat xóa ngay sau xử lý, không cột nào chứa ảnh hay toàn văn, log cũng không có (BR-34, TC-CHAT-06); giới hạn 10 lần/ngày, 3 ảnh, 5 MB, 5.000 ký tự (BR-08); chờ tối đa 8 giây khi bấm Chuyển (BR-09); `verifications` tối đa 1 dòng mỗi giao dịch; AI xác minh chỉ hạ một bậc và không áp cho người nhận Quen thuộc (BR-06); chat chỉ giữ hoặc nâng mức, không hạ (BR-07); LLM lỗi không làm chuyển tiền hỏng (TC-CHAT-07); khóa LLM và `X-Internal-Key` chỉ nằm trong biến môi trường.
+
 **Phụ thuộc:** Risk Engine thật; số tiền chính xác của kịch bản 4, 5, 6 (DM-OPEN-01).
 
 ## Phase 7 – Giảm bảo vệ, đánh dấu lừa đảo, Console, khôi phục dữ liệu demo
@@ -172,6 +228,14 @@ Chưa xong:
 
 **Xong khi:** khôi phục đưa 7 persona về trạng thái seed, số dư mọi tài khoản khớp.
 
+**Nghiệm thu:**
+
+- **Căn cứ:** FR-CHG-02 – 04; FR-SAFE-05; FR-ACC-09; FR-CON-01 – 03; BR-19, BR-20, BR-24, BR-27, BR-36; NFR-06.
+- **Test:** TC-SAFE-04 – 08; TC-ACC-09, 10; TC-CON-01, 02; TC-OPS-04. xUnit ([07 mục 6.2](07-test-plan.md#62-backend-xunit-giang)): giảm bảo vệ tự có hiệu lực sau 48 giờ, ngưỡng hằng tháng tăng tối đa 20%, khôi phục dữ liệu trong một transaction (lỗi giữa chừng không đổi gì).
+- **Thư mục (đề xuất, chốt khi duyệt plan):** `Features/Admin`, mở rộng `Features/Protection` và `Features/Guardians`.
+- **Review kỹ:** trong lúc chờ duyệt ngưỡng cũ vẫn áp dụng; người bị xóa không được duyệt việc xóa mình, xóa người thân cuối thì thành yêu cầu tắt chế độ an toàn (BR-20); chặn yêu cầu thứ hai khi đang có yêu cầu chờ (`CHANGE_REQUEST_PENDING_EXISTS`); người thân chỉ đánh dấu được giao dịch họ từng được hỏi (BR-27, `FORBIDDEN`); `demo-reset` kiểm `X-Admin-Key`, chạy trong một database transaction, giữ tài khoản tự đăng ký của giám khảo; `X-Admin-Key` không nằm trong bundle web.
+- **Audit:** mọi thay đổi cài đặt, `DEMO_RESET`.
+
 **Đã chốt:** người thân từ chối liên tục thì chấp nhận rủi ro, không có cơ chế vượt quyền (DEC-10).
 
 ## Phase 8 – Kiểm thử, sửa lỗi và nộp
@@ -183,6 +247,8 @@ Chưa xong:
 - Cấu hình UptimeRobot gọi health check backend (`/health`) và Risk Engine (`/internal/v1/health`) mỗi 5 phút ([Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch)); chuyển từ Phase 0. Risk Engine từ chối mọi request thiếu `X-Internal-Key` ([API Contract mục 1](03-api-contract.md#1-quy-ước-chung)), nên cần kiểm tra UptimeRobot gửi được header này, hoặc thống nhất với Triển cách ping engine.
 - Nộp trước 18:00 ngày 03/12 (M4).
 - Kiểm tra hosting không "ngủ" đến 11/12 (NFR-04).
+
+**Nghiệm thu:** chạy lại mọi TC P0 và các nhóm TC-OPS-01 – 05, TC-UI-01 – 03 ([07 · Test Plan mục 5](07-test-plan.md#5-ca-kiểm-thử-tích-hợp)); bằng chứng là bảng kết quả ở 07 mục 9 và log `dotnet test` / `npm test` của bản nộp.
 
 ---
 
