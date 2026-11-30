@@ -153,6 +153,7 @@ describe("transfer confirmation lifecycle", () => {
       await result.current.cancel();
     });
     expect(transferApi.cancel).toHaveBeenCalledWith("tx1");
+    expect(transferApi.createSession).toHaveBeenCalledTimes(2);
     expect(result.current.active).toBeNull();
   });
   it("does not unlock editing if cancellation fails", async () => {
@@ -179,6 +180,7 @@ describe("transfer confirmation lifecycle", () => {
       await result.current.confirm("111111").catch(() => {});
     });
     expect(transferApi.cancel).toHaveBeenCalledWith("tx1");
+    expect(transferApi.createSession).toHaveBeenCalledTimes(2);
     expect(result.current.active).toBeNull();
     expect(result.current.pinOpen).toBe(false);
   });

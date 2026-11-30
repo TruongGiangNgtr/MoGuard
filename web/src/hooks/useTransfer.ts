@@ -134,6 +134,16 @@ export function useTransfer(onCompleted: (receipt: Receipt) => void) {
       setPinOpen(true);
     });
   }
+  async function renewSession() {
+    setSessionId(null);
+    setSessionError(null);
+    try {
+      sessionPromise.current = createFn();
+      setSessionId((await sessionPromise.current).sessionId);
+    } catch (error) {
+      setSessionError(error);
+    }
+  }
   async function cancel() {
     return guard(async () => {
       if (!active) return;
@@ -143,6 +153,7 @@ export function useTransfer(onCompleted: (receipt: Receipt) => void) {
       setPinError("");
       pendingPin.current = null;
       key.current = null;
+      await renewSession();
     });
   }
   async function confirm(pin: string) {
@@ -195,6 +206,7 @@ export function useTransfer(onCompleted: (receipt: Receipt) => void) {
           setActive(null);
           pendingPin.current = null;
           key.current = null;
+          await renewSession();
           void client.invalidateQueries({ queryKey: ["me"] });
         } else {
           setPinError(

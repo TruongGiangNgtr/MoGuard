@@ -80,6 +80,6 @@ Cần backend hoạt động và dữ liệu lịch sử/ngưỡng demo đầy �
 
 1. **TC-DEMO-01:** Lan `0900000001 / 111111`, chọn Ví MoGuard, nhập Khang `0900000002`, 3.000.000đ. Mong đợi ALLOW → PIN → thành công. Kiểm tra số dư hai ví và refresh trang biên lai.
 2. **TC-DEMO-02:** Lan → Khang, 30.000.000đ. Mong đợi WARN → thử Hủy (tiền không đổi), sau đó tạo lại giao dịch → Vẫn chuyển → thử PIN sai rồi PIN `111111`.
-3. **TC-DEMO-06:** Tú `0900000007 / 111111` → ngân hàng VPB, tài khoản `999906987150`, 5.000.000đ. Mong đợi ALLOW theo seed/ngưỡng chuẩn.
+3. **TC-DEMO-06:** Tú `0900000007 / 111111` → ngân hàng VPB, tài khoản `999906987150`, số tiền dưới ngưỡng bất thường U thực tế của Tú, cách biên ít nhất 20% theo Test Plan mới (DEC-35). Mong đợi ALLOW; không mặc định 5.000.000đ luôn phù hợp.
 
 Test tự động (`src/phase2.test.tsx`) dùng API mô phỏng, không chuyển tiền trên database chung. Bao gồm StrictMode, submit/confirm lặp, PIN sai, lỗi mạng, hủy thất bại, thiếu số dư, tra cứu lỗi thời, preview lỗi thời và tải lại biên lai. Chưa thay thế kiểm thử trình duyệt/điện thoại với backend thật.
