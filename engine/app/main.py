@@ -25,6 +25,8 @@ from app.security import InternalKeyMiddleware
 
 API_PREFIX = "/internal/v1"
 DOCS_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/openapi.json"})
+# DEC-36: uptime monitors call /health without the key; it exposes no request data.
+HEALTH_PATH = f"{API_PREFIX}/health"
 
 # Only documents the header in OpenAPI so Swagger's Authorize button sends it.
 # Enforcement stays in InternalKeyMiddleware, which also guards unknown paths.
@@ -85,7 +87,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         InternalKeyMiddleware,
         expected_key=settings.internal_key,
-        exempt_paths=DOCS_PATHS if settings.docs_enabled else frozenset(),
+        exempt_paths=frozenset({HEALTH_PATH}) | (DOCS_PATHS if settings.docs_enabled else frozenset()),
     )
     # Added last so it is outermost and also logs 401 responses.
     app.add_middleware(RequestLogMiddleware)
