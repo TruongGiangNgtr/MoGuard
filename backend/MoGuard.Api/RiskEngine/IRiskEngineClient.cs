@@ -1,6 +1,8 @@
 namespace MoGuard.Api.RiskEngine;
 
-// Methods are added per API Contract section 5 in later phases.
-public interface IRiskEngineClient;
-
-public class MockRiskEngineClient : IRiskEngineClient;
+// Other endpoints (thresholds, chat, verification) are added in later phases.
+// Any exception from a call means "engine unavailable": callers apply the BR-28 fallback.
+public interface IRiskEngineClient
+{
+    Task<ScoreResponse> ScoreAsync(ScoreRequest request, CancellationToken ct = default);
+}

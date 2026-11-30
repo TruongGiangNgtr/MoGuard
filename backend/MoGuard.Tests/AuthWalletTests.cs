@@ -31,6 +31,12 @@ public class TestApp : WebApplicationFactory<Program>
             s.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(dbName));
         });
 
+    public async Task WithDbAsync(Func<AppDbContext, Task> action)
+    {
+        using var scope = Services.CreateScope();
+        await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    }
+
     public async Task SeedAsync()
     {
         using var scope = Services.CreateScope();

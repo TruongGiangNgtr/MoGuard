@@ -1,3 +1,5 @@
+using MoGuard.Api.Common.Errors;
+
 namespace MoGuard.Api.Common.Persistence;
 
 // 15 tables of docs/02-data-model-persona.md section 3. Plain rows: no navigation properties,
@@ -75,6 +77,13 @@ public class TransferSession : IdRow
     public Guid UserId { get; set; }
     public string Status { get; set; } = "OPEN";
     public DateTimeOffset? ClosedAt { get; set; }
+
+    public void Close(DateTimeOffset now)
+    {
+        if (Status == "CLOSED") return;
+        Status = "CLOSED";
+        ClosedAt = now;
+    }
 }
 
 public class Transaction : IdRow
@@ -95,6 +104,48 @@ public class Transaction : IdRow
     public Guid? MarkedScamBy { get; set; }
     public DateTimeOffset? MarkedScamAt { get; set; }
     public bool IsSeed { get; set; }
+
+    static readonly string[] Final = ["COMPLETED", "CANCELLED", "EXPIRED"];
+
+    public bool IsFinal => Final.Contains(Status);
+
+    // Initial state by final decision (API Contract 3.6).
+    public static Transaction NewTransfer(Guid sessionId, Guid senderId, Recipients.Recipient to, long amount, string? note, string decision) => new()
+    {
+        SessionId = sessionId, Type = "TRANSFER", SenderUserId = senderId, RecipientType = to.Type, RecipientUserId = to.UserId,
+        RecipientBankAccountId = to.BankAccountId, RecipientKey = to.Key, Amount = amount, Note = note, FinalDecision = decision,
+        Status = decision switch { "ALLOW" => "AWAITING_PIN", "WARN" => "DRAFT", "AI_VERIFY" => "VERIFYING", _ => "GUARDIAN_PENDING" },
+    };
+
+    // "Vẫn chuyển" after a WARN (API Contract 3.6).
+    public void Proceed()
+    {
+        if (Status != "DRAFT" || FinalDecision != "WARN") throw InvalidState();
+        Status = "AWAITING_PIN";
+    }
+
+    public void Cancel()
+    {
+        if (IsFinal) throw InvalidState();
+        Status = "CANCELLED";
+    }
+
+    public void EnsureConfirmable()
+    {
+        if (Status is not ("AWAITING_PIN" or "APPROVED")) throw InvalidState();
+    }
+
+    // Money moves: after PIN, or after a guardian approval that is still valid (checked by the caller).
+    public void Complete(DateTimeOffset now)
+    {
+        EnsureConfirmable();
+        CompletedVia = Status == "APPROVED" ? "GUARDIAN_APPROVAL" : "PIN";
+        Status = "COMPLETED";
+        CompletedAt = now;
+    }
+
+    ApiException InvalidState() =>
+        new("INVALID_STATE", 409, "Thao tác không hợp lệ với trạng thái hiện tại của giao dịch.", new { currentStatus = Status });
 }
 
 public class Assessment : IdRow
