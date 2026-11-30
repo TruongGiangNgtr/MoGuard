@@ -67,7 +67,7 @@ function PinSession({
           ].map((key, i) =>
             key ? (
               <button
-                key={key}
+                key={`digit-${key}`}
                 type="button"
                 className="mg-key pressable"
                 aria-label={key === "backspace" ? "Xóa một số" : key}
@@ -84,7 +84,7 @@ function PinSession({
                 )}
               </button>
             ) : (
-              <span key={i} />
+              <span key={`spacer-${i}`} />
             ),
           )}
         </div>
