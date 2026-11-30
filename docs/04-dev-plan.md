@@ -31,7 +31,7 @@ Khối **Nghiệm thu** ở từng phase chỉ trỏ tới tài liệu gốc, kh
 | 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Đang làm (backend xong, còn web, `data/`, Risk Engine) |
 | 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Đang làm (backend xong và đã deploy; còn web, `data/`, luật thật của engine) |
 | 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Đang làm (backend xong và đã deploy; còn web, ngưỡng đề xuất theo lịch sử thật của engine) |
-| 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Đang làm (backend xong, chưa deploy; còn web, dấu hiệu chat ở Phase 6) |
+| 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Đang làm (backend xong và đã deploy; còn web, dấu hiệu chat ở Phase 6) |
 | 5 | Thông báo trong app | Chiều 01/12 | Chưa làm |
 | 6 | Risk Engine thật, AI xác minh, kiểm tra đoạn chat | Chiều – tối 01/12 | Chưa làm |
 | 7 | Giảm bảo vệ, đánh dấu lừa đảo, Console, khôi phục dữ liệu demo | Tối 01/12 (M2) | Chưa làm |
@@ -220,7 +220,7 @@ Chưa xong:
 
 **Tiến độ (30/11):**
 
-Đã xong (backend, chưa deploy):
+Đã xong (backend):
 
 - `submit` tạo `guardian_requests` (round 1) và `guardian_request_targets` cho mọi người thân `ACTIVE` khi `GUARDIAN_REQUIRED`; `DEMO_MODE` chờ 60 giây, nhắc ở giây 30, ngoài demo chờ theo `wait_minutes` và nhắc ở giữa; `self_confirm_deadline = wait_until + 24 giờ`. Response và `GET /v1/transactions/{id}` có đối tượng `guardianRequest` (trạng thái, `waitUntil`, `decidedBy`, `approvalExpiresAt`, `selfConfirmDeadline`, `targets` kèm `seen`).
 - Đổi số tiền hoặc người nhận trong cùng phiên, hoặc hủy khi đang chờ: giao dịch cũ `CANCELLED`, yêu cầu `WITHDRAWN`, người thân nhận thông báo mẫu 15 (FR-GRD-11, 12). Chặn giao dịch `GUARDIAN_REQUIRED` thứ hai bằng `GUARDIAN_PENDING_EXISTS` (BR-16).
@@ -231,13 +231,15 @@ Chưa xong:
 - Ghi dòng `notifications` mẫu 5, 6 (kể cả nhắc), 7, 8, 9, 14, 15; hộp thông báo và nội dung là Phase 5. `delivery_status` luôn `SENT` (ghi một dòng DB gần như không thể lỗi), nên FR-GRD-13 chưa có nhánh `FAILED`.
 - Audit: `GUARDIAN_APPROVED`, `GUARDIAN_REJECTED`, `SELF_CONFIRMED`.
 - 69 test, chạy cả trên Postgres 16 với `TEST_PG`: đồng hồ giả cho mốc 31 và 61 giây, 15 phút, 24 giờ; hai người thân bấm cùng lúc (12 vòng) chỉ ghi một quyết định; timer, gửi lại và gửi lại `submit` dưới khóa thật. Phủ TC-GRD-05, 06, 07, 09, 10, 12, 13, 14; TC-TRF-06 (bước chờ người thân); TC-OPS-03 (chạy lại timer từ mốc đã lưu); phần backend của TC-DEMO-03, 08, 09 (không có ảnh chat).
+- Đã deploy (30/11) và chạy thật trên Render (`DEMO_MODE`, chờ 60 giây) với 5 user đăng ký mới, Khang và Hoa làm người thân: từ chối (người đến sau nhận `REQUEST_ALREADY_DECIDED`, người lạ nhận `FORBIDDEN`, người thân xem thấy số tài khoản `•••• 6789` và không có số dư); duyệt rồi `confirm` (sai PIN, đúng PIN, gửi lại cùng khóa chỉ trừ một lần); Khang duyệt và Hoa từ chối cùng lúc (200 và 409, chỉ một quyết định); `GUARDIAN_PENDING_EXISTS` ở phiên khác trong khi giao dịch `ALLOW` vẫn chạy; đổi số tiền cùng phiên rút yêu cầu cũ; hủy khi đang chờ; im lặng: sau 61 giây sang `SELF_CONFIRM_AVAILABLE`, duyệt lượt 1 trả `REQUEST_EXPIRED`, gửi lại thành lượt 2 với mốc 24 giờ giữ nguyên, gửi lại khi đang chờ bị từ chối; tự xác nhận (thiếu tick, sai PIN, đúng, gửi lại cùng khóa). Đã kiểm `audit_logs`, `notifications` (mẫu 5, 6 kể cả một lần nhắc, 7, 8, 9, 14, 15) và `guardian_requests` trên Supabase; log Render không có lỗi mới.
+- Còn lại trên database demo từ lần test này: 5 user `0988100001` đến `0988100005` (user `0988100002` còn 50 triệu, `0988100005` còn 70 triệu) cùng giao dịch, yêu cầu và thông báo liên quan, cần dọn khi có `demo-reset` (Phase 7).
 
 Chưa xong:
 
-- Deploy lên Render và kiểm trên server.
 - Màn hình web: chờ người thân (đếm ngược, mốc muộn nhất), yêu cầu xác nhận của người thân, hết khoảng chờ: tự xác nhận hoặc gửi lại.
+- Chưa kiểm trên server: hết hiệu lực duyệt 15 phút và mốc 24 giờ (phải chờ thật; đã có test đồng hồ giả).
 - Dấu hiệu đoạn chat trong yêu cầu (`chat_signals_snapshot`, FR-GRD-04) cần chat check ở Phase 6; hiện `chatSignals` luôn rỗng.
-- TC-DEMO-03 đầy đủ (ảnh chat giả công an), TC-GRD-05 trên bản online; thông báo đến trong 5 giây (Phase 5).
+- TC-DEMO-03 đầy đủ (ảnh chat giả công an); thông báo đến trong 5 giây (Phase 5).
 
 ## Phase 5 – Thông báo trong app
 
