@@ -280,12 +280,7 @@ public class TransferReviewFixTests(TestApp app) : IClassFixture<TestApp>
         var (session, body) = await TransferTests.Submit(lan, "B:VCB:999901236789", 50_000_000);
         Assert.Equal("GUARDIAN_PENDING", body.GetProperty("status").GetString());
         var id = body.GetProperty("transactionId").GetGuid();
-        await app.WithDbAsync(async db =>
-        {
-            var uid = await db.Users.Where(u => u.Phone == "0900000001").Select(u => u.Id).FirstAsync();
-            db.GuardianRequests.Add(new GuardianRequest { TransactionId = id, ProtectedUserId = uid, WaitUntil = DateTimeOffset.UtcNow.AddMinutes(5), RemindAt = DateTimeOffset.UtcNow.AddMinutes(3) });
-            await db.SaveChangesAsync();
-        });
+        await app.WithDbAsync(async db => Assert.Equal("PENDING", (await db.GuardianRequests.SingleAsync(r => r.TransactionId == id)).Status));
 
         // Editing and pressing Transfer again in the same session replaces the attempt.
         var again = await lan.PostAsJsonAsync($"/v1/transfer-sessions/{session}/submit", new { recipientKey = "W:0900000002", amount = 100_000 });

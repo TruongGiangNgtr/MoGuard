@@ -189,13 +189,35 @@ public class Transaction : IdRow
         if (Status is not ("AWAITING_PIN" or "APPROVED")) throw InvalidState();
     }
 
-    // Money moves: after PIN, or after a guardian approval that is still valid (checked by the caller).
-    public void Complete(DateTimeOffset now)
+    public void EnsureSelfConfirmable()
     {
-        EnsureConfirmable();
-        CompletedVia = Status == "APPROVED" ? "GUARDIAN_APPROVAL" : "PIN";
+        if (Status != "SELF_CONFIRM_AVAILABLE") throw InvalidState();
+    }
+
+    // Money moves: after PIN, after a guardian approval that is still valid (checked by the caller), or by self-confirm (BR-15).
+    public void Complete(DateTimeOffset now, bool selfConfirm = false)
+    {
+        if (selfConfirm) EnsureSelfConfirmable(); else EnsureConfirmable();
+        CompletedVia = selfConfirm ? "SELF_CONFIRM" : Status == "APPROVED" ? "GUARDIAN_APPROVAL" : "PIN";
         Status = "COMPLETED";
         CompletedAt = now;
+    }
+
+    // Guardian flow (SRS 6.1). The services never assign Status directly.
+    public void Approve() => Move("GUARDIAN_PENDING", "APPROVED");
+    public void WaitExpired() => Move("GUARDIAN_PENDING", "SELF_CONFIRM_AVAILABLE");
+    public void Resend() => Move("SELF_CONFIRM_AVAILABLE", "GUARDIAN_PENDING");
+
+    public void Expire()
+    {
+        if (IsFinal) throw InvalidState();
+        Status = "EXPIRED";
+    }
+
+    void Move(string from, string to)
+    {
+        if (Status != from) throw InvalidState();
+        Status = to;
     }
 
     ApiException InvalidState() =>
@@ -255,6 +277,40 @@ public class GuardianRequest : IdRow
     public DateTimeOffset? ApprovalExpiresAt { get; set; }
     public DateTimeOffset? SelfConfirmDeadline { get; set; }
     public string? ChatSignalsSnapshot { get; set; }
+
+    public static readonly TimeSpan ApprovalValidity = TimeSpan.FromMinutes(15); // BR-13
+    public static readonly TimeSpan SelfConfirmWindow = TimeSpan.FromHours(24); // BR-15
+
+    // One send. The self-confirm deadline is fixed by the first send and copied by every resend (BR-15).
+    public static GuardianRequest Open(Guid transactionId, int round, Guid protectedUserId, DateTimeOffset now, TimeSpan wait, DateTimeOffset? selfConfirmDeadline) => new()
+    {
+        TransactionId = transactionId, Round = round, ProtectedUserId = protectedUserId, WaitUntil = now + wait, RemindAt = now + wait / 2,
+        SelfConfirmDeadline = selfConfirmDeadline ?? now + wait + SelfConfirmWindow,
+    };
+
+    public void Approve(Guid guardianUserId, DateTimeOffset now)
+    {
+        Decide("APPROVED", guardianUserId, now);
+        ApprovalExpiresAt = now + ApprovalValidity;
+    }
+
+    public void Reject(Guid guardianUserId, DateTimeOffset now) => Decide("REJECTED", guardianUserId, now);
+    public void Withdraw() => Move("WITHDRAWN");
+    public void WaitExpire() => Move("WAIT_EXPIRED"); // the wait is over: the request is no longer valid (BR-15)
+
+    void Decide(string to, Guid guardianUserId, DateTimeOffset now)
+    {
+        Move(to);
+        DecidedBy = guardianUserId;
+        DecidedAt = now;
+    }
+
+    void Move(string to)
+    {
+        if (Status != "PENDING")
+            throw new ApiException("INVALID_STATE", 409, "Yêu cầu không còn ở trạng thái chờ.", new { currentStatus = Status });
+        Status = to;
+    }
 }
 
 public class GuardianRequestTarget : Row
