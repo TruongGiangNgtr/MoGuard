@@ -1,6 +1,6 @@
 # 01 · SRS – Đặc tả yêu cầu phần mềm
 
-> Phiên bản 1.5 (AI là cốt lõi của chế độ an toàn: kể lại tình huống bắt buộc, kết luận AI, tạm giữ, hồ sơ hành vi và bộ nhớ đặc trưng: mục 1.2, 2.2, 3.4, 4.6, 5.1, 6.1) · 01/12/2026 · Bản 1.4: gửi lại yêu cầu người thân (BR-15, FR-GRD-10, FR-GRD-16); BR-28 áp dụng cho cả xem trước · Bản 1.3: chốt OPEN-01 – 03 · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
+> Phiên bản 1.5 (AI là cốt lõi của chế độ an toàn: kể lại tình huống bắt buộc, kết luận AI, tạm giữ, hồ sơ hành vi và bộ nhớ đặc trưng: mục 1.2, 2.2, 3.4, 4.6, 5.1, 6.1; trách nhiệm thuộc về user: BR-41) · 01/12/2026 · Bản 1.4: gửi lại yêu cầu người thân (BR-15, FR-GRD-10, FR-GRD-16); BR-28 áp dụng cho cả xem trước · Bản 1.3: chốt OPEN-01 – 03 · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
 
 ## 1. Giới thiệu
 
@@ -20,6 +20,8 @@ Hệ thống gồm 4 phần:
 | Developer Console | Link tài liệu API (Swagger) và trang kết quả đánh giá trên tập test |
 
 **Vai trò của AI.** Trong chế độ an toàn, AI là thành phần quyết định với giao dịch rủi ro cao. Thống kê hành vi xác định *khi nào* cần hỏi (ma trận mục 5). Khi đó user bắt buộc kể lại tình huống; LLM đọc câu chuyện cùng hồ sơ hành vi của chính user và đưa ra kết luận AI. Kết luận này quyết định giao dịch được user tự quyết, cần người thân duyệt, hay bị tạm giữ chỉ người thân mới mở được (mục 5.1). Cả hệ thống dùng một mô hình LLM chung; cá nhân hóa nằm ở hồ sơ hành vi và bộ nhớ đặc trưng của từng user, không huấn luyện mô hình riêng. Lớp nền dành cho user không thuộc đối tượng cần bảo vệ: chỉ cảnh báo, không bắt buộc kể lại.
+
+**AI hỗ trợ, user chịu trách nhiệm.** Cảnh báo, kết luận AI và ý kiến người thân chỉ giúp user cân nhắc; mọi giao dịch do user tạo và user chịu trách nhiệm. Tạm giữ không phải hệ thống quyết định thay user, mà là cam kết user tự chọn từ trước khi bật chế độ an toàn (BR-41).
 
 Ngoài phạm vi: xem mục 9.
 
@@ -98,6 +100,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị khi đoạn chat hoặc
 | FR-TRF-05 | User chưa bật chế độ an toàn chỉ nhận `ALLOW` hoặc `WARN` | BR-01 |
 | FR-TRF-06 | Nếu Risk Engine quá thời gian chờ, hệ thống trả về `WARN` với mẫu lỗi hệ thống; luật so sánh số tiền với ngưỡng đã lưu vẫn áp dụng | BR-28 |
 | FR-TRF-07 | User có thể hủy giao dịch ở bất kỳ bước nào trước khi tiền đi | |
+| FR-TRF-08 | Thẻ `WARN`, màn hình kết quả AI xác minh và màn hình tự xác nhận luôn có một dòng nhắc user cân nhắc kỹ và tự chịu trách nhiệm với giao dịch. Không hiển thị dòng này với `ALLOW` | BR-41 |
 
 ### 3.3 Kiểm tra đoạn chat (CHAT)
 
@@ -132,7 +135,7 @@ Bắt buộc khi đánh giá chốt là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`. 
 
 | Mã | Yêu cầu | Luật |
 | --- | --- | --- |
-| FR-SAFE-01 | User chỉ bật được chế độ an toàn khi có ít nhất 1 người thân đã chấp nhận. Trước khi bật, hệ thống thông báo rõ giao dịch rủi ro cao có thể mất tối đa bằng khoảng chờ đã chọn | BR-17 |
+| FR-SAFE-01 | User chỉ bật được chế độ an toàn khi có ít nhất 1 người thân đã chấp nhận. Trước khi bật, hệ thống thông báo rõ: (1) giao dịch rủi ro cao có thể mất tối đa bằng khoảng chờ đã chọn; (2) giao dịch mà AI kết luận `SCAM_LIKELY` sẽ bị tạm giữ, chỉ đi được khi người thân duyệt; (3) user vẫn chịu trách nhiệm với mọi giao dịch của mình. User tick đồng ý mới bật được | BR-17, BR-39, BR-41 |
 | FR-SAFE-02 | Khi bật, hệ thống hiển thị ngưỡng tính từ thói quen trong lịch sử của user (hoặc mức mặc định nếu chưa đủ dữ liệu); user giữ nguyên hoặc chỉnh tự do trong lần thiết lập này | BR-23, BR-25, BR-26 |
 | FR-SAFE-03 | Khi bật, user có thể trả lời câu hỏi tùy chọn "Mỗi lần bạn thường chuyển khoảng bao nhiêu?" | BR-26 |
 | FR-SAFE-04 | User chọn khoảng chờ: 30 phút, 1 giờ (mặc định) hoặc 2 giờ | BR-11 |
@@ -267,6 +270,12 @@ Bắt buộc khi đánh giá chốt là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`. 
 | BR-39 | Tạm giữ (chỉ chế độ an toàn): kết luận `SCAM_LIKELY` → giao dịch cần người thân và bị tạm giữ. Giao dịch bị tạm giữ chỉ hoàn tất khi người thân duyệt; hết khoảng chờ user chỉ gửi lại yêu cầu hoặc hủy (phần tự xác nhận của BR-15 không áp dụng); hạn 24 giờ của BR-15 vẫn áp dụng. Người thân cuối cùng rời vai trò (BR-21) không gỡ tạm giữ. Trong 24 giờ kể từ kết luận `SCAM_LIKELY`, mọi giao dịch mới của user tới cùng người nhận được tạm giữ ngay, không cần kể lại, để user không đổi số tiền rồi kể lại câu chuyện khác |
 | BR-40 | Bộ nhớ đặc trưng: mỗi user chỉ dùng bộ nhớ của chính mình, không học từ user khác. Chỉ lưu đặc trưng (BR-34, thuật ngữ mục 1.3) từ giao dịch `COMPLETED` ở mức `ALLOW`/`WARN` (kể cả `WARN` sau AI xác minh) hoặc được người thân duyệt. Không lưu từ giao dịch có kết luận `SCAM_LIKELY`, bị từ chối, bị hủy, hết hạn, hoặc hoàn tất bằng tự xác nhận sau khi hết chờ. Giao dịch bị đánh dấu lừa đảo (BR-27) → xóa đặc trưng của giao dịch đó |
 
+### 4.7 Trách nhiệm của user
+
+| Mã | Luật |
+| --- | --- |
+| BR-41 | Mọi giao dịch do user tạo và user chịu trách nhiệm. Cảnh báo, kết luận AI và ý kiến người thân chỉ để hỗ trợ user cân nhắc; MoGuard không bảo đảm phát hiện mọi lừa đảo và không chịu trách nhiệm thay user. User luôn quyết định có tạo giao dịch và có hủy hay không; ở `WARN` và khi tự xác nhận, user tự quyết hoàn toàn. Tạm giữ (BR-39) là cam kết user tự chọn khi bật chế độ an toàn (FR-SAFE-01), hệ thống chỉ thực hiện đúng cam kết đó |
+
 ## 5. Ma trận quyết định
 
 Áp dụng trong chế độ an toàn (BR-04). Ở lớp nền, mọi ô khác `ALLOW` đều là `WARN` (BR-01).
@@ -356,7 +365,7 @@ stateDiagram-v2
 | NFR-02 | Hiệu năng | LLM đọc đoạn chat: mục tiêu dưới 8 giây, quá thời gian thì áp dụng BR-09. AI xác minh (đọc câu chuyện và hồ sơ hành vi): mục tiêu dưới 8 giây, tối đa theo [API Contract mục 1.2](03-api-contract.md#12-thời-gian-chờ-khi-gọi-risk-engine); quá thời gian thì áp dụng BR-38 |
 | NFR-03 | Hiệu năng | Thông báo đến trong 5 giây (BR-32) |
 | NFR-04 | Sẵn sàng | Cả 3 service chạy liên tục, không "ngủ", đến hết 11/12/2026; dữ liệu persona khôi phục được về trạng thái seed bằng FR-CON-03 |
-| NFR-05 | Giải thích được | Mọi kết quả khác `ALLOW` kèm danh sách tín hiệu và luật đã áp dụng. LLM đưa ra kết luận AI kèm dấu hiệu và câu trích làm bằng chứng; kết quả cuối do luật BR-37 quyết định |
+| NFR-05 | Giải thích được | Mọi kết quả khác `ALLOW` kèm danh sách tín hiệu và luật đã áp dụng. LLM đưa ra kết luận AI kèm dấu hiệu và câu trích làm bằng chứng; kết quả cuối do luật BR-37 quyết định. AI hỗ trợ, user chịu trách nhiệm (BR-41) |
 | NFR-06 | Lưu vết | Lưu lại mọi đánh giá chốt, lần duyệt, từ chối, tự xác nhận và thay đổi cài đặt: ai, làm gì, lúc nào |
 | NFR-07 | Bảo mật | PIN lưu dạng băm; khóa API LLM và chuỗi kết nối database không nằm trong repo; Risk Engine chỉ nhận request từ backend |
 | NFR-08 | Quyền riêng tư | Tuân thủ BR-31, BR-34 và BR-40; chỉ thu thập dữ liệu cần cho tính năng |
