@@ -3,9 +3,12 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using MoGuard.Api.Common.Guardians;
 using MoGuard.Api.Common.Persistence;
+using MoGuard.Api.Common.Time;
 
 namespace MoGuard.Tests;
 
@@ -20,9 +23,13 @@ public sealed class PgFactAttribute : FactAttribute
 
 public class PgApp : TestApp
 {
+    public FakeClock Clock { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
+        builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?> { ["DEMO_MODE"] = "true" }));
+        builder.ConfigureServices(s => s.Replace(ServiceDescriptor.Singleton<IClock>(Clock)));
         var cs = Environment.GetEnvironmentVariable("TEST_PG");
         if (cs is null) return;
         builder.ConfigureServices(s =>
@@ -47,7 +54,11 @@ public class PostgresRaceTests : IClassFixture<PgApp>
     const string Khang = "W:0900000002";
     readonly PgApp _app;
 
-    public PostgresRaceTests(PgApp app) => _app = app;
+    public PostgresRaceTests(PgApp app)
+    {
+        _app = app;
+        app.Clock.Reset(); // tokens carry the fake clock's time: start every test from real time
+    }
 
     static HttpRequestMessage ConfirmReq(string id, Guid key) =>
         new(HttpMethod.Post, $"/v1/transactions/{id}/confirm") { Content = JsonContent.Create(new { pin = "111111" }), Headers = { { "Idempotency-Key", key.ToString() } } };
@@ -72,6 +83,61 @@ public class PostgresRaceTests : IClassFixture<PgApp>
             Assert.True(confirmed ^ cancelled, $"round {i}: confirm={confirm.Result.StatusCode} cancel={cancel.Result.StatusCode}");
             Assert.Equal(confirmed ? "COMPLETED" : "CANCELLED", final);
         }
+    }
+
+    [PgFact] // BR-12 on real row locks: of two answers at the same moment exactly one is recorded
+    public async Task Two_guardians_answering_at_the_same_time_leave_exactly_one_decision()
+    {
+        await _app.ResetAsync();
+        _app.Clock.Reset();
+        var user = await Flow.Protected(_app);
+        var khang = await TransferTests.As(_app, "0900000002");
+        var hoa = await TransferTests.As(_app, "0900000003");
+        for (var i = 0; i < 12; i++)
+        {
+            var (_, tx, request, _) = await Flow.Wait(user);
+            var approve = Flow.Decide(khang, request, "APPROVE");
+            var reject = Flow.Decide(hoa, request, "REJECT");
+            await Task.WhenAll(approve, reject);
+
+            var codes = new[] { approve.Result.StatusCode, reject.Result.StatusCode };
+            Assert.Equal(1, codes.Count(c => c == HttpStatusCode.OK));
+            Assert.Equal(1, codes.Count(c => c == HttpStatusCode.Conflict));
+            var loser = approve.Result.StatusCode == HttpStatusCode.OK ? reject.Result : approve.Result;
+            Assert.Equal("REQUEST_ALREADY_DECIDED", await Guardians.ErrorCode(loser));
+            var approved = approve.Result.StatusCode == HttpStatusCode.OK;
+            Assert.Equal(approved ? "APPROVED" : "CANCELLED", (await Flow.TxState(user, tx)).GetProperty("status").GetString());
+            if (approved) await user.PostAsync($"/v1/transactions/{tx}/cancel", null); // free the pending slot for the next round
+        }
+    }
+
+    [PgFact] // The timer steps, a resend and a re-submit under the real transaction and row lock
+    public async Task Guardian_timers_resend_and_resubmit_work_on_postgres()
+    {
+        await _app.ResetAsync();
+        _app.Clock.Reset();
+        var user = await Flow.Protected(_app);
+        var khang = await TransferTests.As(_app, "0900000002");
+        var (session, tx, round1, _) = await Flow.Wait(user);
+
+        _app.Clock.Advance(TimeSpan.FromSeconds(31));
+        await _app.WithDbAsync(db => GuardianTimers.SweepAsync(db, _app.Clock, null, CancellationToken.None));
+        _app.Clock.Advance(TimeSpan.FromSeconds(31));
+        Assert.Equal("SELF_CONFIRM_AVAILABLE", (await Flow.TxState(user, tx)).GetProperty("status").GetString()); // the read applies the due step itself
+        Assert.Equal("REQUEST_EXPIRED", await Guardians.ErrorCode(await Flow.Decide(khang, round1, "APPROVE")));
+
+        Assert.Equal(HttpStatusCode.OK, (await user.PostAsync($"/v1/transactions/{tx}/guardian-request/resend", null)).StatusCode);
+        var again = await user.PostAsJsonAsync($"/v1/transfer-sessions/{session}/submit", new { recipientKey = Flow.ScamPolice, amount = 40_000_000 });
+        Assert.Equal(HttpStatusCode.Created, again.StatusCode); // replaces the resent attempt: its request is withdrawn first
+        var newTx = (await TransferTests.Json(again)).GetProperty("transactionId").GetGuid();
+        Assert.Equal("CANCELLED", (await Flow.TxState(user, tx)).GetProperty("status").GetString());
+
+        _app.Clock.Advance(TimeSpan.FromSeconds(61));
+        await _app.WithDbAsync(db => GuardianTimers.SweepAsync(db, _app.Clock, null, CancellationToken.None));
+        var before = await Flow.Balance(user);
+        var done = await Flow.Confirm(user, newTx, "123456", "self-confirm");
+        Assert.Equal(HttpStatusCode.OK, done.StatusCode);
+        Assert.Equal(before - 40_000_000, await Flow.Balance(user));
     }
 
     [PgFact] // Guardian and protection flow on real PostgreSQL: unique index, jsonb columns, check constraints

@@ -5,8 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using MoGuard.Api.Common.Audit;
 using MoGuard.Api.Common.Auth;
 using MoGuard.Api.Common.Errors;
+using MoGuard.Api.Common.Guardians;
 using MoGuard.Api.Common.Persistence;
 using MoGuard.Api.Common.Recipients;
+using MoGuard.Api.Common.Time;
 
 namespace MoGuard.Api.Features.Transfers;
 
@@ -17,9 +19,8 @@ public record TransferInput(
 
 [ApiController]
 [Authorize]
-public class TransfersController(AppDbContext db, TransferService transfers) : ControllerBase
+public class TransfersController(AppDbContext db, TransferService transfers, IClock clock, IConfiguration config) : ControllerBase
 {
-    // Guardian requests are created in Phase 4: until then GUARDIAN_PENDING has no request and can only be cancelled.
     static readonly Dictionary<string, string> NextAction = new()
     {
         ["ALLOW"] = "ENTER_PIN", ["WARN"] = "CONFIRM_WARNING", ["AI_VERIFY"] = "VERIFY", ["GUARDIAN_REQUIRED"] = "WAIT_GUARDIAN",
@@ -52,6 +53,11 @@ public class TransfersController(AppDbContext db, TransferService transfers) : C
         var recipient = await FindRecipient(req, me, ct);
         var v = await transfers.AssessAsync(me, recipient, req.Amount, req.Note, ct);
 
+        // Everything below runs under the sender lock, so it cannot overwrite a confirm or a guardian decision that finishes at the same time.
+        await using var dbTx = await db.LockUserAsync(me, ct);
+        await GuardianTimers.SweepAsync(db, clock, me, ct);
+        db.ChangeTracker.Clear();
+
         if (v.Decision == "GUARDIAN_REQUIRED")
         {
             var pending = await db.Transactions.Where(t => t.SenderUserId == me && t.Status == "GUARDIAN_PENDING" && t.SessionId != sessionId)
@@ -60,22 +66,26 @@ public class TransfersController(AppDbContext db, TransferService transfers) : C
                 throw new ApiException("GUARDIAN_PENDING_EXISTS", 409, "Bạn đang có một giao dịch chờ người thân xác nhận.", new { transactionId = pending });
         }
 
-        // The user edited and pressed Transfer again: the earlier attempt in this session is replaced. Under the sender
-        // lock so it cannot overwrite a confirm that finishes at the same time.
-        await using var dbTx = await db.LockUserAsync(me, ct);
+        // The user edited and pressed Transfer again: the earlier attempt in this session is replaced, its guardians told (FR-GRD-11).
+        // Saved first so its request leaves PENDING before the new one is inserted (BR-16 unique index).
         await transfers.CancelAsync(await db.Transactions.Where(t => t.SessionId == sessionId
             && t.Status != "COMPLETED" && t.Status != "CANCELLED" && t.Status != "EXPIRED").ToListAsync(ct), ct);
+        await db.SaveChangesAsync(ct);
 
         var tx = Transaction.NewTransfer(sessionId, me, recipient, req.Amount, req.Note, v.Decision);
         db.Transactions.Add(tx);
         db.Assessments.Add(v.ToAssessment(tx.Id));
         db.Log(me, "ASSESSMENT_FINAL", "TRANSACTION", tx.Id, new { kind = v.Kind, mode = v.Mode, decision = v.Decision, v.RedWarning, v.LatencyMs });
+        var request = v.Decision == "GUARDIAN_REQUIRED"
+            ? await db.OpenGuardianRequestAsync(tx, 1, clock.UtcNow, config.GetValue<bool>("DEMO_MODE"), null, ct)
+            : null;
         await db.SaveChangesAsync(ct);
         if (dbTx is not null) await dbTx.CommitAsync(ct);
         return StatusCode(201, new
         {
             transactionId = tx.Id, status = tx.Status, decision = v.Decision, redWarning = v.RedWarning,
-            reasons = v.Reasons, nextAction = NextAction[v.Decision], guardianRequest = (object?)null,
+            reasons = v.Reasons, nextAction = NextAction[v.Decision],
+            guardianRequest = request is null ? null : await db.RequestViewAsync(request, ct),
         });
     }
 

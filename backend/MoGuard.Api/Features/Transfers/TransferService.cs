@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using MoGuard.Api.Common.Guardians;
 using MoGuard.Api.Common.Persistence;
 using MoGuard.Api.Common.Recipients;
 using MoGuard.Api.Common.Time;
@@ -79,12 +80,10 @@ public class TransferService(AppDbContext db, IRiskEngineClient engine, IClock c
             s.ThresholdUnusual, s.ThresholdGuardian, "[]", "[\"BR-28\"]", null);
     }
 
-    // Cancels transactions and withdraws their pending guardian requests, so BR-16 does not block the next one.
+    // Cancels transactions and withdraws their open guardian requests (guardians are told), so BR-16 does not block the next one.
     public async Task CancelAsync(IReadOnlyCollection<Transaction> txs, CancellationToken ct)
     {
         foreach (var t in txs) t.Cancel();
-        var ids = txs.Select(t => t.Id).ToList();
-        foreach (var r in await db.GuardianRequests.Where(r => ids.Contains(r.TransactionId) && r.Status == "PENDING").ToListAsync(ct))
-            r.Status = "WITHDRAWN";
+        await db.WithdrawRequestsAsync(txs, ct);
     }
 }
