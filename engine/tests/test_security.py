@@ -10,6 +10,7 @@ PROTECTED_ENDPOINTS = [
     ("POST", "/internal/v1/thresholds/suggest"),
     ("POST", "/internal/v1/chat/analyze"),
     ("POST", "/internal/v1/verify/prompts"),
+    ("POST", "/internal/v1/verify/analyze"),
     ("GET", "/internal/v1/evaluation"),
 ]
 

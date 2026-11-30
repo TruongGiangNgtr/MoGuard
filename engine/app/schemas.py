@@ -384,6 +384,30 @@ class VerifyAnalyzeRequest(CamelModel):
     chat_signals: list[ChatSignal] = Field(default_factory=list)
 
 
+class MemoryFeatures(CamelModel):
+    purpose: Purpose
+    relation: Relation
+    is_recurring: bool
+    scenario_type: ScenarioType
+
+
+GuardianSummary = Annotated[str, StringConstraints(max_length=1000)]
+
+
+class VerifyAnalyzeResponse(CamelModel):
+    verdict: Verdict
+    scenario_type: ScenarioType
+    signals: list[ChatSignal]
+    guardian_summary: GuardianSummary
+    outcome: VerifyOutcome
+    ai_hold: bool
+    red_warning: bool
+    reasons: list[Reason] = Field(max_length=MAX_REASONS)
+    memory_features: MemoryFeatures
+    rules_applied: list[str]
+    engine_version: str
+
+
 # ---------- 5.6 GET /evaluation ----------
 
 

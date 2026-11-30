@@ -17,6 +17,8 @@ from app.schemas import (
     ScoreResponse,
     ThresholdsRequest,
     ThresholdsResponse,
+    VerifyAnalyzeRequest,
+    VerifyAnalyzeResponse,
     VerifyPromptsRequest,
     VerifyPromptsResponse,
 )
@@ -68,6 +70,14 @@ def analyze_chat(body: ChatAnalyzeRequest, request: Request) -> ChatAnalyzeRespo
 @router.post("/verify/prompts", response_model=VerifyPromptsResponse)
 def verify_prompts(body: VerifyPromptsRequest) -> VerifyPromptsResponse:
     return verification.story_prompts(body)
+
+
+@router.post("/verify/analyze", response_model=VerifyAnalyzeResponse)
+def verify_analyze(body: VerifyAnalyzeRequest, request: Request) -> VerifyAnalyzeResponse:
+    request.state.request_id = body.request_id
+    response, result = verification.analyze(body, request.app.state.llm)
+    _record_tokens(request, result)
+    return response
 
 
 @router.get("/evaluation", response_model=EvaluationResponse)

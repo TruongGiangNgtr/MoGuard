@@ -98,7 +98,7 @@ def test_sdk_errors_become_unavailable(monkeypatch, error):
 def test_slow_answer_over_12s_is_unavailable(monkeypatch):
     client, _ = _client(monkeypatch, _message())
     ticks = iter([100.0, 112.5])
-    monkeypatch.setattr("app.llm.anthropic_client.time.monotonic", lambda: next(ticks))
+    monkeypatch.setattr("app.llm.anthropic_client._now", lambda: next(ticks))
     with pytest.raises(LLMUnavailable, match="timeout"):
         _call(client)
 

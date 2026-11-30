@@ -8,6 +8,9 @@ import anthropic
 
 from app.llm import LLMResult, LLMUnavailable
 
+# Own name so tests can fake the clock without touching the global time module.
+_now = time.monotonic
+
 # Thinking runs inside max_tokens; the JSON answers are short, so this leaves ample room.
 MAX_TOKENS = 8000
 
@@ -23,7 +26,7 @@ class AnthropicClient:
         self._timeout_seconds = timeout_seconds
 
     def complete_json(self, *, system: str, content: list[dict[str, Any]], schema: dict[str, Any]) -> LLMResult:
-        started = time.monotonic()
+        started = _now()
         try:
             # No temperature: Haiku 5.5 rejects non-default sampling values (Spec 8).
             response = self._client.messages.create(
@@ -40,7 +43,7 @@ class AnthropicClient:
         except anthropic.APIError as exc:
             raise LLMUnavailable(type(exc).__name__) from None
 
-        if time.monotonic() - started > self._timeout_seconds:
+        if _now() - started > self._timeout_seconds:
             raise LLMUnavailable("timeout")
         # refusal, max_tokens and anything else unexpected all mean "no usable answer".
         if response.stop_reason != "end_turn":
