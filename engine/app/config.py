@@ -58,3 +58,26 @@ def load_settings() -> Settings:
         # A missing key is allowed: LLM endpoints then answer 502 (Spec 6.6) instead of crashing.
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
     )
+
+# Behavior scoring, Risk Engine Spec 2 and 5.
+FAMILIAR_MIN_COUNT = 3  # P-01
+FAMILIAR_MIN_SPAN_DAYS = 30  # P-02
+FAMILIAR_EXCLUDE_HOURS = 24  # Spec 5.2: the last 24 h never count toward familiarity
+CUMULATIVE_WINDOW_HOURS = 24  # BR-05
+FAMILIAR_MEDIAN_FACTOR = 2  # P-05: max(2 x median, P90) of amounts to that recipient
+NEW_ACCOUNT_DAYS = 30  # P-09
+UNUSUAL_HOUR_START, UNUSUAL_HOUR_END = 23, 5  # P-10: 23:00-04:59 Vietnam time
+UNUSUAL_HOUR_MAX_SHARE = 0.05  # P-10
+UNUSUAL_HOUR_MIN_HISTORY = 10  # P-10
+HIGH_FREQUENCY_WINDOW_MINUTES = 60  # P-11
+HIGH_FREQUENCY_MIN_COUNT = 2  # P-11
+AUXILIARY_SIGNALS_TO_RAISE = 2  # P-12
+
+# Spec 5.7: phrases after normalization (lowercase, no Vietnamese accents, single spaces).
+# Additions go to the Decision Log (RE-OPEN-03).
+RISKY_NOTE_PHRASES = (
+    "tam giu", "phong toa", "dieu tra", "nop phat", "ho so vu an", "tai khoan an toan", "xac minh tai khoan",
+    "nhiem vu", "hoa hong", "nap tien kich hoat", "phi kich hoat", "phi giai ngan",
+    "loi nhuan", "dau tu", "san giao dich", "cam ket lai",
+    "phi rut tien", "phi bao hiem khoan vay", "phi nhan qua", "nhan thuong",
+)

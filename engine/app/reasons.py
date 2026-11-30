@@ -5,7 +5,7 @@ the recipient), has no link, never mentions OTP or passwords, and is at most 80 
 """
 
 from app.schemas import BehaviorSignalCode as Code
-from app.schemas import ChatSignal, ChatSignalType, ScenarioType, Signal, Verdict, VerifyOutcome
+from app.schemas import ChatSignal, ChatSignalType, Decision, ScenarioType, Signal, Verdict, VerifyOutcome
 
 MAX_REASONS = 2
 
@@ -115,3 +115,10 @@ def for_verification(
         if line not in unique:
             unique.append(line)
     return unique[:MAX_REASONS]
+
+
+def for_score(decision: Decision, signals: list[Signal], amount_times: int | None) -> list[str]:
+    """Spec 7 for /score: ALLOW has no reason; otherwise the signal lines in priority order."""
+    if decision is Decision.ALLOW:
+        return []
+    return _behavior_lines(signals, [], amount_times)[:MAX_REASONS]
