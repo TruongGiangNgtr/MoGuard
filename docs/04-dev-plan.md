@@ -30,7 +30,7 @@ Khối **Nghiệm thu** ở từng phase chỉ trỏ tới tài liệu gốc, kh
 | 0 | Nền tảng, database và deploy | Sáng 30/11 | Xong (30/11) |
 | 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Đang làm (backend xong, còn web, `data/`, Risk Engine) |
 | 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Đang làm (backend xong và đã deploy; còn web, `data/`, luật thật của engine) |
-| 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Chưa làm |
+| 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Đang làm (backend xong; còn web, ngưỡng đề xuất theo lịch sử thật của engine) |
 | 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Chưa làm |
 | 5 | Thông báo trong app | Chiều 01/12 | Chưa làm |
 | 6 | Risk Engine thật, AI xác minh, kiểm tra đoạn chat | Chiều – tối 01/12 | Chưa làm |
@@ -171,6 +171,26 @@ Việc của bộ phận khác:
 - **Audit:** bật chế độ an toàn, mọi thay đổi cài đặt.
 
 **Đã chốt (30/11):** lịch sử 180 ngày; câu hiển thị "Dựa trên thói quen 6 tháng gần nhất của bạn…" (DEC-28).
+
+**Tiến độ (30/11):**
+
+Đã xong (backend):
+
+- Người thân (`Features/Guardians`): `GET /v1/guardians`, `POST /v1/guardians/invitations`, `.../links/{linkId}/accept`, `decline`, `revoke`, `leave`. State machine nằm trong `GuardianLink` (`INVITED` → `ACTIVE`, `DECLINED`, `REVOKED`; `ACTIVE` → `LEFT`); tối đa 3 người (`INVITED` + `ACTIVE`), mỗi cặp một dòng mở, không tự mời mình, số chưa có ví trả `PHONE_NOT_REGISTERED`. Lời mời ghi thông báo mẫu 11; người thân rời ghi thông báo mẫu 17.
+- BR-21: người thân cuối rời thì `safe_mode = PAUSED` ngay; bật lại bằng `enable` (khôi phục cài đặt cũ, vẫn cần người thân `ACTIVE`).
+- Chế độ an toàn (`Features/Protection`): `GET /v1/protection`, `GET /v1/protection/suggestion`, `POST /v1/protection/enable`, `PATCH /v1/protection`. `enable` cần ít nhất 1 người thân `ACTIVE` (`SAFE_MODE_REQUIRES_GUARDIAN`), ngưỡng bất thường nhỏ hơn ngưỡng người thân, khoảng chờ 30/60/120 phút; ngưỡng trùng đề xuất thì nguồn là `AI` hoặc `DEFAULT`, khác thì `USER`; ghi `threshold_history`.
+- `PATCH` chỉ nhận chiều tăng bảo vệ (hạ ngưỡng, kéo dài khoảng chờ) và áp ngay (BR-22). Yêu cầu có trường làm giảm bảo vệ bị từ chối cả yêu cầu bằng `VALIDATION_ERROR` kèm `details.reducingFields`; yêu cầu giảm bảo vệ qua người thân làm ở Phase 7. `pendingChangeRequest` luôn `null` tới lúc đó.
+- Ngưỡng đề xuất: `IRiskEngineClient.SuggestThresholdsAsync` (`HttpRiskEngineClient` gọi `/internal/v1/thresholds/suggest`; Mock tính theo Risk Engine Spec 4.1 đến 4.3). Engine lỗi hoặc quá 2 giây thì trả ngưỡng hiện tại.
+- Audit: `GUARDIAN_INVITED`, `GUARDIAN_ACCEPTED`, `GUARDIAN_DECLINED`, `GUARDIAN_INVITATION_REVOKED`, `GUARDIAN_LEFT`, `SAFE_MODE_ENABLED`, `SAFE_MODE_RESUMED`, `PROTECTION_TIGHTENED`.
+- 54 test (chạy cả trên Postgres 16): TC-GRD-01, 02, 03, 04, 08, 11; TC-SAFE-01, 02, 03; công thức ngưỡng của Mock.
+- Server Render đã bỏ `RISK_ENGINE_URL` (30/11) để dùng Mock, vì engine placeholder luôn trả `ALLOW`.
+
+Chưa xong:
+
+- Màn hình web: danh sách người thân, lời mời nhận được, thiết lập chế độ an toàn (ngưỡng đề xuất, khoảng chờ).
+- Ngưỡng đề xuất theo lịch sử thật cần `data/` của Triển và `/internal/v1/thresholds/suggest` thật; hiện chỉ có Mock. TC-SAFE-02 mới kiểm với câu trả lời "thường chuyển bao nhiêu".
+- Hộp thông báo: mới ghi dòng `notifications` (mẫu 11, 17), phần đọc và dựng tiêu đề, nội dung là Phase 5.
+- Yêu cầu xóa người thân (FR-CHG-03) và giảm bảo vệ (FR-CHG-02) ở Phase 7.
 
 ## Phase 4 – Người thân xác nhận giao dịch
 

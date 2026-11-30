@@ -74,6 +74,26 @@ public class PostgresRaceTests : IClassFixture<PgApp>
         }
     }
 
+    [PgFact] // Guardian and protection flow on real PostgreSQL: unique index, jsonb columns, check constraints
+    public async Task Guardian_and_protection_flow_works_on_postgres()
+    {
+        await _app.ResetAsync();
+        var user = await Guardians.WithGuardian(_app, "0913000001");
+        Assert.Equal(HttpStatusCode.Conflict, (await user.PostAsJsonAsync("/v1/guardians/invitations", new { phone = "0900000002" })).StatusCode);
+        var enabled = await user.PostAsJsonAsync("/v1/protection/enable", new { thresholdUnusual = 5_000_000, thresholdGuardian = 20_000_000, waitMinutes = 60 });
+        Assert.Equal("ON", (await TransferTests.Json(enabled)).GetProperty("safeMode").GetString());
+        var patched = await user.SendAsync(new HttpRequestMessage(HttpMethod.Patch, "/v1/protection") { Content = JsonContent.Create(new { waitMinutes = 120 }) });
+        Assert.Equal(HttpStatusCode.OK, patched.StatusCode);
+
+        var khang = await TransferTests.As(_app, "0900000002");
+        var link = (await TransferTests.Json(await khang.GetAsync("/v1/guardians"))).GetProperty("protecting").EnumerateArray()
+            .Single(p => p.GetProperty("name").GetString() == "Người Dùng Mới").GetProperty("linkId").GetGuid();
+        var left = await TransferTests.Json(await khang.PostAsync($"/v1/guardians/links/{link}/leave", null));
+        Assert.Equal("PAUSED", left.GetProperty("safeMode").GetString());
+        var tu = await TransferTests.As(_app, "0900000007");
+        Assert.Equal(HttpStatusCode.OK, (await tu.GetAsync("/v1/guardians")).StatusCode);
+    }
+
     [PgFact]
     public async Task Parallel_confirms_with_the_same_key_debit_once_and_overdraft_is_refused()
     {
