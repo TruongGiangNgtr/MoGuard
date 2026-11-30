@@ -31,7 +31,7 @@ Khối **Nghiệm thu** ở từng phase chỉ trỏ tới tài liệu gốc, kh
 | 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Đang làm (backend xong, còn web, `data/`, Risk Engine) |
 | 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Đang làm (backend xong và đã deploy; còn web, `data/`, luật thật của engine) |
 | 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Đang làm (backend xong và đã deploy; còn web, ngưỡng đề xuất theo lịch sử thật của engine) |
-| 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Chưa làm |
+| 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Đang làm (backend xong, chưa deploy; còn web, dấu hiệu chat ở Phase 6) |
 | 5 | Thông báo trong app | Chiều 01/12 | Chưa làm |
 | 6 | Risk Engine thật, AI xác minh, kiểm tra đoạn chat | Chiều – tối 01/12 | Chưa làm |
 | 7 | Giảm bảo vệ, đánh dấu lừa đảo, Console, khôi phục dữ liệu demo | Tối 01/12 (M2) | Chưa làm |
@@ -217,6 +217,27 @@ Chưa xong:
 - **Thư mục (đề xuất, chốt khi duyệt plan):** `Features/GuardianRequests`; tác vụ nền ở `BackgroundJobs`.
 - **Review kỹ:** người phản hồi đầu tiên thắng bằng update có điều kiện `status = PENDING` (BR-12); mỗi user tối đa 1 yêu cầu `PENDING` (BR-16); lượt cũ hết hiệu lực trả `REQUEST_EXPIRED` (BR-15); mốc 24 giờ tự xác nhận không bị reset khi gửi lại; tác vụ nền chỉ dựa mốc thời gian lưu trong DB, chạy lại sau khi restart vẫn đúng; lần duyệt gắn đúng số tiền và người nhận (BR-13); người thân chỉ thấy thông tin của yêu cầu, số tài khoản che dạng `•••• 6789` (FR-GRD-04, BR-34).
 - **Audit:** duyệt, từ chối, tự xác nhận.
+
+**Tiến độ (30/11):**
+
+Đã xong (backend, chưa deploy):
+
+- `submit` tạo `guardian_requests` (round 1) và `guardian_request_targets` cho mọi người thân `ACTIVE` khi `GUARDIAN_REQUIRED`; `DEMO_MODE` chờ 60 giây, nhắc ở giây 30, ngoài demo chờ theo `wait_minutes` và nhắc ở giữa; `self_confirm_deadline = wait_until + 24 giờ`. Response và `GET /v1/transactions/{id}` có đối tượng `guardianRequest` (trạng thái, `waitUntil`, `decidedBy`, `approvalExpiresAt`, `selfConfirmDeadline`, `targets` kèm `seen`).
+- Đổi số tiền hoặc người nhận trong cùng phiên, hoặc hủy khi đang chờ: giao dịch cũ `CANCELLED`, yêu cầu `WITHDRAWN`, người thân nhận thông báo mẫu 15 (FR-GRD-11, 12). Chặn giao dịch `GUARDIAN_REQUIRED` thứ hai bằng `GUARDIAN_PENDING_EXISTS` (BR-16).
+- `GET /v1/guardian-requests/{id}`: chỉ người thân được gửi (`FORBIDDEN` với người khác), lần đầu ghi `seen_at`; trả tên và số điện thoại user, số tiền, người nhận với số tài khoản che `•••• 6789`, mức quen thuộc, lý do, `waitUntil`, `decidedByName`; không có số dư hay giao dịch khác (BR-34). Người nhận là ví thì che bằng 4 số cuối điện thoại (giả định, contract chỉ có ví dụ ngân hàng).
+- `POST /v1/guardian-requests/{id}/decision`: người đầu tiên thắng (BR-12), duyệt thì giao dịch `APPROVED` và có hiệu lực 15 phút (BR-13), từ chối thì `CANCELLED` (BR-14); người sau nhận `REQUEST_ALREADY_DECIDED` kèm `decidedByName`; lượt hết hạn hoặc bị rút nhận `REQUEST_EXPIRED`. Cách làm khác chữ trong "Review kỹ": thay vì `UPDATE ... WHERE status = 'PENDING'`, quyết định chạy dưới khóa dòng người được bảo vệ (`SELECT ... FOR UPDATE`) rồi kiểm `PENDING`; cùng khóa đó bao cả hủy, `confirm` và tác vụ nền nên các thao tác này cũng không đua nhau.
+- `POST /v1/transactions/{id}/self-confirm` (tick cam kết, PIN, số dư, `Idempotency-Key`) và `POST /v1/transactions/{id}/guardian-request/resend` (lượt `round + 1`, giữ nguyên mốc 24 giờ, không gửi lại khi còn yêu cầu đang chờ hoặc không còn người thân `ACTIVE`). `confirm` sau khi duyệt báo người thân bằng mẫu 14; tự xác nhận báo bằng mẫu 9; quá 15 phút trả `APPROVAL_EXPIRED` kể cả khi tác vụ nền đã chuyển giao dịch sang `EXPIRED`.
+- `TimerJob` mỗi 5 giây (`Common/Guardians/GuardianTimers`): nhắc một lần, hết khoảng chờ → `SELF_CONFIRM_AVAILABLE` (mẫu 8), hết hiệu lực duyệt 15 phút → `EXPIRED`, quá 24 giờ → `EXPIRED` (kể cả lượt gửi lại đang chờ). Chỉ dựa mốc thời gian trong DB; các màn hình đọc (xem giao dịch, xem yêu cầu, `submit`, `resend`) cũng áp các bước đã đến hạn của user đó trước.
+- Ghi dòng `notifications` mẫu 5, 6 (kể cả nhắc), 7, 8, 9, 14, 15; hộp thông báo và nội dung là Phase 5. `delivery_status` luôn `SENT` (ghi một dòng DB gần như không thể lỗi), nên FR-GRD-13 chưa có nhánh `FAILED`.
+- Audit: `GUARDIAN_APPROVED`, `GUARDIAN_REJECTED`, `SELF_CONFIRMED`.
+- 68 test, chạy cả trên Postgres 16 với `TEST_PG`: đồng hồ giả cho mốc 31 và 61 giây, 15 phút, 24 giờ; hai người thân bấm cùng lúc (12 vòng) chỉ ghi một quyết định; timer, gửi lại và gửi lại `submit` dưới khóa thật. Phủ TC-GRD-05, 06, 07, 09, 10, 12, 13, 14; TC-TRF-06 (bước chờ người thân); TC-OPS-03 (chạy lại timer từ mốc đã lưu); phần backend của TC-DEMO-03, 08, 09 (không có ảnh chat).
+
+Chưa xong:
+
+- Deploy lên Render và kiểm trên server.
+- Màn hình web: chờ người thân (đếm ngược, mốc muộn nhất), yêu cầu xác nhận của người thân, hết khoảng chờ: tự xác nhận hoặc gửi lại.
+- Dấu hiệu đoạn chat trong yêu cầu (`chat_signals_snapshot`, FR-GRD-04) cần chat check ở Phase 6; hiện `chatSignals` luôn rỗng.
+- TC-DEMO-03 đầy đủ (ảnh chat giả công an), TC-GRD-05 trên bản online; thông báo đến trong 5 giây (Phase 5).
 
 ## Phase 5 – Thông báo trong app
 
