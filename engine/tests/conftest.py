@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.config import ENGINE_ROOT, Settings
 from app.main import create_app
+from tests.fakes import FakeLLM
 
 TEST_KEY = "test-internal-key"
 
@@ -10,23 +11,25 @@ TEST_KEY = "test-internal-key"
 def make_settings(**overrides) -> Settings:
     values = {
         "internal_key": TEST_KEY,
-        "llm_provider": "mock",
-        "llm_model": "",
         "evaluation_result_path": ENGINE_ROOT / "evaluation" / "does-not-exist.json",
-        "docs_enabled": False,
     }
     values.update(overrides)
     return Settings(**values)
 
 
 @pytest.fixture
-def client() -> TestClient:
-    return TestClient(create_app(make_settings()), headers={"X-Internal-Key": TEST_KEY})
+def fake_llm() -> FakeLLM:
+    return FakeLLM()
 
 
 @pytest.fixture
-def anon_client() -> TestClient:
-    return TestClient(create_app(make_settings()))
+def client(fake_llm) -> TestClient:
+    return TestClient(create_app(make_settings(), llm_client=fake_llm), headers={"X-Internal-Key": TEST_KEY})
+
+
+@pytest.fixture
+def anon_client(fake_llm) -> TestClient:
+    return TestClient(create_app(make_settings(), llm_client=fake_llm))
 
 
 @pytest.fixture
@@ -54,4 +57,3 @@ def score_body() -> dict:
         ],
         "chatSignals": [{"type": "AUTHORITY_IMPERSONATION", "quote": "Tôi là cán bộ công an quận…"}],
     }
-

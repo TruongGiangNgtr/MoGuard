@@ -2,22 +2,14 @@
 
 Every function here returns schema-valid data but is NOT the business logic:
 - score / thresholds: replaced by the behavior module (decision matrix, quantiles, cold start).
-- chat: a keyword "mock LLM"; replaced by the LLM adapter. The mock provider
-  will stay available for offline tests.
-Verification is real rule logic and lives in app/verification.py.
+Chat reading and AI verification are real and live in app/chat.py and app/verification.py.
 """
 
 import json
-import re
 from pathlib import Path
 
 from app import ENGINE_VERSION
 from app.schemas import (
-    MAX_QUOTE_CHARS,
-    ChatAnalyzeRequest,
-    ChatAnalyzeResponse,
-    ChatSignal,
-    ChatSignalType,
     ConfusionMatrix,
     Decision,
     EvaluationResponse,
@@ -80,44 +72,6 @@ def suggest_thresholds(request: ThresholdsRequest) -> ThresholdsResponse:
         based_on_transactions=len(usable),
         personal_weight=0.0,
     )
-
-
-# Keyword table for the mock LLM only. Lowercase, accented and unaccented forms.
-_MOCK_KEYWORDS: dict[ChatSignalType, tuple[str, ...]] = {
-    ChatSignalType.AUTHORITY_IMPERSONATION: ("công an", "cong an", "tòa án", "toa an", "viện kiểm sát"),
-    ChatSignalType.SAFE_ACCOUNT: ("tạm giữ", "tam giu", "tài khoản an toàn", "tai khoan an toan"),
-    ChatSignalType.SECRECY: ("không được nói", "khong duoc noi", "giữ bí mật", "giu bi mat", "không được báo"),
-    ChatSignalType.URGENCY: ("ngay lập tức", "ngay lap tuc", "gấp", "trong 30 phút"),
-    ChatSignalType.UPFRONT_PAYMENT: ("nạp tiền", "nap tien", "nhận nhiệm vụ", "hoa hồng", "hoa hong"),
-    ChatSignalType.INVESTMENT_PROMISE: ("lợi nhuận", "loi nhuan", "cam kết lãi", "x2 tài khoản"),
-    ChatSignalType.CREDENTIAL_REQUEST: ("otp", "mật khẩu", "mat khau", "cài ứng dụng", "cai ung dung"),
-}
-
-_SENTENCE_SPLIT = re.compile(r"(?<=[.!?\n])\s+")
-
-
-def analyze_chat(request: ChatAnalyzeRequest) -> ChatAnalyzeResponse:
-    if request.images:
-        return ChatAnalyzeResponse(
-            has_scam_signals=False,
-            signals=[],
-            summary="(mock) Chưa đọc ảnh ở bản scaffold.",
-        )
-
-    sentences = [s.strip() for s in _SENTENCE_SPLIT.split(request.text or "") if s.strip()]
-    signals: list[ChatSignal] = []
-    for signal_type, keywords in _MOCK_KEYWORDS.items():
-        for sentence in sentences:
-            if any(k in sentence.lower() for k in keywords):
-                signals.append(ChatSignal(type=signal_type, quote=sentence[:MAX_QUOTE_CHARS]))
-                break
-
-    summary = (
-        "(mock) Đoạn chat có dấu hiệu lừa đảo."
-        if signals
-        else "(mock) Không phát hiện dấu hiệu lừa đảo rõ ràng."
-    )
-    return ChatAnalyzeResponse(has_scam_signals=bool(signals), signals=signals, summary=summary)
 
 
 def evaluation(results_path: Path) -> EvaluationResponse:

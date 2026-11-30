@@ -89,27 +89,6 @@ def test_thresholds_exclude_marked_scam(client):
     assert body["basedOnTransactions"] == 1
 
 
-def test_chat_analyze_text(client):
-    body = client.post(
-        "/internal/v1/chat/analyze",
-        json={"requestId": "r1", "text": "Tôi là cán bộ công an quận. Không được báo cho người nhà.", "images": None},
-    ).json()
-    assert body["hasScamSignals"] is True
-    types = {s["type"] for s in body["signals"]}
-    assert {"AUTHORITY_IMPERSONATION", "SECRECY"} <= types
-    assert all(len(s["quote"]) <= 120 for s in body["signals"])
-
-
-def test_chat_analyze_image(client):
-    image = base64.b64encode(b"\x89PNG fake image bytes").decode()
-    response = client.post(
-        "/internal/v1/chat/analyze",
-        json={"requestId": "r2", "images": [{"mimeType": "image/png", "data": image}], "text": None},
-    )
-    assert response.status_code == 200
-    assert set(response.json()) == {"hasScamSignals", "signals", "summary"}
-
-
 @pytest.mark.parametrize(
     "payload",
     [

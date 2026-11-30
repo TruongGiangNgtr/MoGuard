@@ -7,7 +7,7 @@ logger = logging.getLogger("engine.request")
 
 
 class RequestLogMiddleware:
-    """One line per request: requestId, endpoint, duration, status (Risk Engine Spec 1).
+    """One line per request: requestId, endpoint, duration, status, LLM tokens (Risk Engine Spec 1).
 
     Never logs bodies, headers or client addresses, so chat text and images stay out of logs
     (BR-34). Run uvicorn with --no-access-log so its own access log does not add the client IP.
@@ -34,9 +34,13 @@ class RequestLogMiddleware:
             await self.app(scope, receive, capture_status)
         finally:
             # Handlers put the body's requestId in request.state; it is absent for GET endpoints.
-            request_id = scope.get("state", {}).get("request_id", "-")
+            state = scope.get("state", {})
+            request_id = state.get("request_id", "-")
             elapsed_ms = (time.perf_counter() - started) * 1000
+            # Token counts are set only by endpoints that called the LLM.
+            tokens = state.get("llm_tokens")
+            token_part = f" inputTokens={tokens[0]} outputTokens={tokens[1]}" if tokens else ""
             logger.info(
-                "requestId=%s endpoint=%s %s status=%d durationMs=%.1f",
-                request_id, scope["method"], scope["path"], status, elapsed_ms,
+                "requestId=%s endpoint=%s %s status=%d durationMs=%.1f%s",
+                request_id, scope["method"], scope["path"], status, elapsed_ms, token_part,
             )

@@ -1,19 +1,27 @@
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ENGINE_ROOT = Path(__file__).resolve().parent.parent
 # Risk Engine Spec 9.2: the evaluation script writes this file; /evaluation only reads it.
 EVALUATION_RESULT_PATH = ENGINE_ROOT / "evaluation" / "result.json"
 
+DEFAULT_LLM_MODEL = "claude-haiku-5-5"  # DEC-31
+LLM_EFFORT = "low"  # P-16
+# Spec 6.6: the engine gives up at 12 s so the backend still answers within its 15 s budget.
+LLM_TIMEOUT_SECONDS = 12.0
+MAX_MEMORIES = 50  # P-15
+
 
 @dataclass(frozen=True)
 class Settings:
-    internal_key: str
-    llm_provider: str
-    llm_model: str
-    evaluation_result_path: Path
-    docs_enabled: bool
+    internal_key: str = field(repr=False)
+    llm_provider: str = ""
+    llm_model: str = DEFAULT_LLM_MODEL
+    evaluation_result_path: Path = EVALUATION_RESULT_PATH
+    docs_enabled: bool = False
+    # repr=False keeps the key out of any log line or traceback that prints Settings.
+    llm_api_key: str = field(default="", repr=False)
 
 
 def _env_flag(name: str) -> bool:
@@ -28,8 +36,10 @@ def load_settings() -> Settings:
         raise RuntimeError("INTERNAL_KEY environment variable is required")
     return Settings(
         internal_key=key,
-        llm_provider=os.getenv("LLM_PROVIDER", "").strip().lower() or "mock",
-        llm_model=os.getenv("LLM_MODEL", "").strip(),
+        llm_provider=os.getenv("LLM_PROVIDER", "").strip().lower(),
+        llm_model=os.getenv("LLM_MODEL", "").strip() or DEFAULT_LLM_MODEL,
         evaluation_result_path=EVALUATION_RESULT_PATH,
         docs_enabled=_env_flag("ENGINE_DOCS_ENABLED"),
+        # A missing key is allowed: LLM endpoints then answer 502 (Spec 6.6) instead of crashing.
+        llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
     )

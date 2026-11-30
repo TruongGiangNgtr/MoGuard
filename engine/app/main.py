@@ -3,9 +3,11 @@ import logging
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.security import APIKeyHeader
 
-from app import ENGINE_VERSION, placeholders, verification
+from app import ENGINE_VERSION, chat, placeholders, verification
 from app.config import Settings, load_settings
 from app.errors import register_error_handlers
+from app.llm import LLMClient, LLMResult
+from app.llm.factory import build_llm_client
 from app.schemas import (
     ChatAnalyzeRequest,
     ChatAnalyzeResponse,
@@ -35,8 +37,13 @@ router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(_internal_key_doc)])
 
 @router.get("/health", response_model=HealthResponse)
 def health(request: Request) -> HealthResponse:
-    settings: Settings = request.app.state.settings
-    return HealthResponse(status="ok", engine_version=ENGINE_VERSION, llm_provider=settings.llm_provider)
+    llm: LLMClient = request.app.state.llm
+    return HealthResponse(status="ok", engine_version=ENGINE_VERSION, llm_provider=llm.provider)
+
+
+def _record_tokens(request: Request, result: LLMResult) -> None:
+    # Read by RequestLogMiddleware: token counts are the only LLM detail that gets logged.
+    request.state.llm_tokens = (result.input_tokens, result.output_tokens)
 
 
 @router.post("/score", response_model=ScoreResponse)
@@ -53,7 +60,9 @@ def suggest_thresholds(body: ThresholdsRequest) -> ThresholdsResponse:
 @router.post("/chat/analyze", response_model=ChatAnalyzeResponse)
 def analyze_chat(body: ChatAnalyzeRequest, request: Request) -> ChatAnalyzeResponse:
     request.state.request_id = body.request_id
-    return placeholders.analyze_chat(body)
+    response, result = chat.analyze(body, request.app.state.llm)
+    _record_tokens(request, result)
+    return response
 
 
 @router.post("/verify/prompts", response_model=VerifyPromptsResponse)
@@ -67,13 +76,14 @@ def evaluation(request: Request) -> EvaluationResponse:
     return placeholders.evaluation(settings.evaluation_result_path)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, llm_client: LLMClient | None = None) -> FastAPI:
     settings = settings or load_settings()
     logging.basicConfig(level=logging.INFO)
 
     docs_kwargs = {} if settings.docs_enabled else {"docs_url": None, "redoc_url": None, "openapi_url": None}
     app = FastAPI(title="MoGuard Risk Engine", version=ENGINE_VERSION, **docs_kwargs)
     app.state.settings = settings
+    app.state.llm = llm_client or build_llm_client(settings)
 
     register_error_handlers(app)
     app.include_router(router)
