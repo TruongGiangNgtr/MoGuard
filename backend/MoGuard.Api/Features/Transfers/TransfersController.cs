@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MoGuard.Api.Common.Audit;
 using MoGuard.Api.Common.Auth;
 using MoGuard.Api.Common.Errors;
 using MoGuard.Api.Common.Persistence;
@@ -68,6 +69,7 @@ public class TransfersController(AppDbContext db, TransferService transfers) : C
         var tx = Transaction.NewTransfer(sessionId, me, recipient, req.Amount, req.Note, v.Decision);
         db.Transactions.Add(tx);
         db.Assessments.Add(v.ToAssessment(tx.Id));
+        db.Log(me, "ASSESSMENT_FINAL", "TRANSACTION", tx.Id, new { kind = v.Kind, mode = v.Mode, decision = v.Decision, v.RedWarning, v.LatencyMs });
         await db.SaveChangesAsync(ct);
         if (dbTx is not null) await dbTx.CommitAsync(ct);
         return StatusCode(201, new
