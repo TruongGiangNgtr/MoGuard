@@ -134,7 +134,15 @@ Không áp dụng cho người nhận quen thuộc.
 
 ## 7. Luồng người thân xác nhận
 
-**Thiết lập (lúc tỉnh táo):** user thêm 1–3 người thân dùng cùng app ví (bắt buộc ít nhất 1). Người thân phải **chấp nhận lời mời** vì số điện thoại của họ là dữ liệu cá nhân; quyền duyệt có hiệu lực ngay sau khi chấp nhận. Kênh chính là **push trong app ví**; SMS cho người không dùng app là **định hướng tương lai**. Lúc thiết lập, app nói rõ: *"Giao dịch rủi ro cao có thể mất tối đa 1 giờ để chờ người thân xác nhận; giao dịch thông thường không bị ảnh hưởng."*
+**Thiết lập (lúc tỉnh táo):** user thêm 1–3 người thân dùng cùng app ví (bắt buộc ít nhất 1). Người thân phải **chấp nhận lời mời** vì số điện thoại của họ là dữ liệu cá nhân; quyền duyệt có hiệu lực ngay sau khi chấp nhận. Kênh chính là **push trong app ví**; SMS cho người không dùng app là **định hướng tương lai**. Lúc thiết lập, app hiển thị màn hình đồng ý; user phải tick mới bật được (FR-SAFE-01, BR-41):
+
+```text
+Trước khi bật Chuyển tiền an toàn, bạn cần biết:
+• Giao dịch rủi ro cao có thể chờ người thân tối đa 1 giờ. Giao dịch thông thường không bị ảnh hưởng.
+• Nếu MoGuard nhận ra dấu hiệu lừa đảo, giao dịch chỉ đi được khi người thân duyệt.
+• Bạn vẫn là người quyết định và chịu trách nhiệm với mọi giao dịch của mình.
+☐ Tôi đã hiểu và đồng ý
+```
 
 ```mermaid
 flowchart TB
@@ -198,27 +206,28 @@ Trong thời gian chờ một yêu cầu giảm bảo vệ, chế độ an toàn
 
 ## 10. Thông báo
 
-**Nguyên tắc:** mẫu cố định, LLM chỉ điền phần "lý do" (tối đa 2 dòng); cấu trúc Tiêu đề → Chuyện gì đang xảy ra → Thông tin giao dịch → Lý do → Việc cần làm → Thời hạn; văn phong trung lập ("có dấu hiệu bất thường", không kết tội người nhận); không có link ngoài app; không bao giờ hỏi OTP hay mật khẩu; số tiền dạng `50.000.000đ`, thời hạn ghi mốc giờ, người thân thấy số tài khoản dạng `•••• 6789`; màu: vàng (WARN), cam (AI XÁC MINH, chờ người thân), đỏ (cảnh báo nghiêm trọng).
+**Nguyên tắc:** mẫu cố định, LLM chỉ điền phần "lý do" (tối đa 2 dòng) và "AI tóm tắt" (tối đa 3 câu, BR-35); cấu trúc Tiêu đề → Chuyện gì đang xảy ra → Thông tin giao dịch → Lý do → Việc cần làm → Thời hạn; văn phong trung lập ("có dấu hiệu bất thường", không kết tội người nhận); không có link ngoài app; không bao giờ hỏi OTP hay mật khẩu; số tiền dạng `50.000.000đ`, thời hạn ghi mốc giờ, người thân thấy số tài khoản dạng `•••• 6789`; màu: vàng (WARN), cam (AI XÁC MINH, chờ người thân), đỏ (cảnh báo nghiêm trọng, tạm giữ). Thẻ WARN, kết quả AI xác minh và màn hình tự xác nhận luôn có dòng nhắc user cân nhắc kỹ và tự chịu trách nhiệm (FR-TRF-08).
 
 | # | Thông báo | Người nhận | Kênh |
 | --- | --- | --- | --- |
 | 1 | Cảnh báo WARN | User | Trong app |
-| 2 | Cảnh báo đỏ (đoạn chat có dấu hiệu lừa đảo) | User | Trong app |
+| 2 | Cảnh báo đỏ (đoạn chat hoặc câu chuyện có dấu hiệu lừa đảo) | User | Trong app |
 | 3 | Kết quả AI kiểm tra đoạn chat | User | Trong app |
-| 4 | AI xác minh: mục đích và câu hỏi | User | Bottom sheet |
-| 5 | Đang chờ người thân xác nhận | User | Trong app |
-| 6 | Yêu cầu xác nhận giao dịch | Người thân | Push (SMS: định hướng) |
+| 4 | AI xác minh: kể lại tình huống | User | Bottom sheet |
+| 5 | Đang chờ người thân xác nhận (có biến thể tạm giữ) | User | Trong app |
+| 6 | Yêu cầu xác nhận giao dịch, kèm tóm tắt AI (có biến thể tạm giữ) | Người thân | Push (SMS: định hướng) |
 | 7 | Kết quả: đã duyệt / đã từ chối | User | Trong app |
-| 8 | Hết khoảng chờ, có thể tự xác nhận | User | Trong app |
+| 8 | Hết khoảng chờ: tự xác nhận hoặc gửi lại (có biến thể tạm giữ) | User | Trong app |
 | 9 | User đã tự xác nhận giao dịch | Người thân | Push |
 | 10 | Yêu cầu giảm bảo vệ | Người thân | Push |
 | 11 | Lời mời làm người thân bảo vệ | Người thân | Push |
-| 12 | AI cập nhật ngưỡng hằng tháng | User | Trong app |
+| 12 | Cập nhật ngưỡng hằng tháng | User | Trong app |
 | 13 | Lỗi hệ thống | User | Trong app |
 | 14 | Giao dịch đã hoàn tất sau khi duyệt (FR-GRD-08) | Người thân | Push |
 | 15 | Yêu cầu xác nhận đã được rút lại (FR-GRD-11, 12) | Người thân | Push |
 | 16 | Thay đổi bảo vệ đã có hiệu lực (BR-19) | User, người thân | Trong app, push |
 | 17 | Người thân đã rời vai trò (BR-21) | User | Trong app |
+| 18 | Kết quả AI xác minh (BR-37) | User | Bottom sheet |
 
 <details>
 <summary><b>Mẫu chi tiết</b></summary>
@@ -231,16 +240,18 @@ Giao dịch này khác với thói quen chuyển tiền của bạn.
 • 10.000.000đ đến NGUYEN VAN C · TCB (người nhận mới)
 Lý do: Số tiền cao gấp 5 lần mức bạn thường chuyển.
 Nếu có ai đang hối thúc bạn chuyển tiền, hãy dừng lại và kiểm tra.
+Hãy cân nhắc kỹ: bạn là người quyết định và chịu trách nhiệm với giao dịch này.
 [Hủy giao dịch]  [Vẫn chuyển]
 ```
 
-**2. Cảnh báo đỏ**
+**2. Cảnh báo đỏ** (dùng cả khi dấu hiệu đến từ câu chuyện; ở lớp nền user vẫn tự quyết)
 
 ```text
 Đoạn hội thoại có dấu hiệu lừa đảo
 • Người nhắn tự xưng là cơ quan công an và yêu cầu chuyển tiền vào tài khoản "tạm giữ"
 • Có yêu cầu giữ bí mật với gia đình
 Cơ quan nhà nước không yêu cầu chuyển tiền vào tài khoản cá nhân.
+Hãy cân nhắc kỹ: bạn là người quyết định và chịu trách nhiệm với giao dịch này.
 [Hủy giao dịch]  [Vẫn chuyển]
 ```
 
@@ -252,14 +263,20 @@ Không phát hiện dấu hiệu lừa đảo rõ ràng trong nội dung bạn g
 Kết quả cuối cùng sẽ được đánh giá khi bạn nhập số tiền và người nhận.
 ```
 
-**4. AI xác minh**
+**4. AI xác minh: kể lại tình huống**
 
 ```text
-Trả lời nhanh để tiếp tục
+Kể cho MoGuard nghe chuyện gì đang xảy ra
 Bạn chuyển tiền này để làm gì?
 [Trả tiền hàng] [Gửi người thân] [Đặt cọc / dịch vụ] [Đầu tư] [Nộp tiền cơ quan nhà nước] [Việc làm online] [Khác]
-Mất khoảng 15 giây. Bạn có thể hủy bất cứ lúc nào.
+Gợi ý: Ai bảo bạn chuyển khoản này? Bạn biết người nhận qua đâu? Có ai dặn bạn giữ bí mật không?
+[Ô kể chuyện]  Bạn có thể bấm micro trên bàn phím để nói thay vì gõ
+[Thêm ảnh đoạn chat]
+☐ Tôi đồng ý cho AI đọc nội dung này. Bản gốc được xóa ngay sau khi đọc.
+[Hủy giao dịch]  [Gửi]
 ```
+
+Câu hỏi gợi ý đổi theo mục đích đã chọn. Popup khi bấm Gửi (FR-VER-05): `Bạn đã kể xong chưa? Sau khi gửi sẽ không kể thêm được. [Kể tiếp] [Đã xong, gửi]`
 
 **5. Đang chờ người thân**
 
@@ -271,6 +288,8 @@ Chờ tối đa đến 15:05. Người thân có thể gọi cho bạn để h�
 [Hủy giao dịch]
 ```
 
+Biến thể tạm giữ (BR-39), thay dòng thứ hai: `Giao dịch đang tạm giữ. MoGuard nhận ra dấu hiệu lừa đảo, nên giao dịch 50.000.000đ chỉ đi được khi người thân duyệt.`
+
 **6. Yêu cầu xác nhận (người thân)**
 
 ```text
@@ -280,7 +299,21 @@ Người nhận: TRAN VAN B · VCB •••• 6789 (lần đầu chuyển)
 Lý do cần xác nhận:
 • Số tiền gấp 12 lần mức thường ngày
 • Nội dung chuyển khoản có cụm "tạm giữ"
+AI tóm tắt: Bà Lan kể đang chuyển tiền đặt cọc cho người bán quen qua mạng, chưa gặp trực tiếp.
 Hãy GỌI cho Bà Lan để hỏi rõ trước khi quyết định.
+[Duyệt]  [Từ chối]      Hết hạn: 15:05
+```
+
+Biến thể tạm giữ (BR-39, màu đỏ):
+
+```text
+[MoGuard] CÓ DẤU HIỆU LỪA ĐẢO – Bà Nguyễn Thị Lan cần bạn xác nhận
+Số tiền: 50.000.000đ
+Người nhận: TRAN VAN B · VCB •••• 6789 (lần đầu chuyển)
+AI tóm tắt: Bà Lan kể có người tự xưng công an yêu cầu chuyển tiền vào tài khoản "tạm giữ" để điều tra.
+• "bảo không được nói với con cháu"
+Giao dịch đang tạm giữ: Bà Lan không thể tự chuyển nếu bạn không duyệt.
+Hãy GỌI cho Bà Lan ngay trước khi quyết định.
 [Duyệt]  [Từ chối]      Hết hạn: 15:05
 ```
 
@@ -297,7 +330,17 @@ SMS dự phòng (định hướng tương lai, không link): `MoGuard: Ba Nguyen
 Chưa có người thân phản hồi
 Không ai phản hồi trong thời gian chờ. Nếu vẫn muốn chuyển 50.000.000đ, bạn có thể tự xác nhận hoặc gửi lại yêu cầu cho người thân.
 Người thân sẽ được thông báo nếu bạn tự xác nhận. Giao dịch hết hạn lúc 15:05 ngày mai.
+Hãy cân nhắc kỹ: bạn là người quyết định và chịu trách nhiệm với giao dịch này.
 [Hủy giao dịch]  [Gửi lại cho người thân]  [Tự xác nhận]
+```
+
+Biến thể tạm giữ (BR-39, FR-GRD-17):
+
+```text
+Chưa có người thân phản hồi
+Giao dịch đang tạm giữ nên bạn không thể tự xác nhận.
+Bạn có thể gửi lại yêu cầu, hoặc gọi trực tiếp cho người thân. Giao dịch hết hạn lúc 15:05 ngày mai.
+[Hủy giao dịch]  [Gửi lại cho người thân]
 ```
 
 **9. Đã tự xác nhận (người thân)**
@@ -325,11 +368,11 @@ Bạn không thể tự chuyển tiền hay xem số dư của Bà Lan.
 [Chấp nhận]  [Từ chối]
 ```
 
-**12. AI cập nhật ngưỡng**
+**12. Cập nhật ngưỡng**
 
 ```text
 Mức bảo vệ tháng này đã được cập nhật
-Dựa trên thói quen tháng qua, AI điều chỉnh mức cần người thân xác nhận từ 15.000.000đ lên 17.000.000đ.
+Dựa trên thói quen chuyển tiền tháng qua, hệ thống điều chỉnh mức cần người thân xác nhận từ 15.000.000đ lên 17.000.000đ.
 Bạn có thể xem lại trong Cài đặt > Chuyển tiền an toàn.
 ```
 
@@ -372,8 +415,35 @@ Nếu bạn không biết về thay đổi này, hãy liên hệ Bà Lan ngay.
 Hoa đã thôi làm người thân bảo vệ của bạn
 Bạn vẫn còn 1 người thân: Khang.
 (Nếu không còn ai: Chế độ Chuyển tiền an toàn đang tạm dừng. Hãy mời thêm người thân để bật lại.)
+(Nếu đang có giao dịch tạm giữ: Bạn đang có giao dịch tạm giữ. Hãy mời người thân mới rồi gửi lại, hoặc hủy giao dịch.)
 [Mời người thân]
 ```
+
+**18. Kết quả AI xác minh (user)**
+
+```text
+(Hợp lý – PLAUSIBLE, đủ điều kiện BR-06)
+MoGuard chưa thấy dấu hiệu lừa đảo
+Câu chuyện của bạn khớp với thói quen chuyển tiền trước đây.
+Hãy cân nhắc kỹ: bạn là người quyết định và chịu trách nhiệm với giao dịch này.
+[Hủy giao dịch]  [Vẫn chuyển]
+
+(Chưa rõ – UNCERTAIN, gồm cả khi AI lỗi hoặc quá thời gian, BR-38)
+MoGuard cần người thân của bạn xem giúp
+Thông tin hiện có chưa đủ để chắc chắn giao dịch an toàn.
+Yêu cầu sẽ được gửi đến: Khang (con trai), Hoa (con gái).
+Hãy cân nhắc kỹ: bạn là người quyết định và chịu trách nhiệm với giao dịch này.
+[Hủy giao dịch]  [Gửi cho người thân]
+
+(Có dấu hiệu lừa đảo – SCAM_LIKELY, màu đỏ)
+Câu chuyện có dấu hiệu lừa đảo
+• "Bên công an bảo chuyển vào tài khoản tạm giữ để điều tra"
+Đây là kịch bản giả danh cơ quan nhà nước. Cơ quan nhà nước không yêu cầu chuyển tiền vào tài khoản cá nhân.
+Theo cam kết bạn đã chọn khi bật chế độ an toàn, giao dịch này chỉ đi được khi người thân duyệt.
+[Hủy giao dịch]  [Gửi cho người thân]
+```
+
+Biến thể "Hợp lý" chỉ dùng khi giao dịch xuất phát từ `AI_VERIFY`; từ `GUARDIAN_REQUIRED`, kết luận hợp lý vẫn dùng nội dung của biến thể "Chưa rõ" (BR-06, SRS mục 5.1).
 
 </details>
 
