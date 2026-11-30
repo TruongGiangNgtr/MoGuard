@@ -31,6 +31,10 @@ Cột `fraud` của BankSim là gian lận thẻ thanh toán, không phải nạ
 | `raw/` | File BankSim gốc tải từ Kaggle và file trung gian | **Không** (đã ignore) |
 | `scripts/survey_banksim.py` | Khảo sát BankSim: số dòng, khách hàng, phân phối số tiền, chỉ số từng khách hàng | Có |
 | `seed-schema.md` | Định dạng file seed cho backend | Có |
+| `seed/moguard-seed.json` | File seed backend đọc khi nạp và khôi phục dữ liệu demo (dữ liệu phái sinh, CC BY-NC-SA 4.0) | Có |
+| `scripts/build_seed.py` | Sinh file seed từ BankSim và Data Model 8.2, seed ngẫu nhiên cố định; ngưỡng tính bằng hàm của engine | Có |
+| `scripts/run_scenarios.py` | Chạy `/score` cho kịch bản 1–8 trên file seed | Có |
+| `parity/cases.json`, `scripts/parity.py` | Bộ input đối chiếu Mock của backend với engine (Test Plan 6.3) | Có (kết quả chạy thì không) |
 
 ## Tái tạo
 
@@ -38,7 +42,21 @@ Tải `bs140513_032310.csv` từ trang gốc vào `data/raw/`, kiểm tra SHA-25
 
 ```powershell
 python -I data/scripts/survey_banksim.py data/raw/bs140513_032310.csv data/raw/banksim_customers.json
+engine\.venv\Scripts\python -I data/scripts/build_seed.py
+engine\.venv\Scripts\python -I data/scripts/run_scenarios.py
 ```
+
+`build_seed.py` dừng nếu SHA-256 của file gốc khác giá trị ở trên. Chạy lại luôn ra đúng cùng file seed.
+
+## Cách sinh lịch sử persona
+
+- Dòng mua sắm (`SHOP`) của LAN, KHANG, HOA, BAO, AN và dòng nhập hàng (`SUPPLIER`) của TU lấy từ một khách hàng BankSim mỗi persona: LAN `C1898673978`, KHANG `C2056015074`, HOA `C947315968`, BAO `C1761368684`, AN `C718589253`, TU `C115986226`.
+- Lấy mẫu con đều theo thứ tự để còn đúng số lần ở Data Model 8.2 (giữ nhịp, khoảng cách tương đối, tỉ lệ lặp lại). Bỏ dòng số tiền bằng 0.
+- Số tiền VND = (số tiền / trung vị của khách hàng gốc) × trung vị neo của dòng đó, làm tròn nghìn đồng.
+- Merchant xếp theo số lần xuất hiện, ánh xạ sang tài khoản `SHOP` hoặc `SUPPLIER` trong danh bạ. Tài khoản `SHOP` dùng chung giữa các persona.
+- Các dòng còn lại (tiền vào, tiền nhà, điện nước, chuyển ví giữa persona, nhập hàng của THU, bạn bè) phủ thêm theo Data Model 8.2. Mỗi persona có một dòng `INCOME` "So du dau ky" ở mốc 180 ngày để số dư không âm và cuối kỳ ≥ 200.000.000đ.
+- THU không có dòng mua sắm trong Data Model 8.2 nên khách hàng `C137986193` đã khảo sát không được dùng.
+- Thời điểm giao dịch là số ngày lùi từ lúc nạp cộng tối đa 2 giờ, nên lịch sử giữ giờ trong ngày gần với lúc nạp.
 
 ## Giả định chưa xác minh
 
