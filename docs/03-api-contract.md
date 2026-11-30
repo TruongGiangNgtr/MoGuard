@@ -142,7 +142,7 @@ Các endpoint không liệt kê chi tiết dưới đây có request rỗng (ho�
   "chatDailyLimit": 10,
   "chatSubmitWaitSeconds": 8,
   "storyMaxChars": 5000,
-  "storyMinChars": null,
+  "storyMinChars": 30,
   "storyWaitSeconds": 15,
   "aiHoldCarryOverHours": 24,
   "defaultStoryPrompts": ["Ai bảo bạn chuyển khoản này?", "Bạn biết người nhận qua đâu?", "Có ai dặn bạn giữ bí mật không?"],
@@ -151,7 +151,7 @@ Các endpoint không liệt kê chi tiết dưới đây có request rỗng (ho�
 }
 ```
 
-`effectiveGuardianWaitSeconds` là 60 khi `demoMode = true`; khi `false` thì frontend dùng `waitMinutes` trong cài đặt của user. `storyMinChars` là `null` cho tới khi chốt OPEN-07 của SRS (BR-38). Frontend không tự hard-code các con số này.
+`effectiveGuardianWaitSeconds` là 60 khi `demoMode = true`; khi `false` thì frontend dùng `waitMinutes` trong cài đặt của user. `storyMinChars` là độ dài tối thiểu của câu chuyện khi không có ảnh, đếm sau khi bỏ khoảng trắng đầu và cuối (BR-38). Frontend không tự hard-code các con số này.
 
 ### 3.2 Tài khoản
 

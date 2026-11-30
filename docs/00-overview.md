@@ -581,5 +581,5 @@ Phân công chi tiết, đầu ra, tiêu chí nghiệm thu và mốc hạn nằm
 - [x] API contract chi tiết giữa backend và Risk Engine ([03 · API Contract](03-api-contract.md) mục 5).
 - [x] Chọn hosting: đã chốt gói free (mục 14).
 - [x] Chọn nhà cung cấp LLM: Claude Haiku 5.5, ước tính khoảng $3 đến 11/12 ([Decision Log](08-decision-log.md) DEC-31; [Risk Engine Spec mục 10](06-risk-engine-spec.md#10-vận-hành)).
-- [ ] Độ dài tối thiểu của câu chuyện (SRS OPEN-07).
+- [x] Độ dài tối thiểu của câu chuyện: 30 ký tự khi không có ảnh (SRS BR-38, DEC-54).
 - [ ] Phỏng vấn nhanh 5–10 người dùng ví điện tử, ưu tiên phụ huynh, để có trích dẫn thật cho slide.

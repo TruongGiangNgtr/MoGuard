@@ -92,7 +92,7 @@ Cột "Vai" cho biết cần đăng nhập persona nào. "Thông báo" luôn ph�
 | S8 | TC-DEMO-11 | Chuyển tiền nhập một lô vải cho xưởng mới quen qua nhóm Zalo buôn bán, họ báo giá rẻ hơn chỗ cũ nên lấy thử một lô. |
 | S10 | TC-DEMO-10 | Chuyển cho người quen. |
 
-Lặp lại kịch bản tới cùng người nhận sau một kết luận `SCAM_LIKELY` (TC-DEMO-08, 09 sau TC-DEMO-03) cần **khôi phục dữ liệu demo** trước nếu muốn thấy lại bước kể chuyện; nếu không, BR-39 tạm giữ ngay kèm thông báo FR-GRD-18 (đúng thiết kế, kiểm tra riêng ở TC-VER-10). Kết quả LLM không tất định tuyệt đối: chạy mỗi kịch bản có câu chuyện **ít nhất 3 lần** trước khi in hướng dẫn giám khảo; lần nào lệch thì ghi lỗi và sửa prompt hoặc câu chuyện mẫu. S10 chỉ dùng được sau khi chốt P-13 nếu nó ngắn hơn độ dài tối thiểu; khi đó kết luận `UNCERTAIN` đến từ BR-38 thay vì LLM, kết quả mong đợi không đổi.
+Lặp lại kịch bản tới cùng người nhận sau một kết luận `SCAM_LIKELY` (TC-DEMO-08, 09 sau TC-DEMO-03) cần **khôi phục dữ liệu demo** trước nếu muốn thấy lại bước kể chuyện; nếu không, BR-39 tạm giữ ngay kèm thông báo FR-GRD-18 (đúng thiết kế, kiểm tra riêng ở TC-VER-10). Kết quả LLM không tất định tuyệt đối: chạy mỗi kịch bản có câu chuyện **ít nhất 3 lần** trước khi in hướng dẫn giám khảo; lần nào lệch thì ghi lỗi và sửa prompt hoặc câu chuyện mẫu. S10 dài 21 ký tự, dưới mức tối thiểu 30 ký tự (BR-38), nên kết luận `UNCERTAIN` đến từ luật dự phòng thay vì LLM; kết quả mong đợi không đổi.
 
 ### 5.2 Tài khoản và ví (ACC)
 
@@ -134,7 +134,7 @@ Lặp lại kịch bản tới cùng người nhận sau một kết luận `SCA
 | --- | --- | --- | --- | --- |
 | TC-VER-01 | P0 | Gửi câu chuyện lần thứ hai cho cùng giao dịch (gọi lại API) | `STORY_ALREADY_SUBMITTED`; kết luận đầu giữ nguyên | BR-38; FR-VER-05 |
 | TC-VER-02 | P0 | Gửi không chữ không ảnh; gửi với `consent = false`; chữ 5.001 ký tự; 4 ảnh | `VALIDATION_ERROR` / `CHAT_TOO_MANY_IMAGES`; không trừ lượt | FR-VER-04; BR-08 |
-| TC-VER-03 | P1 | Câu chuyện ngắn hơn P-13, không ảnh (sau khi chốt OPEN-07) | `UNCERTAIN`, `verdictSource = FALLBACK_TOO_SHORT`, engine không được gọi | BR-38 |
+| TC-VER-03 | P1 | Câu chuyện 29 ký tự (và 30 ký tự) không ảnh; câu chuyện 29 ký tự có kèm 1 ảnh | 29 ký tự không ảnh: `UNCERTAIN`, `verdictSource = FALLBACK_TOO_SHORT`, engine không được gọi. 30 ký tự không ảnh, và 29 ký tự có ảnh: engine được gọi bình thường | BR-38 |
 | TC-VER-04 | P0 | Làm LLM lỗi (sai khóa ở bản staging) rồi gửi câu chuyện | Trả kết quả trong tối đa 15 giây: `UNCERTAIN`, `FALLBACK_ERROR` hoặc `FALLBACK_TIMEOUT`, giao dịch sang người thân, không tạm giữ | BR-38; API Contract 1.2 |
 | TC-VER-05 | P1 | Hết 10 lượt AI đọc rồi gửi câu chuyện | Không báo lỗi; `UNCERTAIN`, `FALLBACK_LIMIT`, sang người thân | BR-08, BR-38 |
 | TC-VER-06 | P0 | Lặp TC-DEMO-05 nhưng vào 23:30 (giờ lạ với AN) hoặc thêm nội dung chuyển khoản có từ khóa rủi ro | Dù câu chuyện hợp lý, kết quả là `GUARDIAN_REQUIRED`, không hạ về `WARN` | BR-06; Spec 6.4 |
@@ -281,4 +281,3 @@ Ai phụ trách phần nào sửa phần đó; sửa xong ghi mã commit vào is
 | --- | --- | --- |
 | TP-OPEN-04 | URL web và backend (Giang điền). LLM đã chốt: Claude Haiku 5.5 (DEC-31) | Mục 3 |
 | TP-OPEN-05 | Số tiền demo cụ thể sau khi có ngưỡng thật, theo mục 4 | TC-DEMO-03 – 07, 10, 11 |
-| TP-OPEN-06 | Độ dài tối thiểu của câu chuyện (SRS OPEN-07, Spec P-13) | TC-VER-03, TC-DEMO-10 |
