@@ -59,6 +59,31 @@ public class MockRiskEngineClient : IRiskEngineClient
         return Task.FromResult(new ScoreResponse(decision, familiarity, compared, false, signals, rules, reasons, "mock-0.1"));
     }
 
+    // Risk Engine Spec 3, 4.1 to 4.3: personal P90 and 3 x P95, blended with the default level by w = n / (n + 20).
+    public Task<ThresholdsResponse> SuggestThresholdsAsync(ThresholdsRequest r, CancellationToken ct = default)
+    {
+        var amounts = r.History.Where(h => !h.MarkedScam).Select(h => (double)h.Amount).Order().ToList();
+        var (defUnusual, defGuardian) = r.UsualAmountAnswer is { } a ? (2 * a, 6 * a) : UserRules.DefaultThresholds(r.User.AgeYears);
+        if (amounts.Count == 0)
+            return Task.FromResult(new ThresholdsResponse(defUnusual, defGuardian, "DEFAULT", 0, 0));
+
+        var w = amounts.Count / (amounts.Count + 20.0);
+        var unusual = RoundUp100k(w * Percentile(amounts, 0.90) + (1 - w) * defUnusual);
+        var guardian = RoundUp100k(w * 3 * Percentile(amounts, 0.95) + (1 - w) * defGuardian);
+        if (guardian <= unusual) guardian = unusual + 100_000;
+        return Task.FromResult(new ThresholdsResponse(unusual, guardian, "AI", amounts.Count, Math.Round(w, 2)));
+    }
+
+    // Linear interpolation, like numpy.percentile (Spec 3).
+    static double Percentile(List<double> sorted, double p)
+    {
+        var pos = p * (sorted.Count - 1);
+        var lo = (int)Math.Floor(pos);
+        return sorted[lo] + (pos - lo) * (sorted[Math.Min(lo + 1, sorted.Count - 1)] - sorted[lo]);
+    }
+
+    static long RoundUp100k(double x) => (long)(Math.Ceiling(Math.Round(x, 6) / 100_000) * 100_000);
+
     static long Median(List<long> sorted) =>
         sorted.Count % 2 == 1 ? sorted[sorted.Count / 2] : (sorted[sorted.Count / 2 - 1] + sorted[sorted.Count / 2]) / 2;
 

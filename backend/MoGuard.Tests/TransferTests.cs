@@ -205,6 +205,7 @@ public class FailingEngineApp : TestApp
     class DownEngine : IRiskEngineClient
     {
         public Task<ScoreResponse> ScoreAsync(ScoreRequest request, CancellationToken ct = default) => throw new TimeoutException();
+        public Task<ThresholdsResponse> SuggestThresholdsAsync(ThresholdsRequest request, CancellationToken ct = default) => throw new TimeoutException();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

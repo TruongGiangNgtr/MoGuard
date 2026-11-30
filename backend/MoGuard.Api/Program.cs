@@ -42,6 +42,7 @@ if (config["RISK_ENGINE_URL"] is { Length: > 0 } engineUrl)
 else
     builder.Services.AddSingleton<IRiskEngineClient, MockRiskEngineClient>();
 builder.Services.AddScoped<MoGuard.Api.Features.Transfers.TransferService>();
+builder.Services.AddScoped<MoGuard.Api.Features.Protection.ProtectionService>();
 builder.Services.AddHostedService<TimerJob>();
 
 var origins = (config["CORS_ORIGINS"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

@@ -1,10 +1,21 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using MoGuard.Api.RiskEngine;
 
 namespace MoGuard.Api.Common.Persistence;
 
 public static class Ledger
 {
+    // The history sent to the Risk Engine: completed transfers of the last 180 days (DEC-28), scam-marked ones flagged (BR-24).
+    public static Task<List<ScoreHistoryItem>> ScoreHistoryAsync(this AppDbContext db, Guid userId, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var since = now.AddDays(-180);
+        return db.Transactions
+            .Where(t => t.SenderUserId == userId && t.Type == "TRANSFER" && t.Status == "COMPLETED" && t.CompletedAt >= since)
+            .Select(t => new ScoreHistoryItem(t.RecipientKey, t.Amount, t.CompletedAt!.Value, t.MarkedScamAt != null))
+            .ToListAsync(ct);
+    }
+
     // Balance is never stored: money received minus money sent, COMPLETED transactions only (BR-36).
     // asOf: the balance right after that moment, used to repeat an old confirm answer exactly.
     public static async Task<long> BalanceAsync(this AppDbContext db, Guid userId, CancellationToken ct = default, DateTimeOffset? asOf = null)

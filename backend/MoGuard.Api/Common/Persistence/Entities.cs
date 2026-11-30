@@ -50,6 +50,42 @@ public class ProtectionSetting : Row
     public DateTimeOffset? ThresholdsRecalculatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public bool IsSeed { get; set; }
+
+    // First setup: thresholds are free (BR-25). The caller has checked that an ACTIVE guardian exists (BR-17).
+    public void Enable(long unusual, long guardian, int waitMinutes, long? usualAmountAnswer, string source, DateTimeOffset now)
+    {
+        if (SafeMode == "ON" || InitialSetupDone) throw InvalidState();
+        SafeMode = "ON"; InitialSetupDone = true; WaitMinutes = waitMinutes; UsualAmountAnswer = usualAmountAnswer;
+        ThresholdUnusual = unusual; ThresholdGuardian = guardian; ThresholdSource = source; UpdatedAt = now;
+    }
+
+    // Back on after PAUSED (the last guardian left) with the settings kept as they were.
+    public void Resume(DateTimeOffset now)
+    {
+        if (SafeMode == "ON" || !InitialSetupDone) throw InvalidState();
+        SafeMode = "ON"; UpdatedAt = now;
+    }
+
+    // BR-21: no guardian left, so the base layer applies until the user adds one.
+    public void Pause(DateTimeOffset now)
+    {
+        if (SafeMode != "ON") return;
+        SafeMode = "PAUSED"; UpdatedAt = now;
+    }
+
+    // Raising protection only (BR-22): lower thresholds, longer wait.
+    public void Tighten(long? unusual, long? guardian, int? waitMinutes, DateTimeOffset now)
+    {
+        if (!InitialSetupDone) throw InvalidState();
+        if (unusual is { } u) ThresholdUnusual = u;
+        if (guardian is { } g) ThresholdGuardian = g;
+        if (unusual is not null || guardian is not null) ThresholdSource = "USER";
+        if (waitMinutes is { } w) WaitMinutes = w;
+        UpdatedAt = now;
+    }
+
+    ApiException InvalidState() =>
+        new("INVALID_STATE", 409, "Thao tác không hợp lệ với trạng thái hiện tại của chế độ an toàn.", new { currentStatus = SafeMode });
 }
 
 public class ThresholdHistory : IdRow
@@ -70,6 +106,24 @@ public class GuardianLink : IdRow
     public DateTimeOffset? RespondedAt { get; set; }
     public DateTimeOffset? EndedAt { get; set; }
     public bool IsSeed { get; set; }
+
+    // State machine (SRS 6.3). The services never assign Status directly.
+    public static GuardianLink Invite(Guid protectedUserId, Guid guardianUserId, string? relationLabel) =>
+        new() { ProtectedUserId = protectedUserId, GuardianUserId = guardianUserId, RelationLabel = relationLabel };
+
+    public void Accept(DateTimeOffset now) => Move("INVITED", "ACTIVE", now, responded: true);
+    public void Decline(DateTimeOffset now) => Move("INVITED", "DECLINED", now, responded: true);
+    public void Revoke(DateTimeOffset now) => Move("INVITED", "REVOKED", now, responded: false);
+    public void Leave(DateTimeOffset now) => Move("ACTIVE", "LEFT", now, responded: false);
+
+    void Move(string from, string to, DateTimeOffset now, bool responded)
+    {
+        if (Status != from)
+            throw new ApiException("INVALID_STATE", 409, "Thao tác không hợp lệ với trạng thái hiện tại của lời mời.", new { currentStatus = Status });
+        Status = to;
+        if (responded) RespondedAt = now;
+        if (to != "ACTIVE") EndedAt = now;
+    }
 }
 
 public class TransferSession : IdRow

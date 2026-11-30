@@ -10,6 +10,10 @@ public class HttpRiskEngineClient(HttpClient http) : IRiskEngineClient
         await PostAsync<ScoreResponse>("/internal/v1/score", request, RiskEngineTimeouts.Score, ct)
         ?? throw new InvalidOperationException("Risk Engine returned an empty body.");
 
+    public async Task<ThresholdsResponse> SuggestThresholdsAsync(ThresholdsRequest request, CancellationToken ct = default) =>
+        await PostAsync<ThresholdsResponse>("/internal/v1/thresholds/suggest", request, RiskEngineTimeouts.ThresholdsSuggest, ct)
+        ?? throw new InvalidOperationException("Risk Engine returned an empty body.");
+
     internal Task<T?> PostAsync<T>(string path, object body, TimeSpan timeout, CancellationToken ct = default) =>
         SendAsync<T>(t => http.PostAsJsonAsync(path, body, t), timeout, ct);
 

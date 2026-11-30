@@ -40,11 +40,7 @@ public class TransferService(AppDbContext db, IRiskEngineClient engine, IClock c
         var user = await db.Users.FirstAsync(u => u.Id == userId, ct);
         var s = await db.ProtectionSettings.FirstAsync(p => p.UserId == userId, ct);
         var mode = s.SafeMode == "ON" ? "SAFE" : "BASE"; // PAUSED means no guardians left: base layer (BR-21)
-        var since = now.AddDays(-180);
-        var history = await db.Transactions
-            .Where(t => t.SenderUserId == userId && t.Type == "TRANSFER" && t.Status == "COMPLETED" && t.CompletedAt >= since)
-            .Select(t => new ScoreHistoryItem(t.RecipientKey, t.Amount, t.CompletedAt!.Value, t.MarkedScamAt != null))
-            .ToListAsync(ct);
+        var history = await db.ScoreHistoryAsync(userId, now, ct);
         var request = new ScoreRequest(Guid.NewGuid(), mode,
             new ScoreUser(UserRules.AgeYears(user.DateOfBirth, now), (int)(now - user.AccountOpenedAt).TotalDays),
             new ScoreSettings(s.ThresholdUnusual, s.ThresholdGuardian, s.ThresholdSource, s.UsualAmountAnswer),
