@@ -1,0 +1,2286 @@
+{
+ "generatedFor": "Test Plan 6.3",
+ "now": "2026-12-01T07:05:00Z",
+ "score": [
+  {
+   "id": "M-NEW-LOW",
+   "description": "Mới, dưới U",
+   "request": {
+    "requestId": "a6811743-fdac-54c4-99e9-a07ce9f18226",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 4999999,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-NEW-U",
+   "description": "Mới, đúng U",
+   "request": {
+    "requestId": "80d2a719-3902-5650-bf69-dd518ed26943",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 5000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-NEW-MID",
+   "description": "Mới, giữa U và G",
+   "request": {
+    "requestId": "712102fe-3117-5c14-8097-c77f22ce6721",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 14999999,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-NEW-G",
+   "description": "Mới, đúng G",
+   "request": {
+    "requestId": "c9bac3c4-920a-5a0c-8fe7-68baef72d4cb",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 15000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-PREV-LOW",
+   "description": "Từng chuyển, dưới U",
+   "request": {
+    "requestId": "657bf83a-6ab6-5659-9e62-8c7c101ee3a9",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 4999999,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-PREV-U",
+   "description": "Từng chuyển, đúng U",
+   "request": {
+    "requestId": "ec80cece-b6c9-5423-96ca-7216cec8cf45",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 5000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-PREV-G",
+   "description": "Từng chuyển, từ G",
+   "request": {
+    "requestId": "d6351b53-0e64-5b46-8e79-d64cf1112d67",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 15000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-FAM-LOW",
+   "description": "Quen thuộc, dưới P-05 (6M)",
+   "request": {
+    "requestId": "39f225fa-6ecc-5714-8502-80fe89e79200",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 5999999,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-09-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-FAM-P05",
+   "description": "Quen thuộc, đúng P-05",
+   "request": {
+    "requestId": "95cd01a7-f1e5-5d4d-a245-f36c0dd68838",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 6000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-09-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-FAM-G",
+   "description": "Quen thuộc, từ G",
+   "request": {
+    "requestId": "a8f3c593-9401-5854-bf12-c30a9b7eb224",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 50000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-09-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "M-FAM-P90",
+   "description": "Quen thuộc, P90 nội suy tuyến tính = 7,3M",
+   "request": {
+    "requestId": "045d16a8-9915-55eb-a5c0-136cd3b7af0b",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 7300000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-09-02T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-02T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 10000000,
+      "completedAt": "2026-11-01T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "F-TWO",
+   "description": "2 lần chuyển: Từng chuyển",
+   "request": {
+    "requestId": "bd26c11c-72d8-5205-af84-152c3f8d58b6",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-09-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "F-SPAN-29",
+   "description": "3 lần, trải 29 ngày",
+   "request": {
+    "requestId": "a4fb156c-30aa-5ec0-ae0c-5aaabf21284f",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-28T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-11-11T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-11-26T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "F-SPAN-30",
+   "description": "3 lần, trải 30 ngày",
+   "request": {
+    "requestId": "0a9e5d78-e559-5e54-b075-23024d1b24e7",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-27T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-11-11T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-11-26T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "F-LAST-24H",
+   "description": "Lần thứ 3 trong 24 giờ gần nhất",
+   "request": {
+    "requestId": "81d09b59-497c-56b1-93d0-c8a7009b5f76",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-02T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-11-11T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-12-01T05:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "F-SCAM",
+   "description": "Giao dịch markedScam bị loại",
+   "request": {
+    "requestId": "85fbd08e-fa7c-551a-bfc2-b7e4a840060a",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-10-02T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-11-11T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-11-26T07:05:00Z",
+      "markedScam": true
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "F-OLD",
+   "description": "Giao dịch quá 180 ngày bị loại",
+   "request": {
+    "requestId": "8df4778d-43bc-5dee-92ea-b2ae81f93222",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-05-15T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-05-25T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 1000000,
+      "completedAt": "2026-05-30T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "C-CROSS-U",
+   "description": "Mới, 3M trong 24 giờ + 3M",
+   "request": {
+    "requestId": "2582b81f-0d97-5fee-808b-2ada14cab581",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 3000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-12-01T04:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "C-CROSS-G",
+   "description": "Mới, 8M trong 24 giờ + 8M",
+   "request": {
+    "requestId": "8a34411f-7c3f-5585-98ed-d0f0765c91dc",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 8000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 8000000,
+      "completedAt": "2026-12-01T06:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "C-OLDER",
+   "description": "Lần trước cách 25 giờ: Từng chuyển",
+   "request": {
+    "requestId": "a42521e7-c8b5-5d4e-bb93-c588e6b75c58",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 3000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "B:VCB:999901236789",
+      "amount": 3000000,
+      "completedAt": "2026-11-30T06:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "B-BASE-G",
+   "description": "Lớp nền, từ G",
+   "request": {
+    "requestId": "1fc1fdc2-0a38-509c-a2b6-7fff0a7dde7a",
+    "mode": "BASE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 15000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "R-NOTE",
+   "description": "Một tín hiệu phụ (RISKY_NOTE)",
+   "request": {
+    "requestId": "134c9b99-3371-5337-b6b6-895d3fa91240",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "nop tien tam giu",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "R-TWO-AUX",
+   "description": "Hai tín hiệu phụ (RISKY_NOTE + NEW_ACCOUNT)",
+   "request": {
+    "requestId": "3245d20f-554e-58d1-a5cd-b2fc09b05795",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 5
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "nop tien tam giu",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "R-CHAT",
+   "description": "Đoạn chat có dấu hiệu",
+   "request": {
+    "requestId": "7bfdc347-8fc2-5db9-adfa-a331f6ebae2a",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 5000000,
+     "thresholdGuardian": 15000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 100000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": [
+     {
+      "type": "AUTHORITY_IMPERSONATION",
+      "quote": "Tôi là cán bộ công an quận"
+     }
+    ]
+   }
+  },
+  {
+   "id": "D-NO-THRESHOLD",
+   "description": "Chưa có ngưỡng: mặc định theo tuổi 62",
+   "request": {
+    "requestId": "e87bd76e-3a43-54b0-8eed-f5dbfdecfb3c",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": null,
+     "thresholdGuardian": null,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 2000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "S1",
+   "description": "LAN → KHANG 3M",
+   "request": {
+    "requestId": "7c848806-2f11-567a-b049-f6c7a5f80e99",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 2300000,
+     "thresholdGuardian": 8900000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "W:0900000002",
+     "recipientType": "WALLET",
+     "amount": 3000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-06-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-07-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-08-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-09-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "S2",
+   "description": "LAN → KHANG 30M",
+   "request": {
+    "requestId": "a868080b-0705-5e50-9221-d57512b34e6b",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 2300000,
+     "thresholdGuardian": 8900000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "W:0900000002",
+     "recipientType": "WALLET",
+     "amount": 30000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-06-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-07-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-08-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-09-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "S3",
+   "description": "LAN → SCAM-POLICE 50M",
+   "request": {
+    "requestId": "3202c75e-e937-5030-89d9-d0c5cfcebef1",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 2300000,
+     "thresholdGuardian": 8900000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VCB:999901236789",
+     "recipientType": "BANK",
+     "amount": 50000000,
+     "note": "nop tien tam giu",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-06-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-07-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-08-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-09-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "W:0900000002",
+      "amount": 3000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "S4",
+   "description": "BAO → SCAM-JOB 2M",
+   "request": {
+    "requestId": "6693098d-9db0-5277-91a0-8fd493973f63",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 20,
+     "accountAgeDays": 365
+    },
+    "settings": {
+     "thresholdUnusual": 400000,
+     "thresholdGuardian": 6000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:TCB:999902458812",
+     "recipientType": "BANK",
+     "amount": 2000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "S5",
+   "description": "AN → LANDLORD-NEW 6M",
+   "request": {
+    "requestId": "e37f1700-1837-58f6-915c-405fa26e78a6",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 21,
+     "accountAgeDays": 730
+    },
+    "settings": {
+     "thresholdUnusual": 600000,
+     "thresholdGuardian": 8000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:BIDV:999905634218",
+     "recipientType": "BANK",
+     "amount": 6000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "S6",
+   "description": "TU → SUPPLIER-NEW 5M (lớp nền)",
+   "request": {
+    "requestId": "91abe906-4e4b-54e3-8667-7468d86f2227",
+    "mode": "BASE",
+    "user": {
+     "ageYears": 27,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 11900000,
+     "thresholdGuardian": 35000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:VPB:999906987150",
+     "recipientType": "BANK",
+     "amount": 5000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "S7",
+   "description": "TU → SCAM-INVEST, có đoạn chat (lớp nền)",
+   "request": {
+    "requestId": "a9119031-1b8f-5b38-8785-8ab444e32c69",
+    "mode": "BASE",
+    "user": {
+     "ageYears": 27,
+     "accountAgeDays": 1095
+    },
+    "settings": {
+     "thresholdUnusual": 11900000,
+     "thresholdGuardian": 35000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:MB:999903771045",
+     "recipientType": "BANK",
+     "amount": 2000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": [
+     {
+      "type": "INVESTMENT_PROMISE",
+      "quote": "lãi 30% mỗi tháng"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S8-THU",
+   "description": "THU → SUPPLIER-NEW2, vùng U–G",
+   "request": {
+    "requestId": "7c76f09e-fe8b-5c6c-8aaa-df17405f2436",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 48,
+     "accountAgeDays": 1460
+    },
+    "settings": {
+     "thresholdUnusual": 4000000,
+     "thresholdGuardian": 12000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:TPB:999908451326",
+     "recipientType": "BANK",
+     "amount": 5000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  },
+  {
+   "id": "S8-BAO",
+   "description": "BAO → SUPPLIER-NEW2, vùng U–G",
+   "request": {
+    "requestId": "3507ec1d-1504-58ed-b855-b3efbf753f70",
+    "mode": "SAFE",
+    "user": {
+     "ageYears": 20,
+     "accountAgeDays": 365
+    },
+    "settings": {
+     "thresholdUnusual": 400000,
+     "thresholdGuardian": 6000000,
+     "thresholdSource": "AI",
+     "usualAmountAnswer": null
+    },
+    "transaction": {
+     "recipientKey": "B:TPB:999908451326",
+     "recipientType": "BANK",
+     "amount": 2000000,
+     "note": "",
+     "createdAt": "2026-12-01T07:05:00Z"
+    },
+    "history": [],
+    "chatSignals": []
+   }
+  }
+ ],
+ "thresholds": [
+  {
+   "id": "T-EMPTY-20",
+   "description": "Không lịch sử, 20 tuổi",
+   "request": {
+    "user": {
+     "ageYears": 20,
+     "accountAgeDays": 1095
+    },
+    "history": [],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-EMPTY-24",
+   "description": "Không lịch sử, 24 tuổi",
+   "request": {
+    "user": {
+     "ageYears": 24,
+     "accountAgeDays": 1095
+    },
+    "history": [],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-EMPTY-25",
+   "description": "Không lịch sử, 25 tuổi",
+   "request": {
+    "user": {
+     "ageYears": 25,
+     "accountAgeDays": 1095
+    },
+    "history": [],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-EMPTY-54",
+   "description": "Không lịch sử, 54 tuổi",
+   "request": {
+    "user": {
+     "ageYears": 54,
+     "accountAgeDays": 1095
+    },
+    "history": [],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-EMPTY-55",
+   "description": "Không lịch sử, 55 tuổi",
+   "request": {
+    "user": {
+     "ageYears": 55,
+     "accountAgeDays": 1095
+    },
+    "history": [],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-ANSWER",
+   "description": "Câu trả lời FR-SAFE-03 1.234.567",
+   "request": {
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "history": [],
+    "usualAmountAnswer": 1234567
+   }
+  },
+  {
+   "id": "T-1-10M",
+   "description": "1..10 triệu, 62 tuổi",
+   "request": {
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "history": [
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1000000,
+      "completedAt": "2026-11-30T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 3000000,
+      "completedAt": "2026-11-28T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 4000000,
+      "completedAt": "2026-11-27T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 5000000,
+      "completedAt": "2026-11-26T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 6000000,
+      "completedAt": "2026-11-25T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-11-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 8000000,
+      "completedAt": "2026-11-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 9000000,
+      "completedAt": "2026-11-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 10000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-BOUNDARY",
+   "description": "20 lần 2M: biên 100.000",
+   "request": {
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "history": [
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-30T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-28T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-27T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-26T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-25T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-20T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-19T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-18T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-17T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-16T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-15T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-14T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-13T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-12T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-11T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-SCAM",
+   "description": "markedScam bị loại",
+   "request": {
+    "user": {
+     "ageYears": 62,
+     "accountAgeDays": 1095
+    },
+    "history": [
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1000000,
+      "completedAt": "2026-11-30T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 3000000,
+      "completedAt": "2026-11-28T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 4000000,
+      "completedAt": "2026-11-27T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 5000000,
+      "completedAt": "2026-11-26T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 6000000,
+      "completedAt": "2026-11-25T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-11-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 8000000,
+      "completedAt": "2026-11-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 9000000,
+      "completedAt": "2026-11-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 10000000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": true
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": true
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": true
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": true
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": true
+     }
+    ],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-SMALL",
+   "description": "Khoản nhỏ kiểu sinh viên",
+   "request": {
+    "user": {
+     "ageYears": 20,
+     "accountAgeDays": 1095
+    },
+    "history": [
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 30000,
+      "completedAt": "2026-11-30T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 37000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 44000,
+      "completedAt": "2026-11-28T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 51000,
+      "completedAt": "2026-11-27T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 58000,
+      "completedAt": "2026-11-26T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 65000,
+      "completedAt": "2026-11-25T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 72000,
+      "completedAt": "2026-11-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 79000,
+      "completedAt": "2026-11-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 86000,
+      "completedAt": "2026-11-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 93000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 100000,
+      "completedAt": "2026-11-20T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 107000,
+      "completedAt": "2026-11-19T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 114000,
+      "completedAt": "2026-11-18T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 121000,
+      "completedAt": "2026-11-17T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 128000,
+      "completedAt": "2026-11-16T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 135000,
+      "completedAt": "2026-11-15T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 142000,
+      "completedAt": "2026-11-14T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 149000,
+      "completedAt": "2026-11-13T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 156000,
+      "completedAt": "2026-11-12T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 163000,
+      "completedAt": "2026-11-11T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 170000,
+      "completedAt": "2026-11-10T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 177000,
+      "completedAt": "2026-11-09T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 184000,
+      "completedAt": "2026-11-08T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 191000,
+      "completedAt": "2026-11-07T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 198000,
+      "completedAt": "2026-11-06T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 205000,
+      "completedAt": "2026-11-05T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 212000,
+      "completedAt": "2026-11-04T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 219000,
+      "completedAt": "2026-11-03T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 226000,
+      "completedAt": "2026-11-02T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 233000,
+      "completedAt": "2026-11-01T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 240000,
+      "completedAt": "2026-10-31T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 247000,
+      "completedAt": "2026-10-30T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 254000,
+      "completedAt": "2026-10-29T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 261000,
+      "completedAt": "2026-10-28T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 268000,
+      "completedAt": "2026-10-27T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 275000,
+      "completedAt": "2026-10-26T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 282000,
+      "completedAt": "2026-10-25T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 289000,
+      "completedAt": "2026-10-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 296000,
+      "completedAt": "2026-10-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 303000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 310000,
+      "completedAt": "2026-10-21T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 317000,
+      "completedAt": "2026-10-20T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 324000,
+      "completedAt": "2026-10-19T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 331000,
+      "completedAt": "2026-10-18T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 338000,
+      "completedAt": "2026-10-17T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 345000,
+      "completedAt": "2026-10-16T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 352000,
+      "completedAt": "2026-10-15T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 359000,
+      "completedAt": "2026-10-14T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 366000,
+      "completedAt": "2026-10-13T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 373000,
+      "completedAt": "2026-10-12T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 380000,
+      "completedAt": "2026-10-11T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 387000,
+      "completedAt": "2026-10-10T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 394000,
+      "completedAt": "2026-10-09T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 401000,
+      "completedAt": "2026-10-08T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 408000,
+      "completedAt": "2026-10-07T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 415000,
+      "completedAt": "2026-10-06T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 422000,
+      "completedAt": "2026-10-05T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 429000,
+      "completedAt": "2026-10-04T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 436000,
+      "completedAt": "2026-10-03T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 443000,
+      "completedAt": "2026-10-02T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "usualAmountAnswer": null
+   }
+  },
+  {
+   "id": "T-MIXED",
+   "description": "Khoản hỗn hợp",
+   "request": {
+    "user": {
+     "ageYears": 40,
+     "accountAgeDays": 1095
+    },
+    "history": [
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 300000,
+      "completedAt": "2026-11-30T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-11-29T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1250000,
+      "completedAt": "2026-11-28T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000,
+      "completedAt": "2026-11-27T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2500000,
+      "completedAt": "2026-11-26T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 300000,
+      "completedAt": "2026-11-25T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-11-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1250000,
+      "completedAt": "2026-11-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000,
+      "completedAt": "2026-11-22T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2500000,
+      "completedAt": "2026-11-21T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 300000,
+      "completedAt": "2026-11-20T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-11-19T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1250000,
+      "completedAt": "2026-11-18T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000,
+      "completedAt": "2026-11-17T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2500000,
+      "completedAt": "2026-11-16T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 300000,
+      "completedAt": "2026-11-15T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-11-14T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1250000,
+      "completedAt": "2026-11-13T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000,
+      "completedAt": "2026-11-12T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2500000,
+      "completedAt": "2026-11-11T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 300000,
+      "completedAt": "2026-11-10T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-11-09T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1250000,
+      "completedAt": "2026-11-08T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000,
+      "completedAt": "2026-11-07T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2500000,
+      "completedAt": "2026-11-06T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 300000,
+      "completedAt": "2026-11-05T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-11-04T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1250000,
+      "completedAt": "2026-11-03T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000,
+      "completedAt": "2026-11-02T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2500000,
+      "completedAt": "2026-11-01T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 300000,
+      "completedAt": "2026-10-31T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-10-30T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1250000,
+      "completedAt": "2026-10-29T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000,
+      "completedAt": "2026-10-28T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2500000,
+      "completedAt": "2026-10-27T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 300000,
+      "completedAt": "2026-10-26T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 7000000,
+      "completedAt": "2026-10-25T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 1250000,
+      "completedAt": "2026-10-24T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 90000,
+      "completedAt": "2026-10-23T07:05:00Z",
+      "markedScam": false
+     },
+     {
+      "recipientKey": "B:ACB:999900000011",
+      "amount": 2500000,
+      "completedAt": "2026-10-22T07:05:00Z",
+      "markedScam": false
+     }
+    ],
+    "usualAmountAnswer": null
+   }
+  }
+ ]
+}
