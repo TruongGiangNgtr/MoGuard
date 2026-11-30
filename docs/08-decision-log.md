@@ -1,6 +1,6 @@
 # 08 · Decision Log
 
-> Phiên bản 1.2 · 30/11/2026 · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
+> Phiên bản 1.3 · 01/12/2026 (mục 6: AI là cốt lõi, DEC-42 – DEC-52) · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
 
 **Cách ghi:** mỗi quyết định một dòng mới, không sửa dòng cũ. Đổi một quyết định thì thêm dòng mới ghi "Thay thế DEC-xx" và đánh dấu dòng cũ là `Đã thay thế`. Thay đổi luật phải sửa SRS trước, rồi ghi vào đây trong cùng pull request.
 
@@ -42,7 +42,7 @@
 | DEC-22 | 29/11 | Mức mặc định 3 nhóm tuổi (18–24, 25–54, 55+), `k = 20` | Khớp ví dụ API Contract (34 giao dịch → w = 0,63); giữ ý "theo nhóm tuổi" của BR-26 | Một mức chung | BR-26 |
 | DEC-23 | 29/11 | Nâng mức: chat có dấu hiệu lừa đảo nâng một bậc; ≥ 2 tín hiệu phụ nâng một bậc; người quen tối đa `WARN` | Tín hiệu phụ đơn lẻ dễ báo nhầm; giữ đúng hàng Quen thuộc của ma trận | Chat lừa đảo nhảy thẳng `GUARDIAN_REQUIRED` | [Spec 5.6](06-risk-engine-spec.md#56-quy-tắc-nâng-mức) |
 | DEC-24 | 29/11 | Xét mức quen thuộc bỏ qua giao dịch trong 24 giờ gần nhất | Nếu không, lần chuyển đầu đã biến tài khoản lạ thành "Từng chuyển" và chia nhỏ khoản tiền né được BR-05 | Tính cả 24 giờ gần nhất | [Spec 5.2](06-risk-engine-spec.md#52-mức-quen-thuộc) |
-| DEC-25 | 29/11 | Câu hỏi xác minh lấy từ ngân hàng câu hỏi viết sẵn (Có/Không); LLM chỉ chọn 2 câu; chấm câu trả lời bằng luật | Kết quả tất định, test được, vẫn chạy khi LLM lỗi; LLM không tự ra quyết định cuối (NFR-05) | LLM tự sinh câu hỏi và tự chấm | [Spec 6](06-risk-engine-spec.md#6-ai-xác-minh) |
+| DEC-25 | 29/11 | **Đã thay thế (DEC-43).** Câu hỏi xác minh lấy từ ngân hàng câu hỏi viết sẵn (Có/Không); LLM chỉ chọn 2 câu; chấm câu trả lời bằng luật | Kết quả tất định, test được, vẫn chạy khi LLM lỗi; LLM không tự ra quyết định cuối (NFR-05) | LLM tự sinh câu hỏi và tự chấm | [Spec 6](06-risk-engine-spec.md#6-ai-xác-minh) |
 | DEC-26 | 30/11 | Số đo tập test: recall và precision tính trên kết quả `AI_VERIFY`/`GUARDIAN_REQUIRED`; tỉ lệ làm phiền tính trên mọi kết quả khác `ALLOW`; tập test khoảng một nửa lừa đảo | Khớp định nghĩa đã thống nhất ở Tổng quan mục 13 | Recall tính cả `WARN` (vẫn báo kèm dạng "recall mở rộng") | [Spec 9.2](06-risk-engine-spec.md#92-số-đo) |
 
 ## 4. Rà soát cuối (30/11)
@@ -70,14 +70,33 @@ Nguồn: báo cáo chốt quyết định Risk Engine của nhóm ngày 30/11/20
 | DEC-38 | 30/11 | Giám khảo trải nghiệm mọi chức năng qua web; hướng dẫn giám khảo không ghi URL hay khóa của engine; trước khi nộp backend phải gọi engine thật | Mở URL engine chỉ thấy `401`, dễ bị hiểu là lỗi; nếu còn Mock thì giám khảo không thấy LLM và số đo thật | Công khai URL engine | 09 · Judge guide; Test Plan 3, TC-OPS-06 |
 | DEC-39 | 30/11 | Tài liệu 10 báo số đo theo DEC-26 (recall, recall mở rộng, precision, tỉ lệ làm phiền, confusion matrix) kèm tỉ lệ làm phiền trên BankSim, 3–5 ca engine sai, giới hạn của dữ liệu; khai báo AI tách hai phần: AI trong sản phẩm và AI hỗ trợ làm bài | Báo cáo trung thực; thể lệ yêu cầu khai báo công cụ AI | – | 10 · AI slide |
 | DEC-40 | 30/11 | Theo dõi tiến độ theo khối lượng việc còn lại, không chốt lại mốc giờ từng phần; hạn nộp theo thể lệ không đổi | Nhóm làm việc linh hoạt | Chốt lại mốc M1 theo giờ | [Giao việc](05-assignments.md) |
-| DEC-41 | 30/11 | Ví dụ id câu hỏi trong API Contract dùng id ngân hàng câu hỏi (`OJ1`, `OJ2`, `G1`) thay cho `q1`, `q2` | Engine trả `400` khi nhận id ngoài ngân hàng câu hỏi; backend code theo ví dụ cũ sẽ lỗi | – | API Contract 3.7, 5.4, 5.5 |
+| DEC-41 | 30/11 | **Đã thay thế (DEC-43, DEC-52).** Ví dụ id câu hỏi trong API Contract dùng id ngân hàng câu hỏi (`OJ1`, `OJ2`, `G1`) thay cho `q1`, `q2` | Engine trả `400` khi nhận id ngoài ngân hàng câu hỏi; backend code theo ví dụ cũ sẽ lỗi | – | API Contract 3.7, 5.4, 5.5 |
 
-## 6. Chờ chốt
+## 6. AI là cốt lõi (01/12)
+
+Nguồn: báo cáo rủi ro "tiêu chí AI là cốt lõi" ngày 01/12/2026 và các lần chốt sau đó trong ngày. Luật nằm ở SRS 1.5 (mục 1.2, 3.4, 4.6, 4.7, 5.1).
+
+| Mã | Ngày | Quyết định | Lý do | Phương án đã loại | Tài liệu |
+| --- | --- | --- | --- | --- | --- |
+| DEC-42 | 01/12 | Định vị lại: trong chế độ an toàn, AI là thành phần quyết định với giao dịch rủi ro cao. Thống kê quyết định khi nào hỏi; LLM đọc câu chuyện cùng hồ sơ hành vi và kết luận; kết luận quyết định tự đi, cần người thân hay tạm giữ. Mọi tài liệu gọi đúng tên: ngưỡng là thống kê, đọc câu chuyện là AI | Thể lệ bắt buộc AI là cốt lõi; thiết kế cũ chấm rủi ro bằng thống kê, phần AI duy nhất là đọc đoạn chat tùy chọn; tài liệu gọi công thức phân vị là "AI" làm mất niềm tin của giám khảo kỹ thuật | Giữ thiết kế cũ; bắt user gửi ảnh đoạn chat (khó với người lớn tuổi) | SRS 1.2, 1.3; Tổng quan 1, 2, 3, 6, 9 |
+| DEC-43 | 01/12 | Thay DEC-25: AI xác minh bằng câu chuyện user tự kể (gõ hoặc nói thành chữ bằng bàn phím, kèm ảnh nếu có), bắt buộc ở `AI_VERIFY` và `GUARDIAN_REQUIRED`; chỉ gửi một lần sau popup "đã kể xong"; câu hỏi chỉ để gợi ý (dùng lại ngân hàng câu hỏi); 3 kết luận `PLAUSIBLE` / `UNCERTAIN` / `SCAM_LIKELY`; LLM lỗi, quá thời gian, câu chuyện quá ngắn, hết lượt → `UNCERTAIN` | Người lớn tuổi thích kể hơn chụp màn hình; nạn nhân kể thật lòng thì lộ kịch bản; app chỉ cần nhận chữ và ảnh. Kể một lần để không sửa câu chuyện tới khi "qua" | 2 câu Có/Không chấm bằng luật; cho kể bổ sung; nhận giọng nói trực tiếp | SRS 3.4, BR-38; API Contract 3.7, 5.4, 5.5; Spec 6 |
+| DEC-44 | 01/12 | `PLAUSIBLE` chỉ hạ `AI_VERIFY` xuống `WARN` khi không có dấu hiệu từ đoạn chat hay câu chuyện và không có tín hiệu phụ; `GUARDIAN_REQUIRED` không bao giờ bị hạ | Giới hạn quyền hạ mức của AI ở vùng rủi ro vừa; câu chuyện "sạch" không gỡ được vùng rủi ro cao | Cho AI hạ mọi mức | SRS BR-06, 5.1; Spec 6.4 |
+| DEC-45 | 01/12 | Tạm giữ khi `SCAM_LIKELY` (chỉ chế độ an toàn): chỉ đi được khi người thân duyệt, hết khoảng chờ chỉ gửi lại hoặc hủy. Là cờ trên giao dịch, không phải trạng thái mới. Giao dịch mới tới cùng người nhận trong 24 giờ bị tạm giữ ngay; người thân cuối cùng rời không gỡ tạm giữ | Là chỗ kết luận AI thay đổi kết quả, làm AI nổi bật; bịt lỗ hổng "chờ hết giờ rồi tự xác nhận" và "đổi số tiền để kể lại" | Chặn hẳn giao dịch (chặn nhầm tiền thật, LLM tự khóa tiền); không tạm giữ, luồng người thân như cũ; thêm trạng thái thứ năm | SRS BR-39, FR-GRD-17; Data Model 3.7; API Contract 3.8 |
+| DEC-46 | 01/12 | Lớp nền giữ tối đa `WARN`, không bắt kể chuyện, không tạm giữ; AI là phần chính của chế độ an toàn | MoGuard là dịch vụ API, ví hay ngân hàng bật tắt theo nhóm khách hàng; không làm phiền người không thuộc đối tượng | Bắt lớp nền kể chuyện; tạm giữ có thời hạn cho lớp nền | SRS BR-01; Tổng quan 4 |
+| DEC-47 | 01/12 | Một LLM chung cho mọi user, cá nhân hóa bằng hồ sơ hành vi (từ thống kê) và bộ nhớ đặc trưng đưa vào prompt. Bộ nhớ chỉ lưu loại mục đích, quan hệ, có lặp lại không, loại kịch bản; chỉ ghi từ giao dịch hoàn tất bình thường hoặc được người thân duyệt; không ghi khi `SCAM_LIKELY`, bị từ chối, hủy, hết hạn, tự xác nhận; xóa khi bị đánh dấu lừa đảo | Cá nhân hóa rẻ, giải thích được, không cần huấn luyện; chống đầu độc bộ nhớ; không giữ dữ liệu thô | Fine-tune từng user; lưu nguyên văn câu chuyện; học từ user khác | SRS BR-40; Data Model 3.16; Spec 6.2, 6.5 |
+| DEC-48 | 01/12 | Trách nhiệm thuộc về user (BR-41): AI và người thân chỉ hỗ trợ; tạm giữ là cam kết user tự chọn khi bật chế độ an toàn (màn hình đồng ý có tick); dòng nhắc cân nhắc ở `WARN`, kết quả AI xác minh, tự xác nhận | Tránh mâu thuẫn giữa "user quyết định" và tạm giữ; giải thích bằng pre-commitment | Ghi "mọi quyết định cuối thuộc về user" (mâu thuẫn tạm giữ); bỏ tạm giữ | SRS BR-41, FR-SAFE-01, FR-TRF-08; API Contract 3.10 |
+| DEC-49 | 01/12 | 18 mẫu thông báo: thêm mẫu 18 (kết quả AI xác minh, 3 biến thể); biến thể tạm giữ cho mẫu 5, 6, 8; mẫu 6 có tóm tắt AI; mẫu 12 đổi "AI điều chỉnh" thành "hệ thống điều chỉnh" | Màn hình kết quả AI chưa có mẫu; tạm giữ dùng chung luồng người thân nên chỉ cần biến thể | Mẫu riêng cho người thân khi tạm giữ | Tổng quan 10; SRS FR-NOTI-02; Data Model 3.14 |
+| DEC-50 | 01/12 | Số đo riêng cho AI (`aiVerdict`) trên khoảng 60 câu chuyện có nhãn, gồm ít nhất 10 cặp cùng câu chuyện khác hồ sơ; báo hai cột có và không có hồ sơ hành vi; ghi lại kết quả LLM kèm model và ngày | Chứng minh trực tiếp phần AI và phần cá nhân hóa đóng góp; recall cũ cao do chính cách dựng kịch bản | Chỉ báo recall | Spec 9.2; API Contract 5.6; Test Plan 7 |
+| DEC-51 | 01/12 | THU bật chế độ an toàn với người thân là BAO; thêm kịch bản 8 (cùng câu chuyện nhập hàng, THU hợp lý, BAO đáng ngờ) và tài khoản `SUPPLIER-NEW2` | TU ở lớp nền nên không demo được AI xác minh | Cặp TU và BAO; bỏ demo trực tiếp, chỉ dùng số đo | Data Model 8.1, 8.3, 9; Test Plan TC-DEMO-11 |
+| DEC-52 | 01/12 | Thay `/verify/questions`, `/verify/evaluate` bằng `/verify/prompts` (2 giây, không LLM) và `/verify/analyze` (15 giây); ước tính chi phí LLM khoảng $3 đến 11/12 thay cho $1,5 của DEC-31 | Một lần gọi LLM có ảnh và hồ sơ cần nhiều thời gian hơn 8 giây; chi phí tăng vì mọi giao dịch rủi ro cao đều gọi LLM | Giữ 8 giây | API Contract 1.2, 5; Spec 10 |
+
+## 7. Chờ chốt
 
 Các điểm dưới đây **chưa có quyết định**. Khi chốt, thêm dòng `DEC-xx` ở mục trên và xóa dòng tương ứng ở đây.
 
 | Mã | Nội dung | Người cần quyết | Ảnh hưởng |
 | --- | --- | --- | --- |
-| PEND-05 | Số tiền demo cụ thể của kịch bản 3–7, điền sau khi có ngưỡng thật theo Test Plan mục 4 (cách chọn đã chốt ở DEC-35) | Triển | Hướng dẫn giám khảo, Test Plan 5.1 |
+| PEND-05 | Số tiền demo cụ thể của kịch bản 3–8, điền sau khi có ngưỡng thật theo Test Plan mục 4 (cách chọn đã chốt ở DEC-35) | Triển | Hướng dẫn giám khảo, Test Plan 5.1 |
+| PEND-07 | Độ dài tối thiểu của câu chuyện khi không có ảnh (SRS OPEN-07, BR-38) | Triển | `GET /v1/config`, TC-VER-03 |
 
 PEND-01 đóng bởi DEC-31; PEND-06 đóng bởi DEC-40.

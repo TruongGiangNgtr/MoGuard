@@ -4,6 +4,8 @@
 >
 > **Cập nhật 30/11:** lịch đã dời cho khớp mốc chính thức ở [05 · Giao việc](05-assignments.md#2-mốc-hạn-chung): khung chạy được trước 23:59 ngày 30/11 (M1), **đóng băng tính năng 23:59 ngày 01/12** (M2), kiểm thử và sửa lỗi ngày 02/12 (M3), nộp trước 18:00 ngày 03/12 (M4). Đủ 15 bảng được tạo ở Phase 0 vì [05 mục 4](05-assignments.md#4-backend) yêu cầu database đúng 15 bảng ở M1; mục **Database** của các phase sau chỉ ghi ràng buộc và logic phase đó dùng.
 >
+> **Cập nhật 01/12:** AI xác minh đổi sang câu chuyện user tự kể, thêm tạm giữ và bộ nhớ đặc trưng (SRS 1.5, DEC-42 – DEC-52). Việc mới nằm ở Phase 4 (tạm giữ), Phase 5 (18 mẫu) và Phase 6 (câu chuyện, bộ nhớ, bảng thứ 16 `context_memories` và các cột mới theo [Data Model 1.3](02-data-model-persona.md)).
+>
 > Thời lượng từng phase là ước lượng.
 
 ## Nguyên tắc
@@ -243,11 +245,11 @@ Chưa xong:
 
 ## Phase 5 – Thông báo trong app
 
-- Dựng `title` và `body` từ 17 mẫu ([Tổng quan mục 10](00-overview.md#10-thông-báo)); `GET /v1/notifications?since=`, `POST /v1/notifications/{id}/read`.
+- Dựng `title` và `body` từ 18 mẫu và các biến thể ([Tổng quan mục 10](00-overview.md#10-thông-báo)); `GET /v1/notifications?since=`, `POST /v1/notifications/{id}/read`.
 - Gắn gửi thông báo vào các sự kiện của phase 3 và 4.
 - Màn hình: hộp thông báo, poll mỗi 3 giây, nút hành động mở đúng màn hình.
 
-**Database:** `notifications` với `template_code` `N01`–`N17`, `payload` dạng `jsonb`; index `(recipient_user_id, created_at)`.
+**Database:** `notifications` với `template_code` `N01`–`N18`, cột `variant`, `payload` dạng `jsonb`; index `(recipient_user_id, created_at)`.
 
 **Xong khi:** người thân thấy yêu cầu trong 5 giây (BR-32) và bấm Duyệt ngay từ thông báo.
 
@@ -256,7 +258,7 @@ Chưa xong:
 - **Căn cứ:** FR-NOTI-01 – 03; FR-GRD-08, 12, 13; BR-32, BR-35; NFR-03.
 - **Test:** TC-NOTI-01, 02, 03; kiểm lại phần thông báo của TC-DEMO-03, 08, 09, TC-TRF-06.
 - **Thư mục:** `Common/Notifications` (đã có `.gitkeep`); `Features/Notifications` (đề xuất).
-- **Review kỹ:** đủ 17 mẫu N01 – N17, không link ngoài app, không xin OTP hay mật khẩu (BR-35); nút hành động gọi cùng endpoint với màn hình chính (FR-NOTI-03); thông báo đến trong 5 giây không cần tải lại trang.
+- **Review kỹ:** đủ 18 mẫu N01 – N18 và biến thể tạm giữ của N05, N06, N08, không link ngoài app, không xin OTP hay mật khẩu (BR-35); nút hành động gọi cùng endpoint với màn hình chính (FR-NOTI-03); thông báo đến trong 5 giây không cần tải lại trang.
 - **Lưu ý:** FR-GRD-13 (không gửi được thông báo tới người thân thì coi như người đó chưa phản hồi) trước đây không nằm trong phase nào; xếp vào đây vì phụ thuộc việc gửi thông báo. Nhóm xác nhận.
 
 **Đã chốt (30/11):** thêm 4 mẫu N14–N17 cho FR-GRD-08, FR-GRD-11/12, BR-19 (lúc có hiệu lực), BR-21 (DEC-29).
@@ -265,20 +267,25 @@ Chưa xong:
 
 - Thay mock bằng Risk Engine thật (`X-Internal-Key`). **Chỉ đặt lại `RISK_ENGINE_URL` khi nhóm ca đối chiếu Mock và engine thật (Test Plan 6.3) đạt** (DEC-37).
 - `POST /v1/transfer-sessions/{id}/chat-checks` (multipart), gọi Risk Engine ở nền, xóa ảnh và chữ ngay sau khi xử lý (BR-34), giới hạn 10 lần/ngày (BR-08), chờ tối đa 8 giây khi bấm Chuyển (BR-09); `GET /v1/chat-checks/{id}`.
-- `POST /v1/transactions/{id}/verification/start`, `.../verification/answers`.
-- Màn hình: bottom sheet kiểm tra đoạn chat, bottom sheet AI xác minh, cảnh báo đỏ.
+- `submit` với `AI_VERIFY` và `GUARDIAN_REQUIRED` vào `VERIFYING` trước (API Contract 3.6); tạm giữ theo người nhận trong 24 giờ (BR-39).
+- `POST /v1/transactions/{id}/verification/start` (câu hỏi gợi ý), `.../verification/story` (multipart, một lần, kết luận dự phòng BR-38, xóa câu chuyện và ảnh ngay sau xử lý).
+- Tạm giữ: `self-confirm` trả `AI_HOLD_ACTIVE`; `resend` chép `ai_summary_snapshot` và `ai_hold`; màn hình người thân có `aiSummary`.
+- Ghi và xóa `context_memories` theo BR-40 khi giao dịch hoàn tất hoặc bị đánh dấu lừa đảo; gửi `memories` cho `/verify/analyze`.
+- `POST /v1/protection/enable` nhận `acknowledged` (FR-SAFE-01, BR-41).
+- Màn hình: bottom sheet kiểm tra đoạn chat, bottom sheet "Kể cho MoGuard nghe", kết quả mẫu 18, cảnh báo đỏ, biến thể tạm giữ, dòng nhắc trách nhiệm (FR-TRF-08), màn hình đồng ý khi bật chế độ an toàn.
 
 **Database:**
 
 - `chat_checks`: chỉ lưu `scam_signals`, không có cột chứa ảnh hay toàn văn.
-- `verifications`: tối đa 1 dòng mỗi giao dịch.
+- `verifications`: tối đa 1 dòng mỗi giao dịch; không có cột chứa câu chuyện.
+- Bảng mới `context_memories`; cột `transactions.ai_hold`, `ai_hold_source`; `guardian_requests.ai_summary_snapshot`, `ai_hold`.
 
-**Xong khi:** kịch bản 4, 5, 7 ra đúng kết quả mong đợi.
+**Xong khi:** kịch bản 3, 4, 5, 7, 8 ra đúng kết quả mong đợi.
 
 **Nghiệm thu:**
 
-- **Căn cứ:** FR-CHAT-01 – 07; FR-VER-01 – 05; BR-06, BR-07, BR-08, BR-09, BR-33, BR-34; NFR-02, NFR-05, NFR-08.
-- **Test:** TC-DEMO-04, 05, 07; TC-CHAT-01 – 07; TC-TRF-05.
+- **Căn cứ:** FR-CHAT-01 – 07; FR-VER-01 – 10; FR-GRD-17; FR-SAFE-01; FR-TRF-08; BR-06 – BR-09, BR-33, BR-34, BR-37 – BR-41; NFR-02, NFR-05, NFR-08.
+- **Test:** TC-DEMO-03, 04, 05, 07, 08, 10, 11; TC-VER-01 – 16; TC-CHAT-01 – 07; TC-TRF-05.
 - **Thư mục (đề xuất, chốt khi duyệt plan):** `Features/ChatChecks`, `Features/Verification`; client Risk Engine ở `RiskEngine/`.
 - **Review kỹ:** ảnh và chữ chat xóa ngay sau xử lý, không cột nào chứa ảnh hay toàn văn, log cũng không có (BR-34, TC-CHAT-06); giới hạn 10 lần/ngày, 3 ảnh, 5 MB, 5.000 ký tự (BR-08); chờ tối đa 8 giây khi bấm Chuyển (BR-09); `verifications` tối đa 1 dòng mỗi giao dịch; AI xác minh chỉ hạ một bậc và không áp cho người nhận Quen thuộc (BR-06); chat chỉ giữ hoặc nâng mức, không hạ (BR-07); LLM lỗi không làm chuyển tiền hỏng (TC-CHAT-07); khóa LLM và `X-Internal-Key` chỉ nằm trong biến môi trường.
 
@@ -310,7 +317,7 @@ Chưa xong:
 ## Phase 8 – Kiểm thử, sửa lỗi và nộp
 
 - Từ 23:59 ngày 01/12 (M2): không thêm tính năng, chỉ sửa lỗi.
-- Ngày 02/12 (M3): Triển chủ trì chạy 7 kịch bản và các luồng biên; lỗi ghi vào GitHub Issues với nhãn `backend`, `frontend` hoặc `engine` ([05 mục 7](05-assignments.md#7-kiểm-thử-tích-hợp-m3)). Test bằng trình duyệt ẩn danh trên máy khác và trên điện thoại (NFR-09).
+- Ngày 02/12 (M3): Triển chủ trì chạy 8 kịch bản (mỗi kịch bản có câu chuyện ít nhất 3 lần) và các luồng biên; lỗi ghi vào GitHub Issues với nhãn `backend`, `frontend` hoặc `engine` ([05 mục 7](05-assignments.md#7-kiểm-thử-tích-hợp-m3)). Test bằng trình duyệt ẩn danh trên máy khác và trên điện thoại (NFR-09).
 - README phần backend và frontend: cách chạy, công nghệ, thư viện, công cụ AI đã dùng, `DEMO_MODE`.
 - Gửi Frontend danh sách tài khoản test trước sáng 03/12 ([05 mục 6](05-assignments.md#6-làm-song-song-và-bàn-giao)).
 - Cấu hình UptimeRobot gọi health check backend (`/health`) và Risk Engine (`/internal/v1/health`) mỗi 5 phút ([Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch)); chuyển từ Phase 0. `GET /internal/v1/health` của engine không cần `X-Internal-Key` ([API Contract mục 1](03-api-contract.md#1-quy-ước-chung), DEC-36), monitor gọi thẳng `https://moguard-engine.onrender.com/internal/v1/health`; kiểm tra Logs trên Render sau khi bật.
@@ -323,7 +330,7 @@ Chưa xong:
 
 ## Thứ tự cắt nếu trễ
 
-Tổng quan mục 16 ưu tiên các luồng demo ở mục 12. Phase 1–6 không cắt vì 7 kịch bản demo phụ thuộc vào chúng. Nếu phải cắt, đề xuất theo thứ tự:
+Tổng quan mục 16 ưu tiên các luồng demo ở mục 12. Phase 1–6 không cắt vì 8 kịch bản demo phụ thuộc vào chúng. Nếu phải cắt, đề xuất theo thứ tự:
 
 1. Tính lại ngưỡng hằng tháng
 2. Đánh dấu lừa đảo

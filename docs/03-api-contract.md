@@ -1,6 +1,6 @@
 # 03 · API Contract
 
-> Phiên bản 1.2 (`/internal/v1/health` không cần khóa, ví dụ id câu hỏi theo ngân hàng câu hỏi) · 30/11/2026 · Bản 1.1: gửi lại yêu cầu người thân, `REQUEST_EXPIRED`, xem trước theo BR-28 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md) và [02 · Data Model & Persona](02-data-model-persona.md). Đây là "hợp đồng" giữa frontend, backend và Risk Engine: mỗi bên code theo tài liệu này và có thể dùng dữ liệu giả (mock) trong lúc phần kia chưa xong. Thay đổi hợp đồng phải báo cả nhóm và tăng phiên bản.
+> Phiên bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: `verification/story`, `/verify/prompts`, `/verify/analyze`, tạm giữ, `AI_HOLD_ACTIVE`, tóm tắt AI cho người thân) · 01/12/2026 · Bản 1.2: `/internal/v1/health` không cần khóa · Bản 1.1: gửi lại yêu cầu người thân, `REQUEST_EXPIRED`, xem trước theo BR-28 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md) và [02 · Data Model & Persona](02-data-model-persona.md). Đây là "hợp đồng" giữa frontend, backend và Risk Engine: mỗi bên code theo tài liệu này và có thể dùng dữ liệu giả (mock) trong lúc phần kia chưa xong. Thay đổi hợp đồng phải báo cả nhóm và tăng phiên bản.
 
 ## 1. Quy ước chung
 
@@ -55,7 +55,9 @@ Mọi lỗi trả về cùng một cấu trúc; frontend hiển thị `message`,
 | `GUARDIAN_LIMIT_REACHED` | 409 | Đã đủ 3 người thân, tính cả lời mời đang chờ (BR-17) |
 | `CANNOT_INVITE_SELF` | 422 | Tự mời chính mình (BR-18) |
 | `SAFE_MODE_REQUIRES_GUARDIAN` | 422 | Bật chế độ an toàn khi chưa có người thân `ACTIVE` (FR-SAFE-01) |
-| `CHAT_DAILY_LIMIT` | 429 | Đã dùng hết 10 lượt kiểm tra đoạn chat trong ngày (BR-08) |
+| `CHAT_DAILY_LIMIT` | 429 | Đã dùng hết 10 lượt AI đọc trong ngày (BR-08), chỉ trả cho `chat-checks`. Ở câu chuyện AI xác minh, hết lượt không báo lỗi mà kết luận coi như `UNCERTAIN` (BR-38) |
+| `STORY_ALREADY_SUBMITTED` | 409 | Giao dịch đã gửi câu chuyện, không kể bổ sung (BR-38) |
+| `AI_HOLD_ACTIVE` | 409 | Tự xác nhận giao dịch đang bị tạm giữ (BR-39) |
 | `CHAT_TOO_MANY_IMAGES` | 422 | Quá 3 ảnh (BR-08) |
 | `FILE_TOO_LARGE` | 413 | Ảnh quá 5 MB |
 
@@ -65,7 +67,8 @@ Mọi lỗi trả về cùng một cấu trúc; frontend hiển thị `message`,
 | --- | --- | --- | --- | --- |
 | Phân tích hành vi | `/score`, `/thresholds/suggest` | 0,5 giây | 2 giây | `/score`: áp dụng BR-28 (`kind = FALLBACK`). `/thresholds/suggest`: giữ ngưỡng hiện tại, thử lại lần sau |
 | LLM đọc đoạn chat (chạy nền) | `/chat/analyze` | Dưới 8 giây | 15 giây | `chat_checks.status = FAILED`; không thay đổi mức rủi ro |
-| AI xác minh, mỗi bước | `/verify/questions`, `/verify/evaluate` | Dưới 5 giây | 8 giây | Áp dụng BR-28 với giao dịch đang xác minh |
+| Câu hỏi gợi ý | `/verify/prompts` | 0,5 giây | 2 giây | Frontend hiển thị câu hỏi gợi ý chung có sẵn trong `GET /v1/config` |
+| AI xác minh (đọc câu chuyện) | `/verify/analyze` | Dưới 8 giây | 15 giây | Kết luận coi như `UNCERTAIN`, `verdict_source = FALLBACK_TIMEOUT` (BR-38) |
 
 Gọi Risk Engine không tự thử lại (retry) trong cùng một thao tác của user, để không kéo dài thời gian chờ.
 
@@ -88,10 +91,10 @@ Gọi Risk Engine không tự thử lại (retry) trong cùng một thao tác c�
 | | `POST /v1/transfer-sessions/{sessionId}/submit` | Bấm Chuyển: tạo giao dịch, đánh giá chốt | FR-TRF-02, 03 |
 | | `GET /v1/transactions/{transactionId}` | Trạng thái đầy đủ của giao dịch (gồm thông tin chờ người thân) | FR-GRD-06 |
 | | `POST /v1/transactions/{transactionId}/proceed` | Bấm "Vẫn chuyển" ở `WARN` | FR-TRF-03 |
-| | `POST /v1/transactions/{transactionId}/verification/start` | Chọn mục đích, nhận 2 câu hỏi | FR-VER-01, 02 |
-| | `POST /v1/transactions/{transactionId}/verification/answers` | Gửi câu trả lời, nhận kết luận | FR-VER-04 |
+| | `POST /v1/transactions/{transactionId}/verification/start` | Chọn mục đích, nhận câu hỏi gợi ý | FR-VER-01, 03 |
+| | `POST /v1/transactions/{transactionId}/verification/story` | Gửi câu chuyện (chữ, ảnh) một lần, nhận kết luận AI | FR-VER-04 – 08 |
 | | `POST /v1/transactions/{transactionId}/confirm` | Nhập PIN để tiền đi | FR-ACC-08, FR-GRD-08 |
-| | `POST /v1/transactions/{transactionId}/self-confirm` | Tự xác nhận sau khoảng chờ | FR-GRD-10 |
+| | `POST /v1/transactions/{transactionId}/self-confirm` | Tự xác nhận sau khoảng chờ (không dùng được khi tạm giữ) | FR-GRD-10, 17 |
 | | `POST /v1/transactions/{transactionId}/guardian-request/resend` | Gửi lại yêu cầu cho người thân sau khoảng chờ | FR-GRD-16 |
 | | `POST /v1/transactions/{transactionId}/cancel` | Hủy | FR-TRF-07 |
 | | `POST /v1/transactions/{transactionId}/mark-scam` | Đánh dấu lừa đảo | FR-ACC-09 |
@@ -105,8 +108,8 @@ Gọi Risk Engine không tự thử lại (retry) trong cùng một thao tác c�
 | | `GET /v1/guardian-requests/{requestId}` | Người thân xem yêu cầu xác nhận | FR-GRD-04 |
 | | `POST /v1/guardian-requests/{requestId}/decision` | Duyệt hoặc từ chối | FR-GRD-05 |
 | Chế độ an toàn | `GET /v1/protection` | Cài đặt hiện tại và yêu cầu đang chờ | FR-SAFE-06 |
-| | `GET /v1/protection/suggestion` | Ngưỡng AI đề xuất (`?usualAmount=` tùy chọn) | FR-SAFE-02, 03 |
-| | `POST /v1/protection/enable` | Bật chế độ an toàn | FR-SAFE-01 – 04 |
+| | `GET /v1/protection/suggestion` | Ngưỡng đề xuất tính từ thói quen (`?usualAmount=` tùy chọn) | FR-SAFE-02, 03 |
+| | `POST /v1/protection/enable` | Bật chế độ an toàn (kèm xác nhận đồng ý) | FR-SAFE-01 – 04 |
 | | `PATCH /v1/protection` | Đổi ngưỡng hoặc khoảng chờ | FR-CHG-01, 02 |
 | | `POST /v1/protection/disable` | Xin tắt chế độ an toàn | FR-CHG-02 |
 | | `GET /v1/protection/change-requests/{requestId}` | Xem yêu cầu giảm bảo vệ | FR-CHG-02 |
@@ -138,12 +141,17 @@ Các endpoint không liệt kê chi tiết dưới đây có request rỗng (ho�
   "chatMaxImageBytes": 5242880,
   "chatDailyLimit": 10,
   "chatSubmitWaitSeconds": 8,
+  "storyMaxChars": 5000,
+  "storyMinChars": null,
+  "storyWaitSeconds": 15,
+  "aiHoldCarryOverHours": 24,
+  "defaultStoryPrompts": ["Ai bảo bạn chuyển khoản này?", "Bạn biết người nhận qua đâu?", "Có ai dặn bạn giữ bí mật không?"],
   "previewDebounceMs": 500,
   "notificationPollSeconds": 3
 }
 ```
 
-`effectiveGuardianWaitSeconds` là 60 khi `demoMode = true`; khi `false` thì frontend dùng `waitMinutes` trong cài đặt của user. Frontend không tự hard-code các con số này.
+`effectiveGuardianWaitSeconds` là 60 khi `demoMode = true`; khi `false` thì frontend dùng `waitMinutes` trong cài đặt của user. `storyMinChars` là `null` cho tới khi chốt OPEN-07 của SRS (BR-38). Frontend không tự hard-code các con số này.
 
 ### 3.2 Tài khoản
 
@@ -262,6 +270,8 @@ Preview dùng cùng logic với đánh giá chốt nhưng không lưu. Risk Engi
 { "chatCheckId": "…", "status": "PROCESSING", "remainingToday": 7 }
 ```
 
+`remainingToday` tính chung kiểm tra đoạn chat và câu chuyện AI xác minh (BR-08).
+
 Backend gọi `/internal/v1/chat/analyze` ở nền, xóa ảnh và chữ ngay khi có kết quả hoặc lỗi (BR-34). Frontend hỏi kết quả mỗi 1 giây:
 
 `GET /v1/chat-checks/{chatCheckId}`
@@ -293,39 +303,39 @@ Xử lý của backend:
 1. Nếu phiên còn `chat_checks` đang `PROCESSING`: chờ tối đa 8 giây (BR-09).
 2. Nếu phiên đang có giao dịch `GUARDIAN_PENDING` hoặc `APPROVED` với người nhận hoặc số tiền khác: hủy giao dịch đó và báo người thân (FR-GRD-11).
 3. Gọi `/internal/v1/score`, lưu `assessments` (`kind = FINAL` hoặc `FALLBACK`).
-4. Nếu kết quả là `GUARDIAN_REQUIRED` mà user đã có giao dịch chờ người thân ở phiên khác → `GUARDIAN_PENDING_EXISTS` (BR-16).
-5. Tạo giao dịch với trạng thái theo bảng dưới; với `GUARDIAN_REQUIRED` thì tạo `guardian_requests` và gửi thông báo.
+4. Nếu kết quả là `GUARDIAN_REQUIRED` mà user đã có giao dịch chờ người thân ở phiên khác → `GUARDIAN_PENDING_EXISTS` (BR-16), kiểm tra trước bước AI xác minh để user không phải kể vô ích (FR-GRD-14).
+5. Chế độ an toàn, kết quả `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`: kiểm tra tạm giữ theo người nhận ([Data Model mục 5](02-data-model-persona.md#5-quy-tắc-tính-toán-từ-dữ-liệu)). Có → giao dịch `ai_hold = true`, `ai_hold_source = CARRY_OVER`, đi thẳng `GUARDIAN_PENDING` không qua AI xác minh (BR-39).
+6. Tạo giao dịch với trạng thái theo bảng dưới; nếu `GUARDIAN_PENDING` thì tạo `guardian_requests` và gửi thông báo.
 
 | `decision` | `status` giao dịch | `nextAction` |
 | --- | --- | --- |
 | `ALLOW` | `AWAITING_PIN` | `ENTER_PIN` |
 | `WARN` | `DRAFT` | `CONFIRM_WARNING` (gọi `/proceed` hoặc `/cancel`) |
 | `AI_VERIFY` | `VERIFYING` | `VERIFY` |
-| `GUARDIAN_REQUIRED` | `GUARDIAN_PENDING` | `WAIT_GUARDIAN` |
+| `GUARDIAN_REQUIRED` | `VERIFYING` | `VERIFY` (kể lại trước khi gửi người thân, FR-VER-02) |
+| `AI_VERIFY` / `GUARDIAN_REQUIRED` + tạm giữ theo người nhận | `GUARDIAN_PENDING` | `WAIT_GUARDIAN`, `aiHold = true` |
 
 ```jsonc
 // 201 Response
 {
   "transactionId": "…",
-  "status": "GUARDIAN_PENDING",
+  "status": "VERIFYING",
   "decision": "GUARDIAN_REQUIRED",
-  "redWarning": true,
-  "reasons": ["Lần đầu chuyển cho tài khoản này, số tiền vượt mức cần người thân xác nhận", "Đoạn chat có dấu hiệu giả danh công an"],
-  "nextAction": "WAIT_GUARDIAN",
-  "guardianRequest": {
-    "requestId": "…",
-    "waitUntil": "2026-12-01T08:05:00Z",
-    "targets": [
-      { "name": "Trần Minh Khang", "relationLabel": "Con trai", "deliveryStatus": "SENT" },
-      { "name": "Trần Thu Hoa", "relationLabel": "Con gái", "deliveryStatus": "SENT" }
-    ]
-  }
+  "redWarning": false,
+  "aiHold": false,
+  "reasons": ["Lần đầu chuyển cho tài khoản này, số tiền vượt mức cần người thân xác nhận", "Nội dung chuyển khoản có cụm 'tạm giữ'"],
+  "nextAction": "VERIFY",
+  "guardianRequest": null
 }
 ```
+
+Khi `status = GUARDIAN_PENDING` (tạm giữ theo người nhận), `guardianRequest` có dạng như response của `verification/story` ở mục 3.7.
 
 `POST /v1/transactions/{transactionId}/proceed` chỉ hợp lệ khi giao dịch `DRAFT` với đánh giá `WARN` (kể cả `WARN` sau AI xác minh) → chuyển `AWAITING_PIN`.
 
 ### 3.7 AI xác minh
+
+Hợp lệ khi giao dịch `VERIFYING` (SRS 3.4).
 
 `POST /v1/transactions/{transactionId}/verification/start`
 
@@ -334,39 +344,59 @@ Xử lý của backend:
 { "purpose": "ONLINE_JOB" }
 // 200 Response
 {
-  "questions": [
+  "prompts": [
     { "id": "OJ1", "text": "Bạn có phải nạp tiền trước để nhận nhiệm vụ hoặc hoa hồng không?" },
     { "id": "G1", "text": "Có ai đang hướng dẫn bạn chuyển khoản qua điện thoại hoặc tin nhắn không?" }
-  ]
+  ],
+  "remainingToday": 8
 }
 ```
 
-Mỗi câu trả lời dạng **Có / Không** để người lớn tuổi trả lời nhanh và LLM chấm ổn định.
+Câu hỏi chỉ để gợi ý user kể (FR-VER-03), không có ô trả lời riêng. Gọi lại với mục đích khác được, miễn là chưa gửi câu chuyện. Engine không phản hồi trong 2 giây → backend trả `defaultStoryPrompts` của `GET /v1/config`.
 
-`POST /v1/transactions/{transactionId}/verification/answers`
+`POST /v1/transactions/{transactionId}/verification/story` – `multipart/form-data`, gọi sau popup "Bạn đã kể xong chưa?" (FR-VER-05):
+
+| Trường | Bắt buộc | Mô tả |
+| --- | --- | --- |
+| `text` | Ít nhất một trong hai | Câu chuyện, tối đa 5.000 ký tự |
+| `images` | Ít nhất một trong hai | 0–3 ảnh đoạn chat, JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB |
+| `consent` | Có | Phải là `true` (FR-VER-04) |
+
+Xử lý của backend (đồng bộ, chờ tối đa 15 giây):
+
+1. Đã có `submitted_at` → `STORY_ALREADY_SUBMITTED`. Thiếu cả `text` lẫn `images`, hoặc `consent` khác `true` → `VALIDATION_ERROR`.
+2. Ghi `submitted_at`. Chọn kết luận dự phòng `UNCERTAIN` mà không gọi engine khi: hết lượt BR-08 (`FALLBACK_LIMIT`); không có ảnh và `text` ngắn hơn `storyMinChars` (`FALLBACK_TOO_SHORT`).
+3. Còn lại: gọi `/internal/v1/verify/analyze` (mục 5.5). Lỗi hoặc quá 15 giây → `UNCERTAIN` (`FALLBACK_ERROR` / `FALLBACK_TIMEOUT`).
+4. Xóa chữ và ảnh khỏi bộ nhớ ngay sau bước 3 (BR-34). Lưu kết quả vào `verifications` và `assessments` (`kind = VERIFY_RESULT`).
+5. Kết luận dự phòng thì backend tự áp SRS mục 5.1: `UNCERTAIN` → `GUARDIAN_REQUIRED`, không tạm giữ.
+6. `outcome = GUARDIAN_REQUIRED` mà user đang có giao dịch chờ người thân khác → `GUARDIAN_PENDING_EXISTS`, giao dịch giữ `VERIFYING` để user chờ hoặc hủy (FR-GRD-14). Ngược lại tạo `guardian_requests` kèm `ai_summary_snapshot` và gửi mẫu N06 (biến thể `AI_HOLD` nếu tạm giữ).
 
 ```jsonc
-// Request
-{ "answers": [ { "id": "OJ1", "value": "YES" }, { "id": "G1", "value": "YES" } ] }
 // 200 Response
 {
+  "verdict": "SCAM_LIKELY",
+  "verdictSource": "LLM",
+  "scenarioType": "ONLINE_JOB",
+  "signals": [ { "type": "UPFRONT_PAYMENT", "quote": "phải nạp 2 triệu mới nhận được nhiệm vụ" } ],
   "outcome": "GUARDIAN_REQUIRED",
+  "aiHold": true,
+  "redWarning": true,
   "status": "GUARDIAN_PENDING",
-  "reasons": ["Phải nạp tiền trước để nhận nhiệm vụ là dấu hiệu lừa đảo việc làm online"],
+  "reasons": ["Câu chuyện khớp kịch bản lừa đảo việc làm online", "Phải nạp tiền trước để nhận nhiệm vụ"],
   "nextAction": "WAIT_GUARDIAN",
-  "guardianRequest": { "requestId": "…", "waitUntil": "…", "targets": [ "…" ] }
+  "guardianRequest": { "requestId": "…", "waitUntil": "2026-12-01T08:05:00Z", "targets": [ { "name": "Phạm Thị Thu", "relationLabel": "Mẹ", "deliveryStatus": "SENT" } ] }
 }
 ```
 
-`outcome = WARN` → `status = DRAFT`, `nextAction = CONFIRM_WARNING`.
+`outcome = WARN` (chỉ khi `verdict = PLAUSIBLE` và đủ điều kiện BR-06) → `status = DRAFT`, `nextAction = CONFIRM_WARNING`, `guardianRequest = null`. Web hiển thị mẫu N18 theo `verdict` (FR-VER-07). Tóm tắt AI cho người thân không trả về cho user.
 
 ### 3.8 Xác nhận, tự xác nhận, hủy
 
-`POST /v1/transactions/{transactionId}/confirm` – header `Idempotency-Key`; request `{ "pin": "111111" }`. Hợp lệ khi `AWAITING_PIN`, hoặc `APPROVED` còn trong 15 phút. Thành công → `{ "status": "COMPLETED", "balance": 45500000 }`. Lỗi có thể gặp: `INVALID_PIN`, `INSUFFICIENT_BALANCE`, `APPROVAL_EXPIRED`, `INVALID_STATE`.
+`POST /v1/transactions/{transactionId}/confirm` – header `Idempotency-Key`; request `{ "pin": "111111" }`. Hợp lệ khi `AWAITING_PIN`, hoặc `APPROVED` còn trong 15 phút. Thành công → `{ "status": "COMPLETED", "balance": 45500000 }`. Lỗi có thể gặp: `INVALID_PIN`, `INSUFFICIENT_BALANCE`, `APPROVAL_EXPIRED`, `INVALID_STATE`. Khi giao dịch có AI xác minh chuyển `COMPLETED`, backend ghi `memory_features` vào `context_memories` theo điều kiện ở [Data Model mục 3.16](02-data-model-persona.md#316-context_memories--bộ-nhớ-đặc-trưng-br-40) (BR-40).
 
-`POST /v1/transactions/{transactionId}/self-confirm` – header `Idempotency-Key`; request `{ "pin": "111111", "acknowledged": true }`. Hợp lệ khi `SELF_CONFIRM_AVAILABLE` và chưa quá `selfConfirmDeadline`; `acknowledged` phải là `true` (BR-15).
+`POST /v1/transactions/{transactionId}/self-confirm` – header `Idempotency-Key`; request `{ "pin": "111111", "acknowledged": true }`. Hợp lệ khi `SELF_CONFIRM_AVAILABLE`, chưa quá `selfConfirmDeadline` và giao dịch không bị tạm giữ; `acknowledged` phải là `true` (BR-15). Giao dịch `aiHold = true` → `AI_HOLD_ACTIVE` (BR-39). Tự xác nhận không ghi bộ nhớ đặc trưng (BR-40).
 
-`POST /v1/transactions/{transactionId}/guardian-request/resend` – request rỗng. Hợp lệ khi `SELF_CONFIRM_AVAILABLE` và chưa quá `selfConfirmDeadline`. Tạo `guardian_requests` mới (`round` + 1) gửi tới mọi người thân đang `ACTIVE`, khoảng chờ và lần nhắc như lần đầu; giao dịch về `GUARDIAN_PENDING`; response giống `submit` khi `GUARDIAN_REQUIRED`. Không còn người thân `ACTIVE` → `INVALID_STATE`.
+`POST /v1/transactions/{transactionId}/guardian-request/resend` – request rỗng. Hợp lệ khi `SELF_CONFIRM_AVAILABLE` và chưa quá `selfConfirmDeadline`. Tạo `guardian_requests` mới (`round` + 1) gửi tới mọi người thân đang `ACTIVE`, khoảng chờ và lần nhắc như lần đầu, chép nguyên `ai_summary_snapshot` và `ai_hold`; giao dịch về `GUARDIAN_PENDING`; response có `guardianRequest` như mục 3.7. Không còn người thân `ACTIVE` → `INVALID_STATE`; giao dịch tạm giữ vẫn giữ tạm giữ, user hủy hoặc thêm người thân rồi gửi lại (FR-GRD-17).
 
 `POST /v1/transactions/{transactionId}/cancel` hợp lệ ở mọi trạng thái trước `COMPLETED`; nếu đang chờ người thân thì yêu cầu chuyển `WITHDRAWN` và người thân được báo.
 
@@ -374,7 +404,8 @@ Mỗi câu trả lời dạng **Có / Không** để người lớn tuổi trả
 
 ```json
 {
-  "transactionId": "…", "status": "GUARDIAN_PENDING", "decision": "GUARDIAN_REQUIRED",
+  "transactionId": "…", "status": "GUARDIAN_PENDING", "decision": "GUARDIAN_REQUIRED", "aiHold": true,
+  "verification": { "verdict": "SCAM_LIKELY", "scenarioType": "AUTHORITY_IMPERSONATION" },
   "recipient": { "displayName": "TRAN VAN BINH", "bankCode": "VCB", "maskedAccount": "•••• 6789" },
   "amount": 50000000, "note": "nop tien tam giu",
   "reasons": ["…"],
@@ -413,12 +444,18 @@ Mỗi câu trả lời dạng **Có / Không** để người lớn tuổi trả
   "recipient": { "displayName": "TRAN VAN BINH", "bankCode": "VCB", "maskedAccount": "•••• 6789", "familiarity": "NEW" },
   "reasons": ["Số tiền gấp 12 lần mức thường ngày", "Nội dung chuyển khoản có cụm 'tạm giữ'"],
   "chatSignals": [ { "type": "AUTHORITY_IMPERSONATION", "quote": "Tôi là cán bộ công an quận…" } ],
+  "aiHold": true,
+  "aiSummary": {
+    "summary": "Bà Lan kể có người tự xưng công an yêu cầu chuyển tiền vào tài khoản tạm giữ để điều tra.",
+    "scenarioType": "AUTHORITY_IMPERSONATION",
+    "signals": [ { "type": "SECRECY", "quote": "bảo không được nói với con cháu" } ]
+  },
   "waitUntil": "2026-12-01T08:05:00Z",
   "decidedByName": null
 }
 ```
 
-Không trả về số dư, giao dịch khác hay ảnh gốc (BR-34).
+Không trả về số dư, giao dịch khác, câu chuyện hay ảnh gốc (BR-34). `aiSummary` là `null` với giao dịch tạm giữ theo người nhận (không có câu chuyện mới); khi đó `reasons` ghi lý do tạm giữ.
 
 `POST /v1/guardian-requests/{requestId}/decision` → request `{ "decision": "APPROVE" }` hoặc `"REJECT"`. Chỉ hợp lệ khi yêu cầu còn `PENDING`. Người đến sau → `REQUEST_ALREADY_DECIDED` kèm `details.decidedByName`. Yêu cầu đã hết khoảng chờ hoặc bị rút lại → `REQUEST_EXPIRED`; web hiển thị "Yêu cầu này đã hết hạn" (BR-15).
 
@@ -430,7 +467,9 @@ Không trả về số dư, giao dịch khác hay ảnh gốc (BR-34).
 { "thresholdUnusual": 5000000, "thresholdGuardian": 15000000, "source": "AI", "basedOnTransactions": 34 }
 ```
 
-`POST /v1/protection/enable` → request `{ "thresholdUnusual", "thresholdGuardian", "waitMinutes", "usualAmountAnswer" }` (`usualAmountAnswer` có thể `null`). Yêu cầu ít nhất 1 người thân `ACTIVE`; `thresholdUnusual` phải nhỏ hơn `thresholdGuardian`. Lần bật đầu tiên được chỉnh ngưỡng tự do (BR-25).
+`source = AI` là giá trị giữ cho tương thích, nghĩa là ngưỡng do Risk Engine tính bằng thống kê từ lịch sử (BR-23).
+
+`POST /v1/protection/enable` → request `{ "thresholdUnusual", "thresholdGuardian", "waitMinutes", "usualAmountAnswer", "acknowledged" }` (`usualAmountAnswer` có thể `null`; `acknowledged` phải là `true`: user đã tick màn hình đồng ý về khoảng chờ, tạm giữ và trách nhiệm, FR-SAFE-01, BR-41). Yêu cầu ít nhất 1 người thân `ACTIVE`; `thresholdUnusual` phải nhỏ hơn `thresholdGuardian`. Lần bật đầu tiên được chỉnh ngưỡng tự do (BR-25).
 
 `PATCH /v1/protection` → request chỉ gồm trường muốn đổi: `thresholdUnusual`, `thresholdGuardian`, `waitMinutes`.
 
@@ -467,7 +506,7 @@ Không trả về số dư, giao dịch khác hay ảnh gốc (BR-34).
   "unreadCount": 1,
   "items": [
     {
-      "notificationId": "…", "templateCode": "N06", "createdAt": "2026-12-01T07:05:01Z", "read": false,
+      "notificationId": "…", "templateCode": "N06", "variant": "AI_HOLD", "createdAt": "2026-12-01T07:05:01Z", "read": false,
       "title": "Bà Nguyễn Thị Lan cần bạn xác nhận giao dịch",
       "body": "Số tiền: 50.000.000đ …",
       "action": { "type": "GUARDIAN_REQUEST", "refId": "…" }
@@ -491,7 +530,7 @@ Không phải endpoint nhưng là một phần hợp đồng về hành vi. Ch�
 | Tác vụ | Điều kiện | Hành động | Luật |
 | --- | --- | --- | --- |
 | Nhắc người thân | `remind_at` đã qua, chưa nhắc, yêu cầu còn `PENDING` | Gửi lại thông báo cho người chưa phản hồi | BR-11 |
-| Hết khoảng chờ | `wait_until` đã qua, yêu cầu `PENDING` | Yêu cầu → `WAIT_EXPIRED`, giao dịch → `SELF_CONFIRM_AVAILABLE`, gửi mẫu N08 | BR-15 |
+| Hết khoảng chờ | `wait_until` đã qua, yêu cầu `PENDING` | Yêu cầu → `WAIT_EXPIRED`, giao dịch → `SELF_CONFIRM_AVAILABLE`, gửi mẫu N08 (biến thể `AI_HOLD` nếu tạm giữ: chỉ gửi lại hoặc hủy) | BR-15, BR-39 |
 | Hết hiệu lực duyệt | `approval_expires_at` đã qua, giao dịch `APPROVED` | Giao dịch → `EXPIRED` | BR-13 |
 | Hết hạn tự xác nhận | `self_confirm_deadline` đã qua, giao dịch `SELF_CONFIRM_AVAILABLE` hoặc `GUARDIAN_PENDING` ở lượt gửi lại | Giao dịch → `EXPIRED`; yêu cầu đang `PENDING` → `WAIT_EXPIRED` | BR-15 |
 | Tự áp dụng giảm bảo vệ | `auto_apply_at` đã qua, yêu cầu `PENDING` | Áp dụng, `applied_via = TIMEOUT`, báo user và người thân (mẫu N16) | BR-19 |
@@ -499,15 +538,15 @@ Không phải endpoint nhưng là một phần hợp đồng về hành vi. Ch�
 
 ## 5. API nội bộ Risk Engine
 
-Risk Engine chứa bộ luật quyết định (ma trận SRS mục 5) và trả về kết quả cuối cùng. Lỗi trả về theo định dạng mục 1.1; riêng `/chat/analyze` có thêm mã nội bộ `LLM_UNAVAILABLE` (HTTP 502, chỉ dùng giữa engine và backend). Backend chỉ tự quyết khi engine lỗi (BR-28) và áp giới hạn tăng ngưỡng 20% (BR-24). Engine không lưu dữ liệu và không nhận họ tên, số điện thoại, tên người nhận hay `scenario_tag`.
+Risk Engine chứa bộ luật quyết định (ma trận SRS mục 5) và trả về kết quả cuối cùng. Lỗi trả về theo định dạng mục 1.1; riêng `/chat/analyze` và `/verify/analyze` có thêm mã nội bộ `LLM_UNAVAILABLE` (HTTP 502, chỉ dùng giữa engine và backend). Backend chỉ tự quyết khi engine lỗi (BR-28), khi dùng kết luận dự phòng của BR-38, khi kiểm tra tạm giữ theo người nhận (BR-39) và khi áp giới hạn tăng ngưỡng 20% (BR-24). Engine không lưu dữ liệu và không nhận họ tên, số điện thoại, tên người nhận hay `scenario_tag`.
 
 | Endpoint | Mục đích | Chờ tối đa |
 | --- | --- | --- |
 | `POST /internal/v1/score` | Đánh giá một giao dịch | 2 giây |
 | `POST /internal/v1/thresholds/suggest` | Tính ngưỡng đề xuất | 2 giây |
 | `POST /internal/v1/chat/analyze` | LLM đọc đoạn chat | 15 giây |
-| `POST /internal/v1/verify/questions` | Sinh 2 câu hỏi theo mục đích | 8 giây |
-| `POST /internal/v1/verify/evaluate` | Chấm câu trả lời | 8 giây |
+| `POST /internal/v1/verify/prompts` | Câu hỏi gợi ý theo mục đích (không gọi LLM) | 2 giây |
+| `POST /internal/v1/verify/analyze` | LLM đọc câu chuyện cùng hồ sơ hành vi, trả kết luận AI và kết quả sau BR-37 | 15 giây |
 | `GET /internal/v1/evaluation` | Kết quả đánh giá tập test | 2 giây |
 | `GET /internal/v1/health` | Kiểm tra engine còn sống; **không cần** `X-Internal-Key`; response chỉ gồm `status`, `engineVersion`, `llmProvider` | 2 giây |
 
@@ -573,45 +612,74 @@ Risk Engine chứa bộ luật quyết định (ma trận SRS mục 5) và trả
 
 Engine không lưu ảnh, không ghi ảnh vào log. `quote` tối đa 120 ký tự.
 
-### 5.4 `POST /internal/v1/verify/questions`
+### 5.4 `POST /internal/v1/verify/prompts`
 
 ```jsonc
 // Request
-{ "purpose": "ONLINE_JOB", "familiarity": "NEW", "amount": 2000000, "signals": [ "…" ], "chatSignals": [] }
+{ "purpose": "ONLINE_JOB" }
 // Response
-{ "questions": [ { "id": "OJ1", "text": "…" }, { "id": "OJ2", "text": "…" } ] }
+{ "prompts": [ { "id": "OJ1", "text": "…" }, { "id": "G1", "text": "…" } ] }
 ```
 
-`id` là mã câu hỏi trong ngân hàng câu hỏi ([Risk Engine Spec mục 6.1](06-risk-engine-spec.md#61-ngân-hàng-câu-hỏi)). Backend lưu và gửi lại nguyên `id`; `/verify/evaluate` trả `400 VALIDATION_ERROR` nếu nhận `id` không có trong ngân hàng câu hỏi.
+Lấy từ ngân hàng câu hỏi ([Risk Engine Spec mục 6.1](06-risk-engine-spec.md#61-câu-hỏi-gợi-ý)). `purpose` lạ → `400 VALIDATION_ERROR`.
 
-### 5.5 `POST /internal/v1/verify/evaluate`
+### 5.5 `POST /internal/v1/verify/analyze`
 
 ```jsonc
 // Request
 {
+  "requestId": "…",
   "purpose": "ONLINE_JOB",
-  "questions": [ { "id": "OJ1", "text": "…" }, { "id": "OJ2", "text": "…" } ],
-  "answers": [ { "id": "OJ1", "value": "YES" }, { "id": "OJ2", "value": "YES" } ],
-  "score": { "decision": "AI_VERIFY", "familiarity": "NEW", "signals": [ "…" ] },
+  "story": { "text": "Có chị trên Facebook nhận em làm cộng tác viên, bảo nạp 2 triệu mới nhận được nhiệm vụ…", "images": [] },
+  "user": { "ageYears": 20, "accountAgeDays": 365 },
+  "settings": { "thresholdUnusual": 1000000, "thresholdGuardian": 5000000, "thresholdSource": "AI", "usualAmountAnswer": null },
+  "transaction": { "recipientKey": "B:TCB:999902458812", "recipientType": "BANK", "amount": 2000000, "note": "", "createdAt": "2026-12-01T07:05:00Z" },
+  "history": [ "…" ],
+  "memories": [ { "recipientKey": "B:BIDV:999900000000", "purpose": "DEPOSIT_SERVICE", "relation": "LANDLORD", "isRecurring": true, "scenarioType": "NONE" } ],
+  "score": { "decision": "AI_VERIFY", "familiarity": "NEW", "comparedAmount": 2000000, "redWarning": false, "signals": [ "…" ] },
   "chatSignals": []
 }
-// Response
-{ "outcome": "GUARDIAN_REQUIRED", "reasons": ["…"], "signals": [ { "code": "VERIFY_UPFRONT_PAYMENT", "detail": "…" } ] }
 ```
 
-`outcome` chỉ là `WARN` hoặc `GUARDIAN_REQUIRED` (BR-06).
+```jsonc
+// Response
+{
+  "verdict": "SCAM_LIKELY",
+  "scenarioType": "ONLINE_JOB",
+  "signals": [ { "type": "UPFRONT_PAYMENT", "quote": "phải nạp 2 triệu mới nhận được nhiệm vụ" } ],
+  "guardianSummary": "Bảo kể được nhận làm cộng tác viên qua Facebook và phải nạp 2 triệu để nhận nhiệm vụ.",
+  "outcome": "GUARDIAN_REQUIRED",
+  "aiHold": true,
+  "redWarning": true,
+  "reasons": ["Câu chuyện khớp kịch bản lừa đảo việc làm online", "Phải nạp tiền trước để nhận nhiệm vụ"],
+  "memoryFeatures": { "purpose": "ONLINE_JOB", "relation": "STRANGER", "isRecurring": false, "scenarioType": "ONLINE_JOB" },
+  "rulesApplied": ["BR-37", "BR-39"],
+  "engineVersion": "0.2.0"
+}
+```
+
+- `history`, `user`, `settings` giống `/score`; `memories` theo [Data Model mục 5](02-data-model-persona.md#5-quy-tắc-tính-toán-từ-dữ-liệu). Engine dựng hồ sơ hành vi từ các trường này ([Risk Engine Spec mục 6.2](06-risk-engine-spec.md#62-hồ-sơ-hành-vi)).
+- `score` là kết quả `/score` của chính giao dịch; engine trả `400 VALIDATION_ERROR` nếu `score.decision` không phải `AI_VERIFY` hay `GUARDIAN_REQUIRED`, hoặc nếu `story` không có cả chữ lẫn ảnh.
+- `outcome`, `aiHold` đã áp SRS mục 5.1; backend dùng nguyên. `outcome` chỉ là `WARN` hoặc `GUARDIAN_REQUIRED`; `WARN` chỉ khi `score.decision = AI_VERIFY`.
+- `guardianSummary` tối đa 3 câu, `quote` tối đa 120 ký tự, `reasons` tối đa 2 phần tử (BR-35). `memoryFeatures` chỉ gồm giá trị trong danh sách chuẩn của [Data Model mục 4](02-data-model-persona.md#4-danh-sách-giá-trị-chuẩn).
+- Engine không lưu câu chuyện hay ảnh, không ghi vào log (BR-34).
 
 ### 5.6 `GET /internal/v1/evaluation`
 
 ```json
 {
   "generatedAt": "…", "testCases": 150,
-  "recall": 0.0, "precision": 0.0, "interruptionRate": 0.0,
-  "confusionMatrix": { "labels": ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"], "scam": [0, 0, 0, 0], "legit": [0, 0, 0, 0] }
+  "recall": 0.0, "recallExtended": 0.0, "precision": 0.0, "interruptionRate": 0.0, "bankSimInterruptionRate": 0.0,
+  "confusionMatrix": { "labels": ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"], "scam": [0, 0, 0, 0], "legit": [0, 0, 0, 0] },
+  "aiVerdict": {
+    "storyCases": 0,
+    "withProfile": { "accuracy": 0.0, "scamLikelyRecall": 0.0, "plausibleOnScamRate": 0.0, "legitToGuardianRate": 0.0 },
+    "withoutProfile": { "accuracy": 0.0, "scamLikelyRecall": 0.0, "plausibleOnScamRate": 0.0, "legitToGuardianRate": 0.0 }
+  }
 }
 ```
 
-Số liệu lấy từ file kết quả do Risk Engine sinh khi chạy tập test; giá trị `0.0` ở trên chỉ là mẫu định dạng.
+Số liệu lấy từ file kết quả do Risk Engine sinh khi chạy tập test; giá trị `0.0` ở trên chỉ là mẫu định dạng. Định nghĩa từng số đo, gồm `aiVerdict` (có và không có hồ sơ hành vi), ở [Risk Engine Spec mục 9.2](06-risk-engine-spec.md#92-số-đo).
 
 ## 6. Mã tín hiệu
 
@@ -627,15 +695,29 @@ Số liệu lấy từ file kết quả do Risk Engine sinh khi chạy tập tes
 | | `RISKY_NOTE` | Nội dung chuyển khoản chứa từ khóa rủi ro |
 | | `NEW_ACCOUNT` | Tài khoản mới mở |
 | | `CHAT_SCAM_SIGNALS` | Đoạn chat có dấu hiệu lừa đảo |
-| Đoạn chat (`type`) | `AUTHORITY_IMPERSONATION` | Giả danh công an, tòa án, ngân hàng, cơ quan nhà nước |
+| | `STORY_SCAM_SIGNALS` | Câu chuyện hoặc ảnh ở AI xác minh có dấu hiệu lừa đảo |
+| | `AI_HOLD_CARRY_OVER` | Tạm giữ vì cùng người nhận trong 24 giờ sau kết luận `SCAM_LIKELY` (BR-39) |
+| Đoạn chat và câu chuyện (`type`) | `AUTHORITY_IMPERSONATION` | Giả danh công an, tòa án, ngân hàng, cơ quan nhà nước |
 | | `URGENCY` | Tạo áp lực thời gian |
 | | `SECRECY` | Yêu cầu giữ bí mật |
 | | `SAFE_ACCOUNT` | Chuyển vào "tài khoản an toàn", "tạm giữ" |
 | | `UPFRONT_PAYMENT` | Nạp tiền trước để nhận nhiệm vụ, hoa hồng, khoản vay |
 | | `INVESTMENT_PROMISE` | Hứa lợi nhuận cao, chắc chắn |
 | | `CREDENTIAL_REQUEST` | Xin OTP, mật khẩu, cài ứng dụng lạ |
+| | `REMOTE_GUIDANCE` | Có người hướng dẫn chuyển khoản từ xa qua điện thoại hoặc tin nhắn |
+| | `IMPERSONATED_RELATIVE` | Người nhắn tự nhận là người thân, dùng tài khoản hoặc số mới |
+| | `UNSEEN_GOODS_SERVICE` | Trả tiền cho hàng, phòng, dịch vụ chưa xem hoặc người chưa gặp |
 | | `OTHER` | Dấu hiệu khác (kèm `quote`) |
-| AI xác minh | `VERIFY_*` | Tín hiệu từ câu trả lời, định nghĩa chi tiết trong Risk Engine Spec |
+| Loại kịch bản (`scenarioType`) | `NONE` | Không khớp kịch bản lừa đảo nào |
+| | `AUTHORITY_IMPERSONATION` | Giả danh công an, tòa án, ngân hàng, cơ quan nhà nước |
+| | `ONLINE_JOB` | Việc làm online, nạp tiền làm nhiệm vụ |
+| | `INVESTMENT` | Đầu tư, tiền ảo, lợi nhuận cao |
+| | `FAKE_RELATIVE` | Giả người thân, bạn bè cần tiền gấp |
+| | `DEPOSIT_RENTAL` | Lừa đặt cọc thuê nhà, phòng |
+| | `FAKE_GOODS` | Hàng giả, giả shipper, không giao hàng |
+| | `LOAN_FEE` | Vay tiền online, phải đóng phí trước |
+| | `ROMANCE` | Lừa tình cảm, nhận quà, gửi tiền |
+| | `OTHER_SCAM` | Kịch bản lừa đảo khác |
 
 Thêm mã mới phải cập nhật bảng này để frontend và backend không gặp mã lạ.
 
@@ -647,7 +729,11 @@ Thêm mã mới phải cập nhật bảng này để frontend và backend khôn
 2. `GET /v1/recipients/lookup?type=BANK&bankCode=VCB&accountNumber=999901236789`.
 3. User nhập số tiền → `POST …/preview` (500 ms sau khi ngừng gõ) → `GUARDIAN_REQUIRED`.
 4. (Tùy chọn) `POST …/chat-checks` → `GET /v1/chat-checks/{id}` mỗi 1 giây đến khi `DONE`.
-5. Bấm Chuyển → `POST …/submit` → `GUARDIAN_PENDING`.
-6. Màn hình chờ gọi `GET /v1/transactions/{id}` mỗi 3 giây.
-7. Khang: `GET /v1/notifications` thấy N06 → `GET /v1/guardian-requests/{id}` → `POST …/decision` với `REJECT`.
-8. LAN thấy giao dịch `CANCELLED` và thông báo N07.
+5. Bấm Chuyển → `POST …/submit` → `VERIFYING`, `nextAction = VERIFY`.
+6. Chọn "Nộp tiền cho cơ quan nhà nước" → `POST …/verification/start` → câu hỏi gợi ý.
+7. Bà Lan kể (gõ hoặc nói thành chữ), xác nhận popup → `POST …/verification/story` → `SCAM_LIKELY`, `aiHold = true`, `GUARDIAN_PENDING`; web hiển thị N18 biến thể đỏ.
+8. Màn hình chờ gọi `GET /v1/transactions/{id}` mỗi 3 giây.
+9. Khang: `GET /v1/notifications` thấy N06 biến thể `AI_HOLD` → `GET /v1/guardian-requests/{id}` (có `aiSummary`) → `POST …/decision` với `REJECT`.
+10. LAN thấy giao dịch `CANCELLED` và thông báo N07. Nếu không ai phản hồi: N08 biến thể `AI_HOLD`, chỉ gửi lại hoặc hủy; gọi `self-confirm` → `AI_HOLD_ACTIVE`.
+
+**Kịch bản đặt cọc hợp lý (AN):** `submit` → `VERIFYING` → `verification/start` với `DEPOSIT_SERVICE` → `verification/story` → `PLAUSIBLE`, `outcome = WARN`, `status = DRAFT` → `proceed` → `confirm` với PIN → `COMPLETED`, backend ghi bộ nhớ đặc trưng (BR-40).
