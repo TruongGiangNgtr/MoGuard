@@ -178,7 +178,7 @@ Bắt buộc khi đánh giá chốt là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`. 
 | Mã | Yêu cầu | Luật |
 | --- | --- | --- |
 | FR-NOTI-01 | Mỗi user có hộp thông báo trong app; thông báo mới xuất hiện mà không cần tải lại trang | BR-32 |
-| FR-NOTI-02 | Hệ thống dùng đúng 18 mẫu thông báo tại [Tổng quan mục 10](00-overview.md#10-thông-báo), gồm mẫu báo người thân về giao dịch bị tạm giữ; LLM chỉ điền phần lý do và tóm tắt AI | BR-35 |
+| FR-NOTI-02 | Hệ thống dùng đúng 18 mẫu thông báo tại [Tổng quan mục 10](00-overview.md#10-thông-báo), gồm mẫu kết quả AI xác minh (mẫu 18) và các biến thể tạm giữ của mẫu 5, 6, 8; LLM chỉ điền phần lý do và tóm tắt AI | BR-35 |
 | FR-NOTI-03 | Thông báo có nút hành động (Duyệt, Từ chối, Chấp nhận…) thực hiện được ngay trong app | |
 
 ### 3.9 Developer Console (CON)
