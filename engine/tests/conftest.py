@@ -55,14 +55,3 @@ def score_body() -> dict:
         "chatSignals": [{"type": "AUTHORITY_IMPERSONATION", "quote": "Tôi là cán bộ công an quận…"}],
     }
 
-
-@pytest.fixture
-def evaluate_body() -> dict:
-    # API Contract 5.5 example, with question ids from the bank (Risk Engine Spec 6.1).
-    return {
-        "purpose": "ONLINE_JOB",
-        "questions": [{"id": "OJ1", "text": "Câu 1"}, {"id": "OJ2", "text": "Câu 2"}],
-        "answers": [{"id": "OJ1", "value": "YES"}, {"id": "OJ2", "value": "YES"}],
-        "score": {"decision": "AI_VERIFY", "familiarity": "NEW", "signals": []},
-        "chatSignals": [],
-    }

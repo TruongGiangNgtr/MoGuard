@@ -15,10 +15,8 @@ from app.schemas import (
     ScoreResponse,
     ThresholdsRequest,
     ThresholdsResponse,
-    VerifyEvaluateRequest,
-    VerifyEvaluateResponse,
-    VerifyQuestionsRequest,
-    VerifyQuestionsResponse,
+    VerifyPromptsRequest,
+    VerifyPromptsResponse,
 )
 from app.request_log import RequestLogMiddleware
 from app.security import InternalKeyMiddleware
@@ -58,14 +56,9 @@ def analyze_chat(body: ChatAnalyzeRequest, request: Request) -> ChatAnalyzeRespo
     return placeholders.analyze_chat(body)
 
 
-@router.post("/verify/questions", response_model=VerifyQuestionsResponse)
-def verify_questions(body: VerifyQuestionsRequest) -> VerifyQuestionsResponse:
-    return verification.pick_questions(body)
-
-
-@router.post("/verify/evaluate", response_model=VerifyEvaluateResponse)
-def verify_evaluate(body: VerifyEvaluateRequest) -> VerifyEvaluateResponse:
-    return verification.evaluate(body)
+@router.post("/verify/prompts", response_model=VerifyPromptsResponse)
+def verify_prompts(body: VerifyPromptsRequest) -> VerifyPromptsResponse:
+    return verification.story_prompts(body)
 
 
 @router.get("/evaluation", response_model=EvaluationResponse)

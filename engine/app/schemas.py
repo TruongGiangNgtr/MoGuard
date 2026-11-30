@@ -12,8 +12,6 @@ from typing import Annotated
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
-from app import question_bank
-
 MAX_REASONS = 2
 MAX_REASON_CHARS = 80  # API Contract 5.1
 MAX_QUOTE_CHARS = 120  # API Contract 5.3
@@ -77,11 +75,6 @@ class Purpose(str, Enum):
     OTHER = "OTHER"
 
 
-class AnswerValue(str, Enum):
-    YES = "YES"
-    NO = "NO"
-
-
 class ChatSignalType(str, Enum):
     AUTHORITY_IMPERSONATION = "AUTHORITY_IMPERSONATION"
     URGENCY = "URGENCY"
@@ -90,6 +83,9 @@ class ChatSignalType(str, Enum):
     UPFRONT_PAYMENT = "UPFRONT_PAYMENT"
     INVESTMENT_PROMISE = "INVESTMENT_PROMISE"
     CREDENTIAL_REQUEST = "CREDENTIAL_REQUEST"
+    REMOTE_GUIDANCE = "REMOTE_GUIDANCE"
+    IMPERSONATED_RELATIVE = "IMPERSONATED_RELATIVE"
+    UNSEEN_GOODS_SERVICE = "UNSEEN_GOODS_SERVICE"
     OTHER = "OTHER"
 
 
@@ -104,29 +100,12 @@ class BehaviorSignalCode(str, Enum):
     RISKY_NOTE = "RISKY_NOTE"
     NEW_ACCOUNT = "NEW_ACCOUNT"
     CHAT_SCAM_SIGNALS = "CHAT_SCAM_SIGNALS"
+    # Never produced by /score; listed so a score echoed back by the backend still validates.
+    STORY_SCAM_SIGNALS = "STORY_SCAM_SIGNALS"
+    AI_HOLD_CARRY_OVER = "AI_HOLD_CARRY_OVER"
 
 
-BEHAVIOR_CODES = {c.value for c in BehaviorSignalCode}
-
-# Full VERIFY_* list from Risk Engine Spec 6.1 (API Contract 6 points there).
-VERIFY_CODES = {
-    "VERIFY_REMOTE_GUIDANCE",
-    "VERIFY_SECRECY",
-    "VERIFY_URGENCY",
-    "VERIFY_UNSEEN_GOODS",
-    "VERIFY_NAME_MISMATCH",
-    "VERIFY_UNCONFIRMED_RELATIVE",
-    "VERIFY_NEW_CONTACT_CHANNEL",
-    "VERIFY_UNSEEN_SERVICE",
-    "VERIFY_NO_CONTRACT",
-    "VERIFY_GUARANTEED_PROFIT",
-    "VERIFY_STRANGER_REFERRAL",
-    "VERIFY_AUTHORITY_REQUEST",
-    "VERIFY_SAFE_ACCOUNT",
-    "VERIFY_UPFRONT_PAYMENT",
-    "VERIFY_TASK_REFUND_PROMISE",
-}
-SIGNAL_CODES = BEHAVIOR_CODES | VERIFY_CODES
+SIGNAL_CODES = {c.value for c in BehaviorSignalCode}
 
 Money = Annotated[int, Field(gt=0)]
 Reason = Annotated[str, StringConstraints(min_length=1, max_length=MAX_REASON_CHARS)]
@@ -145,7 +124,7 @@ class Signal(CamelModel):
     def known_code(cls, value: str) -> str:
         if value in SIGNAL_CODES:
             return value
-        raise ValueError("unknown signal code (API Contract 6, Risk Engine Spec 6.1)")
+        raise ValueError("unknown signal code (API Contract 6)")
 
 
 class ChatSignal(CamelModel):
@@ -298,69 +277,20 @@ class ChatAnalyzeResponse(CamelModel):
     summary: str
 
 
-# ---------- 5.4 POST /verify/questions ----------
+# ---------- 5.4 POST /verify/prompts ----------
 
 
-class Question(CamelModel):
-    id: Annotated[str, StringConstraints(min_length=1, max_length=40)]
-    text: Annotated[str, StringConstraints(min_length=1, max_length=200)]
-
-
-class VerifyQuestionsRequest(CamelModel):
-    purpose: Purpose
-    familiarity: Familiarity
-    amount: Money
-    signals: list[Signal] = Field(default_factory=list)
-    chat_signals: list[ChatSignal] = Field(default_factory=list)
-
-
-class VerifyQuestionsResponse(CamelModel):
-    questions: list[Question] = Field(min_length=2, max_length=2)
-
-
-# ---------- 5.5 POST /verify/evaluate ----------
-
-
-class Answer(CamelModel):
+class StoryPrompt(CamelModel):
     id: str
-    value: AnswerValue
+    text: str
 
 
-class VerifyScoreContext(CamelModel):
-    decision: Decision
-    familiarity: Familiarity
-    signals: list[Signal] = Field(default_factory=list)
-
-
-class VerifyEvaluateRequest(CamelModel):
+class VerifyPromptsRequest(CamelModel):
     purpose: Purpose
-    questions: list[Question] = Field(min_length=2, max_length=2)
-    answers: list[Answer] = Field(min_length=2, max_length=2)
-    score: VerifyScoreContext
-    chat_signals: list[ChatSignal] = Field(default_factory=list)
-
-    @model_validator(mode="after")
-    def consistent(self) -> "VerifyEvaluateRequest":
-        question_ids = [q.id for q in self.questions]
-        if len(set(question_ids)) != len(question_ids):
-            raise ValueError("question ids must be unique")
-        if sorted(a.id for a in self.answers) != sorted(question_ids):
-            raise ValueError("answers must cover exactly the given questions")
-        # Questions come from /verify/questions, so an id outside the bank cannot be graded.
-        if any(qid not in question_bank.BY_ID for qid in question_ids):
-            raise ValueError("question id is not in the question bank (Risk Engine Spec 6.1)")
-        # BR-06: verification only starts from AI_VERIFY and never for familiar recipients.
-        if self.score.decision is not Decision.AI_VERIFY:
-            raise ValueError("score.decision must be AI_VERIFY (BR-06)")
-        if self.score.familiarity is Familiarity.FAMILIAR:
-            raise ValueError("verification does not apply to FAMILIAR recipients (BR-06)")
-        return self
 
 
-class VerifyEvaluateResponse(CamelModel):
-    outcome: VerifyOutcome
-    reasons: list[Reason] = Field(max_length=MAX_REASONS)
-    signals: list[Signal]
+class VerifyPromptsResponse(CamelModel):
+    prompts: list[StoryPrompt]
 
 
 # ---------- 5.6 GET /evaluation ----------
