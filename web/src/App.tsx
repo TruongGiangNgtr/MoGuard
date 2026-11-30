@@ -1,0 +1,79 @@
+import { lazy, Suspense } from "react";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { useConfig } from "@/hooks/useConfig";
+import { errorMessage } from "@/lib/api";
+import AuthPage from "@/pages/AuthPage";
+import HomePage from "@/pages/HomePage";
+import PlaceholderPage from "@/pages/PlaceholderPage";
+const TransferPage = lazy(() => import("@/pages/TransferPage"));
+const TransferSuccessPage = lazy(() => import("@/pages/TransferSuccessPage"));
+function RequireAuth() {
+  const { token } = useAuth();
+  return token ? <Outlet /> : <Navigate to="/login" replace />;
+}
+export default function App() {
+  const config = useConfig();
+  return (
+    <>
+      {config.isError && (
+        <div
+          role="alert"
+          className="mx-auto flex max-w-[430px] flex-wrap items-center gap-2 bg-amber-100 p-3 text-sm text-amber-950"
+        >
+          {errorMessage(config.error)}
+          <button
+            type="button"
+            className="pressable mg-button mg-secondary"
+            onClick={() => void config.refetch()}
+          >
+            Tải lại cấu hình
+          </button>
+        </div>
+      )}
+      <Suspense
+        fallback={
+          <p role="status" className="mx-auto max-w-[430px] p-6">
+            Đang tải màn hình…
+          </p>
+        }
+      >
+        <Routes>
+          <Route path="/login" element={<AuthPage key="login" />} />
+          <Route
+            path="/register"
+            element={<AuthPage key="register" register />}
+          />
+          <Route
+            path="/console"
+            element={<PlaceholderPage title="Console" />}
+          />
+          <Route element={<RequireAuth />}>
+            <Route index element={<HomePage />} />
+            <Route path="/transfer" element={<TransferPage />} />
+            <Route
+              path="/transfers/:id/success"
+              element={<TransferSuccessPage />}
+            />
+            {[
+              { path: "/guardians", title: "Người thân" },
+              { path: "/settings/protection", title: "Cài đặt bảo vệ" },
+              { path: "/notifications", title: "Thông báo" },
+              { path: "/transfers/:id/waiting", title: "Chờ người thân" },
+            ].map((r) => (
+              <Route
+                key={r.path}
+                path={r.path}
+                element={<PlaceholderPage title={r.title} />}
+              />
+            ))}
+          </Route>
+          <Route
+            path="*"
+            element={<PlaceholderPage title="Trang không tồn tại" />}
+          />
+        </Routes>
+      </Suspense>
+    </>
+  );
+}

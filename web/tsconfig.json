@@ -1,4 +1,5 @@
 {
+  "exclude": ["_ui-reference"],
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] }
   },

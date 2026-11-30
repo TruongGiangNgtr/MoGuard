@@ -1,32 +1,85 @@
-# React + TypeScript + Vite
+# MoGuard Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Frontend React + TypeScript + Vite cho ví giả lập MoGuard.
 
-Currently, two official plugins are available:
+## Chạy local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Từ thư mục `web/`:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install
+# Chỉ copy nếu chưa có .env; giữ cấu hình hiện có nếu đã tạo.
+Copy-Item .env.example .env
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Đặt URL gốc backend trong `.env` (không thêm `/v1`):
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:5193
+```
+
+Khởi động backend với database/seed theo hướng dẫn repo, sau đó:
+
+```powershell
+npm run dev
+```
+
+Mở địa chỉ Vite in ra. Khi sửa `.env`, khởi động lại Vite.
+
+- `/login`: dùng `0900000001 / 111111`, hoặc chọn chip persona.
+- `/register`: SĐT mới bắt đầu bằng 0, đủ 10 chữ số; họ tên; ngày sinh đủ 18 tuổi; PIN 6 số và xác nhận PIN.
+- `/`: dữ liệu ví và giao dịch thật từ API; ẩn số dư, tải thêm, đăng xuất.
+- JWT lưu trong `sessionStorage`. Mở hai tab độc lập và đăng nhập persona tương ứng; đăng xuất ở một tab không xóa phiên tab kia.
+- `/transfer`, `/guardians`, `/settings/protection`, `/notifications`, `/console`, `/transfers/:id/waiting` hiện là route giữ chỗ.
+- Không có backend fallback bằng dữ liệu giả. Nếu backend chưa chạy hoặc CORS chưa cho phép origin của Vite, giao diện hiển thị lỗi và nút thử lại.
+
+## Kiểm chứng
+
+```powershell
+npm run build
+npm run lint
+npm run test
+```
+
+Test Phase 1 dùng response mô phỏng chỉ trong `src/phase1.test.tsx`, kiểm tra auth, session, phân trang, route và giới hạn tuổi. Cần kiểm thử lại với backend thật và thiết bị cảm ứng trước demo.
+
+## Tổ chức code
+
+- `src/lib/api.ts`: API client, ApiError, session token. `src/api/client.ts` re-export để tương thích code cũ.
+- `src/hooks/`: useAuth, useConfig, useMe, useTransactions.
+- `src/pages/`: AuthPage (login/register), HomePage, PlaceholderPage.
+- `src/App.tsx`: route và bảo vệ trang cần đăng nhập.
+- `src/components/`: bộ UI dùng chung; xem README trong thư mục đó.
+
+Năm chip ưu tiên: Lan, Khang, Hoa, Thu, An theo yêu cầu Phase 1; mở rộng thêm Bảo và Tú. SĐT theo tài liệu chuẩn. Tiền tặng đăng ký là quy tắc cố định BR-29; các giới hạn vận hành lấy từ `/v1/config`.
+
+## Thư viện và hỗ trợ AI
+
+React, TypeScript, Vite, Tailwind CSS, shadcn/Base UI, TanStack Query, React Router, Lucide, Sonner, Vaul, input-otp, clsx, tailwind-merge; Vitest, Testing Library và jsdom cho test.
+
+Triển khai với Codex; áp dụng UI guide của nhóm và các quy tắc trích từ apple-design/emil-design-eng. Skill ui-ux-pro-max đã cài trong `web/.agents/skills/` để tham khảo. Guide của nhóm là nguồn chuẩn màu sắc và typography.
+
+## Vite proxy khi phát triển local
+
+Đặt `VITE_USE_DEV_PROXY=true` trong `web/.env`, giữ `VITE_API_BASE_URL` là URL backend thật (ví dụ `https://moguard.onrender.com`). Khởi động lại `npm run dev`.
+
+Trình duyệt gọi `/api/v1/...` trên cùng origin với frontend; Vite bỏ tiền tố `/api` và chuyển tiếp đến backend. Cách này tránh CORS khi phát triển local, giữ kiểm tra HTTPS mặc định. `npm run build` luôn dùng URL backend trực tiếp; khi deploy vẫn cần cấu hình CORS cho origin frontend chính thức. Đặt cờ thành `false` để gọi trực tiếp trong lúc phát triển.
+
+## Phase 2 — chuyển tiền ALLOW / WARN
+
+- `/transfer`: phiên chuyển tiền mới, tra cứu ngân hàng/ví, đọc ảnh QR, xem trước rủi ro theo `config.previewDebounceMs`, cảnh báo WARN, xác nhận PIN, hủy giao dịch.
+- `/transfer?qr=1`: làm nổi bật nút tải ảnh QR. Trình duyệt đọc QR bằng jsQR; backend kiểm tra payload trước khi cập nhật form.
+- `/transfers/:id/success`: biên lai và tải lại giao dịch qua API khi refresh.
+- VERIFY và WAIT_GUARDIAN được nhận diện nhưng phần xác minh/chờ người thân vẫn thuộc phase tiếp theo. Kiểm tra chat hiện thông báo Phase 6.
+- Key xác nhận giữ nguyên qua lỗi mạng; đổi sau INVALID_PIN. Khi chưa rõ kết quả request trước, chỉ cho gửi lại cùng PIN với cùng key. Không retry submit/confirm tự động. Đóng drawer gọi cancel; lỗi cancel giữ giao dịch để thử hủy lại.
+- API `/confirm` chỉ trả trạng thái và số dư. Biên lai đọc thêm `/transactions/:id`; thời gian chỉ hiển thị nếu backend trả `completedAt`, không lấy đồng hồ máy người dùng để giả làm thời gian hoàn tất.
+
+### Test thủ công theo Test Plan của nhóm
+
+Cần backend hoạt động và dữ liệu lịch sử/ngưỡng demo đầy đủ. Kết quả rủi ro lấy từ backend, frontend không ép decision theo persona hoặc số tiền.
+
+1. **TC-DEMO-01:** Lan `0900000001 / 111111`, chọn Ví MoGuard, nhập Khang `0900000002`, 3.000.000đ. Mong đợi ALLOW → PIN → thành công. Kiểm tra số dư hai ví và refresh trang biên lai.
+2. **TC-DEMO-02:** Lan → Khang, 30.000.000đ. Mong đợi WARN → thử Hủy (tiền không đổi), sau đó tạo lại giao dịch → Vẫn chuyển → thử PIN sai rồi PIN `111111`.
+3. **TC-DEMO-06:** Tú `0900000007 / 111111` → ngân hàng VPB, tài khoản `999906987150`, 5.000.000đ. Mong đợi ALLOW theo seed/ngưỡng chuẩn.
+
+Test tự động (`src/phase2.test.tsx`) dùng API mô phỏng, không chuyển tiền trên database chung. Bao gồm StrictMode, submit/confirm lặp, PIN sai, lỗi mạng, hủy thất bại, thiếu số dư, tra cứu lỗi thời, preview lỗi thời và tải lại biên lai. Chưa thay thế kiểm thử trình duyệt/điện thoại với backend thật.
