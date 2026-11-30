@@ -1,6 +1,6 @@
 # 01 · SRS – Đặc tả yêu cầu phần mềm
 
-> Phiên bản 1.4 (gửi lại yêu cầu người thân: BR-15, FR-GRD-10, FR-GRD-16; BR-28 áp dụng cho cả xem trước) · 30/11/2026 · Bản 1.3: chốt OPEN-01 – 03 · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
+> Phiên bản 1.5 (AI là cốt lõi của chế độ an toàn: kể lại tình huống bắt buộc, kết luận AI, tạm giữ, hồ sơ hành vi và bộ nhớ đặc trưng: mục 1.2, 2.2, 3.4, 4.6, 5.1, 6.1) · 01/12/2026 · Bản 1.4: gửi lại yêu cầu người thân (BR-15, FR-GRD-10, FR-GRD-16); BR-28 áp dụng cho cả xem trước · Bản 1.3: chốt OPEN-01 – 03 · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
 
 ## 1. Giới thiệu
 
@@ -16,8 +16,10 @@ Hệ thống gồm 4 phần:
 | --- | --- |
 | Ví giả lập (web) | Tài khoản theo số điện thoại, số dư, chuyển tiền nội ví và tới tài khoản ngân hàng giả lập, màn hình người thân, cài đặt bảo vệ |
 | Backend `ASP.NET Core` | API công khai `/v1`, lưu dữ liệu, thực thi luật nghiệp vụ và bộ đếm thời gian, gửi thông báo trong app, gọi Risk Engine |
-| Risk Engine (Python) | Phân tích hành vi, tính ngưỡng, LLM đọc đoạn chat và AI xác minh; không truy cập database |
+| Risk Engine (Python) | Thống kê hành vi và tính ngưỡng; LLM đọc câu chuyện, đoạn chat cùng hồ sơ hành vi của từng user để đưa ra kết luận AI; không truy cập database |
 | Developer Console | Link tài liệu API (Swagger) và trang kết quả đánh giá trên tập test |
+
+**Vai trò của AI.** Trong chế độ an toàn, AI là thành phần quyết định với giao dịch rủi ro cao. Thống kê hành vi xác định *khi nào* cần hỏi (ma trận mục 5). Khi đó user bắt buộc kể lại tình huống; LLM đọc câu chuyện cùng hồ sơ hành vi của chính user và đưa ra kết luận AI. Kết luận này quyết định giao dịch được user tự quyết, cần người thân duyệt, hay bị tạm giữ chỉ người thân mới mở được (mục 5.1). Cả hệ thống dùng một mô hình LLM chung; cá nhân hóa nằm ở hồ sơ hành vi và bộ nhớ đặc trưng của từng user, không huấn luyện mô hình riêng. Lớp nền dành cho user không thuộc đối tượng cần bảo vệ: chỉ cảnh báo, không bắt buộc kể lại.
 
 Ngoài phạm vi: xem mục 9.
 
@@ -29,15 +31,21 @@ Ngoài phạm vi: xem mục 9.
 | Người thân | User khác của ví, đã chấp nhận lời mời bảo vệ của một user |
 | Người nhận | Đích đến của giao dịch: một tài khoản ví (theo số điện thoại) hoặc một tài khoản trong danh bạ ngân hàng giả lập (theo ngân hàng + số tài khoản) |
 | Danh bạ ngân hàng giả lập | Danh sách tài khoản ngân hàng giả do đội tạo sẵn, dùng để tra tên chủ tài khoản thay cho NAPAS |
-| Lớp nền | Chế độ mặc định của mọi user; chỉ có ALLOW và WARN |
-| Chế độ an toàn | Chế độ "Chuyển tiền an toàn" user tự bật; có đủ 4 trạng thái |
+| Lớp nền | Chế độ mặc định của mọi user; chỉ có ALLOW và WARN, không bắt buộc kể lại tình huống |
+| Chế độ an toàn | Chế độ "Chuyển tiền an toàn" user tự bật; có đủ 4 trạng thái, AI xác minh và tạm giữ |
 | Mức quen thuộc | Phân loại người nhận theo lịch sử của user: Quen thuộc, Từng chuyển, Mới (BR-03) |
-| Ngưỡng | Hai mức tiền do AI đề xuất: ngưỡng bất thường và ngưỡng người thân (BR-23) |
+| Ngưỡng | Hai mức tiền tính bằng thống kê từ thói quen của chính user: ngưỡng bất thường và ngưỡng người thân (BR-23) |
 | Đánh giá xem trước | Kết quả tạm thời hiển thị trước khi user bấm Chuyển |
 | Đánh giá chốt | Kết quả khi user bấm Chuyển; quyết định bước tiếp theo |
 | Khoảng chờ | Thời gian chờ người thân phản hồi một yêu cầu xác nhận (BR-11) |
 | Tăng bảo vệ / Giảm bảo vệ | Thay đổi cài đặt làm hệ thống chặt hơn / lỏng hơn (BR-19, BR-22) |
 | `DEMO_MODE` | Cấu hình rút ngắn khoảng chờ để giám khảo xem đủ luồng (BR-11) |
+| Câu chuyện | Lời user tự kể về tình huống dẫn đến giao dịch, gõ hoặc dùng tính năng nói thành chữ có sẵn trên bàn phím điện thoại, kèm ảnh đoạn chat nếu có. Hệ thống chỉ nhận chữ và ảnh (BR-38) |
+| Kết luận AI | Kết quả LLM đưa ra sau khi đọc câu chuyện và hồ sơ hành vi: `PLAUSIBLE` (hợp lý), `UNCERTAIN` (chưa rõ), `SCAM_LIKELY` (khớp kịch bản lừa đảo). Cách áp vào kết quả: BR-37 |
+| Hồ sơ hành vi | Bản tóm tắt thói quen của user (ngưỡng, mức quen thuộc của người nhận, tần suất, thời điểm hay chuyển) và bộ nhớ đặc trưng, do Risk Engine dựng và gửi cho LLM cùng câu chuyện |
+| Bộ nhớ đặc trưng | Các đặc trưng rút ra từ câu chuyện đã xử lý của user: loại mục đích, quan hệ với người nhận, có lặp lại định kỳ không, loại kịch bản AI đã gắn. Không chứa tên, số điện thoại hay nguyên văn (BR-40) |
+| Tóm tắt AI | Đoạn tóm tắt LLM viết từ câu chuyện và đoạn chat, gửi cho người thân thay cho bản gốc (BR-34) |
+| Tạm giữ | Giao dịch có kết luận `SCAM_LIKELY` trong chế độ an toàn: chỉ hoàn tất được khi người thân duyệt, user không tự xác nhận được (BR-39) |
 
 ## 2. Tổng quan hệ thống
 
@@ -47,7 +55,7 @@ Ngoài phạm vi: xem mục 9.
 | --- | --- |
 | User | Đăng ký, chuyển tiền, kiểm tra đoạn chat, bật chế độ an toàn, mời người thân |
 | Người thân | Chấp nhận lời mời, duyệt hoặc từ chối giao dịch và yêu cầu giảm bảo vệ |
-| Risk Engine | Trả về tín hiệu, trạng thái đề xuất, ngưỡng, kết quả LLM |
+| Risk Engine | Trả về tín hiệu, trạng thái đề xuất, ngưỡng; dựng hồ sơ hành vi; gọi LLM đọc câu chuyện và đoạn chat, trả kết luận AI, tóm tắt AI và đặc trưng |
 | Bộ đếm thời gian (backend) | Kích hoạt sự kiện theo thời gian: hết khoảng chờ, nhắc, hết hạn, 48 giờ, cập nhật ngưỡng hằng tháng |
 
 Một người có thể vừa là user được bảo vệ, vừa là người thân của nhiều user khác (BR-18).
@@ -58,10 +66,10 @@ Một người có thể vừa là user được bảo vệ, vừa là người 
 | --- | --- | --- | --- | --- |
 | `ALLOW` | (không hiển thị) | Bình thường với user và người nhận này | Có | Có |
 | `WARN` | Lưu ý | Lệch thói quen; user tự quyết | Có | Có |
-| `AI_VERIFY` | AI xác minh | Cần trả lời mục đích và 2 câu hỏi | Không | Có |
-| `GUARDIAN_REQUIRED` | Cần người thân xác nhận | Cần người thân duyệt hoặc hết khoảng chờ | Không | Có |
+| `AI_VERIFY` | AI xác minh | Bất thường vừa: bắt buộc kể lại tình huống; kết luận AI quyết định user tự quyết (`WARN`) hay cần người thân | Không | Có |
+| `GUARDIAN_REQUIRED` | Cần người thân xác nhận | Bất thường cao: bắt buộc kể lại tình huống, sau đó người thân duyệt hoặc hết khoảng chờ; bị tạm giữ nếu kết luận AI là `SCAM_LIKELY` | Không | Có |
 
-Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạn chat có dấu hiệu lừa đảo (FR-CHAT-07), không phải trạng thái riêng.
+Riêng "cảnh báo đỏ" là một dạng hiển thị khi đoạn chat hoặc câu chuyện có dấu hiệu lừa đảo (FR-CHAT-07, FR-VER-07), không phải trạng thái riêng. "Tạm giữ" là một cờ gắn với giao dịch cần người thân (BR-39), cũng không phải trạng thái riêng.
 
 ## 3. Yêu cầu chức năng
 
@@ -85,7 +93,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | --- | --- | --- |
 | FR-TRF-01 | Khi user nhập xong số tiền, hoặc đổi người nhận, số tiền hay nội dung, hệ thống chạy đánh giá xem trước và hiển thị ngay dưới ô số tiền: không hiển thị gì với `ALLOW`, thẻ lưu ý với `WARN`, dòng báo trước với `AI_VERIFY` và `GUARDIAN_REQUIRED` | BR-10 |
 | FR-TRF-02 | Khi user bấm Chuyển, hệ thống chạy đánh giá chốt, gộp mọi thông tin hiện có (hành vi, nội dung, kết quả đoạn chat) | BR-04, BR-07 |
-| FR-TRF-03 | Theo kết quả chốt: `ALLOW` → nhập PIN; `WARN` → thẻ cảnh báo với [Hủy] [Vẫn chuyển]; `AI_VERIFY` → luồng 3.4; `GUARDIAN_REQUIRED` → luồng 3.6 | |
+| FR-TRF-03 | Theo kết quả chốt: `ALLOW` → nhập PIN; `WARN` → thẻ cảnh báo với [Hủy] [Vẫn chuyển]; `AI_VERIFY` và `GUARDIAN_REQUIRED` → AI xác minh (3.4), sau đó theo kết luận AI: tự quyết hoặc luồng người thân (3.6) | BR-37 |
 | FR-TRF-04 | Mọi trạng thái khác `ALLOW` hiển thị tối đa 2 dòng lý do dễ hiểu | BR-35 |
 | FR-TRF-05 | User chưa bật chế độ an toàn chỉ nhận `ALLOW` hoặc `WARN` | BR-01 |
 | FR-TRF-06 | Nếu Risk Engine quá thời gian chờ, hệ thống trả về `WARN` với mẫu lỗi hệ thống; luật so sánh số tiền với ngưỡng đã lưu vẫn áp dụng | BR-28 |
@@ -95,7 +103,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 
 | Mã | Yêu cầu | Luật |
 | --- | --- | --- |
-| FR-CHAT-01 | Màn hình chuyển tiền luôn có nút "Nhờ AI kiểm tra đoạn chat", ở mọi chế độ và mọi bước, hoàn toàn tùy chọn. Nút mở bottom sheet cho phép gửi ảnh chụp hoặc dán chữ | BR-08 |
+| FR-CHAT-01 | Màn hình chuyển tiền luôn có nút "Nhờ AI kiểm tra đoạn chat", ở mọi chế độ và mọi bước, tùy chọn. Nút mở bottom sheet cho phép gửi ảnh chụp hoặc dán chữ. Đây là kênh tùy chọn; việc kể lại tình huống bắt buộc ở AI xác minh thuộc mục 3.4 | BR-08 |
 | FR-CHAT-02 | Mỗi lần gửi, user phải xác nhận đồng ý cho AI xử lý nội dung | BR-34 |
 | FR-CHAT-03 | Việc đọc đoạn chat không chặn thao tác khác. Nếu user bấm Chuyển khi chưa có kết quả, hệ thống chờ tối đa theo BR-09 rồi đánh giá chốt với thông tin đang có | BR-09 |
 | FR-CHAT-04 | Kết quả hiển thị thành một thẻ trên màn hình chuyển tiền: các dấu hiệu lừa đảo kèm câu trích ngắn, hoặc thông báo không phát hiện dấu hiệu rõ ràng | |
@@ -105,20 +113,27 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 
 ### 3.4 AI xác minh (VER) – chỉ trong chế độ an toàn
 
+Bắt buộc khi đánh giá chốt là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`. Đây là bước AI đóng vai trò quyết định (mục 1.2).
+
 | Mã | Yêu cầu | Luật |
 | --- | --- | --- |
 | FR-VER-01 | User chọn một mục đích: Trả tiền hàng, Gửi người thân, Đặt cọc / thanh toán dịch vụ, Đầu tư, Nộp tiền cho cơ quan nhà nước, Việc làm online, Khác | |
-| FR-VER-02 | Hệ thống hiển thị 2 câu hỏi tình huống do LLM chọn theo mục đích | |
-| FR-VER-03 | User có thể gửi thêm đoạn chat (theo 3.3) trong bước này | |
-| FR-VER-04 | Hệ thống kết hợp câu trả lời với tín hiệu hành vi: hợp lý → `WARN`; có dấu hiệu lừa đảo hoặc trả lời mâu thuẫn → `GUARDIAN_REQUIRED` | BR-06 |
-| FR-VER-05 | User có thể hủy giao dịch trong lúc xác minh | |
+| FR-VER-02 | Đánh giá chốt là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED` → giao dịch vào bước AI xác minh. Với `GUARDIAN_REQUIRED`, yêu cầu người thân chỉ được gửi sau khi có kết luận AI | BR-37 |
+| FR-VER-03 | Hệ thống hiển thị câu hỏi gợi ý theo mục đích để user dễ kể (ví dụ "Ai bảo bạn chuyển khoản này?", "Bạn biết người nhận qua đâu?"). Câu hỏi chỉ để gợi ý, user không phải trả lời từng câu | |
+| FR-VER-04 | User kể lại tình huống trong một ô chữ (gõ hoặc dùng tính năng nói thành chữ của bàn phím) và/hoặc gửi ảnh đoạn chat; phải có ít nhất một trong hai. User xác nhận đồng ý cho AI xử lý nội dung | BR-08, BR-34, BR-38 |
+| FR-VER-05 | Trước khi gửi, popup hỏi "Bạn đã kể xong chưa?". Mỗi giao dịch chỉ gửi câu chuyện một lần; đã gửi thì không kể bổ sung | BR-38 |
+| FR-VER-06 | LLM đọc câu chuyện, ảnh, kết quả đoạn chat của phiên (nếu có) cùng hồ sơ hành vi của user; trả kết luận AI, loại kịch bản, dấu hiệu kèm câu trích và tóm tắt AI. Hệ thống áp kết luận theo BR-37 | BR-37 |
+| FR-VER-07 | Màn hình kết quả hiển thị tối đa 2 dòng lý do. Kết luận `SCAM_LIKELY` hiển thị cảnh báo đỏ và nói rõ giao dịch chỉ đi được khi người thân duyệt | BR-35, BR-39 |
+| FR-VER-08 | LLM lỗi, quá thời gian chờ, câu chuyện quá ngắn hoặc user đã hết lượt trong ngày → kết luận coi như `UNCERTAIN` | BR-38 |
+| FR-VER-09 | User có thể hủy giao dịch trong lúc xác minh | |
+| FR-VER-10 | Khi giao dịch về trạng thái cuối, đặc trưng rút ra từ câu chuyện được lưu vào bộ nhớ đặc trưng nếu đủ điều kiện; giao dịch bị đánh dấu lừa đảo sau đó thì đặc trưng của nó bị xóa | BR-40 |
 
 ### 3.5 Chế độ an toàn và ngưỡng (SAFE)
 
 | Mã | Yêu cầu | Luật |
 | --- | --- | --- |
 | FR-SAFE-01 | User chỉ bật được chế độ an toàn khi có ít nhất 1 người thân đã chấp nhận. Trước khi bật, hệ thống thông báo rõ giao dịch rủi ro cao có thể mất tối đa bằng khoảng chờ đã chọn | BR-17 |
-| FR-SAFE-02 | Khi bật, hệ thống hiển thị ngưỡng do AI đề xuất từ lịch sử của user (hoặc mức mặc định nếu chưa đủ dữ liệu); user giữ nguyên hoặc chỉnh tự do trong lần thiết lập này | BR-23, BR-25, BR-26 |
+| FR-SAFE-02 | Khi bật, hệ thống hiển thị ngưỡng tính từ thói quen trong lịch sử của user (hoặc mức mặc định nếu chưa đủ dữ liệu); user giữ nguyên hoặc chỉnh tự do trong lần thiết lập này | BR-23, BR-25, BR-26 |
 | FR-SAFE-03 | Khi bật, user có thể trả lời câu hỏi tùy chọn "Mỗi lần bạn thường chuyển khoảng bao nhiêu?" | BR-26 |
 | FR-SAFE-04 | User chọn khoảng chờ: 30 phút, 1 giờ (mặc định) hoặc 2 giờ | BR-11 |
 | FR-SAFE-05 | Mỗi tháng hệ thống tự tính lại ngưỡng và thông báo cho user | BR-24 |
@@ -130,20 +145,21 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | --- | --- | --- |
 | FR-GRD-01 | User mời người thân bằng số điện thoại. Số chưa đăng ký ví thì báo "Số điện thoại này chưa dùng ví" | BR-17 |
 | FR-GRD-02 | Người được mời chấp nhận hoặc từ chối; người mời hủy được lời mời chưa trả lời. Quyền xác nhận có hiệu lực ngay khi chấp nhận | BR-17 |
-| FR-GRD-03 | Khi đánh giá chốt là `GUARDIAN_REQUIRED`, hệ thống gửi một yêu cầu xác nhận tới tất cả người thân cùng lúc và bắt đầu khoảng chờ | BR-11, BR-12 |
-| FR-GRD-04 | Yêu cầu hiển thị: tên user, số tiền, tên người nhận, số tài khoản đã che, mức quen thuộc, lý do, dấu hiệu từ đoạn chat (nếu có, chỉ dấu hiệu và câu trích, không có ảnh gốc), thời hạn. Người thân không thấy số dư hay giao dịch khác của user | BR-34 |
+| FR-GRD-03 | Khi kết luận AI đưa giao dịch sang người thân (BR-37), hệ thống gửi một yêu cầu xác nhận tới tất cả người thân cùng lúc và bắt đầu khoảng chờ | BR-11, BR-12, BR-37 |
+| FR-GRD-04 | Yêu cầu hiển thị: tên user, số tiền, tên người nhận, số tài khoản đã che, mức quen thuộc, lý do, tóm tắt AI và loại kịch bản (nếu có), dấu hiệu kèm câu trích từ câu chuyện và đoạn chat (không có bản gốc), dấu tạm giữ (nếu có), thời hạn. Người thân không thấy số dư hay giao dịch khác của user | BR-34, BR-39 |
 | FR-GRD-05 | Người thân bấm Duyệt hoặc Từ chối. Người phản hồi đầu tiên quyết định; yêu cầu ở những người còn lại chuyển sang "đã được xử lý bởi [tên]" | BR-12 |
 | FR-GRD-06 | User thấy màn hình chờ gồm: danh sách người đã được gửi, thời gian còn lại, mốc muộn nhất và nút Hủy giao dịch | |
 | FR-GRD-07 | Giữa khoảng chờ, hệ thống nhắc lại một lần những người thân chưa phản hồi | BR-11 |
 | FR-GRD-08 | Duyệt → user bấm Chuyển và nhập PIN trong thời hạn hiệu lực; người thân được báo khi giao dịch hoàn tất | BR-13 |
 | FR-GRD-09 | Từ chối → giao dịch bị hủy; user được báo và có thể tạo giao dịch mới | BR-14 |
-| FR-GRD-10 | Hết khoảng chờ mà không ai phản hồi → yêu cầu hết hiệu lực; user chọn tự xác nhận (tick ô cam kết + PIN) hoặc gửi lại yêu cầu (FR-GRD-16). Tự xác nhận xong thì người thân được báo khi tiền đi | BR-15 |
+| FR-GRD-10 | Hết khoảng chờ mà không ai phản hồi → yêu cầu hết hiệu lực; user chọn tự xác nhận (tick ô cam kết + PIN) hoặc gửi lại yêu cầu (FR-GRD-16). Tự xác nhận xong thì người thân được báo khi tiền đi. Giao dịch bị tạm giữ không có lựa chọn tự xác nhận (FR-GRD-17) | BR-15, BR-39 |
 | FR-GRD-11 | User đổi số tiền hoặc người nhận khi đang chờ → yêu cầu cũ bị hủy, người thân được báo "yêu cầu đã được rút lại", giao dịch được đánh giá lại từ đầu | BR-13 |
 | FR-GRD-12 | User hủy khi đang chờ → người thân được báo "yêu cầu đã được rút lại" | |
 | FR-GRD-13 | Không gửi được thông báo tới một người thân → coi như người đó chưa phản hồi, user được báo "chưa gửi được đến [tên]" | |
-| FR-GRD-14 | Đang có giao dịch chờ người thân thì giao dịch mới có kết quả `GUARDIAN_REQUIRED` không được tạo; user được báo cần chờ hoặc hủy giao dịch đang chờ. Giao dịch `ALLOW` và `WARN` không bị ảnh hưởng | BR-16 |
+| FR-GRD-14 | Đang có giao dịch chờ người thân thì giao dịch mới có kết quả `GUARDIAN_REQUIRED` không được tạo (kiểm tra ngay khi bấm Chuyển, trước bước AI xác minh); giao dịch `AI_VERIFY` có kết luận cần người thân cũng không được gửi đi. User được báo cần chờ hoặc hủy giao dịch đang chờ. Giao dịch `ALLOW` và `WARN` không bị ảnh hưởng | BR-16 |
 | FR-GRD-15 | Người thân tự rời vai trò bất cứ lúc nào | BR-21 |
-| FR-GRD-16 | User gửi lại yêu cầu xác nhận tới tất cả người thân đang `ACTIVE`; yêu cầu mới có khoảng chờ và lần nhắc như lần đầu. Người thân mở yêu cầu đã hết hiệu lực thấy "Yêu cầu này đã hết hạn" và không duyệt hay từ chối được | BR-15 |
+| FR-GRD-16 | User gửi lại yêu cầu xác nhận tới tất cả người thân đang `ACTIVE`; yêu cầu mới có khoảng chờ và lần nhắc như lần đầu, kèm lại tóm tắt AI. Người thân mở yêu cầu đã hết hiệu lực thấy "Yêu cầu này đã hết hạn" và không duyệt hay từ chối được | BR-15 |
+| FR-GRD-17 | Giao dịch bị tạm giữ: màn hình chờ nói rõ giao dịch chỉ đi được khi người thân duyệt. Hết khoảng chờ, user chỉ có [Gửi lại yêu cầu] và [Hủy giao dịch]. Không còn người thân `ACTIVE` thì user hủy, hoặc thêm người thân rồi gửi lại | BR-39 |
 
 ### 3.7 Thay đổi cài đặt bảo vệ (CHG)
 
@@ -159,7 +175,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | Mã | Yêu cầu | Luật |
 | --- | --- | --- |
 | FR-NOTI-01 | Mỗi user có hộp thông báo trong app; thông báo mới xuất hiện mà không cần tải lại trang | BR-32 |
-| FR-NOTI-02 | Hệ thống dùng đúng 17 mẫu thông báo tại [Tổng quan mục 10](00-overview.md#10-thông-báo); LLM chỉ điền phần lý do | BR-35 |
+| FR-NOTI-02 | Hệ thống dùng đúng 18 mẫu thông báo tại [Tổng quan mục 10](00-overview.md#10-thông-báo), gồm mẫu báo người thân về giao dịch bị tạm giữ; LLM chỉ điền phần lý do và tóm tắt AI | BR-35 |
 | FR-NOTI-03 | Thông báo có nút hành động (Duyệt, Từ chối, Chấp nhận…) thực hiện được ngay trong app | |
 
 ### 3.9 Developer Console (CON)
@@ -167,7 +183,7 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | Mã | Yêu cầu |
 | --- | --- |
 | FR-CON-01 | Hiển thị link tới tài liệu API (Swagger) của backend |
-| FR-CON-02 | Hiển thị kết quả đánh giá trên tập test: recall, precision, tỉ lệ làm phiền, confusion matrix theo 4 trạng thái, do Risk Engine cung cấp |
+| FR-CON-02 | Hiển thị kết quả đánh giá trên tập test: recall, precision, tỉ lệ làm phiền, confusion matrix theo 4 trạng thái, độ đúng của kết luận AI khi có và khi không có hồ sơ hành vi, do Risk Engine cung cấp |
 | FR-CON-03 | Nút "Khôi phục dữ liệu demo" khôi phục toàn bộ dữ liệu persona về trạng thái seed; chỉ dùng được khi nhập mã quản trị của đội; không tự chạy theo lịch. Chi tiết trong [Data Model mục 7](02-data-model-persona.md#7-khôi-phục-dữ-liệu-demo) |
 
 ### 3.10 Chế độ demo (DEMO)
@@ -185,14 +201,14 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 
 | Mã | Luật |
 | --- | --- |
-| BR-01 | Lớp nền chỉ trả về `ALLOW` hoặc `WARN`; mọi kết quả cao hơn đều hiển thị thành `WARN`. Chế độ an toàn dùng đủ 4 trạng thái |
+| BR-01 | Lớp nền chỉ trả về `ALLOW` hoặc `WARN`; mọi kết quả cao hơn đều hiển thị thành `WARN`. Lớp nền không bắt buộc kể lại tình huống và không tạm giữ. Chế độ an toàn dùng đủ 4 trạng thái |
 | BR-02 | Người nhận được nhận diện bằng số điện thoại ví hoặc cặp (ngân hàng, số tài khoản); không bao giờ bằng tên |
 | BR-03 | Mức quen thuộc: **Quen thuộc** = đã chuyển ít nhất N lần, trải dài ít nhất D ngày; **Từng chuyển** = đã chuyển nhưng chưa đạt điều kiện Quen thuộc; **Mới** = chưa từng chuyển. **N = 3, D = 30 ngày** (từ giao dịch đầu tới giao dịch cuối); cách xét chi tiết trong [Risk Engine Spec mục 5.2](06-risk-engine-spec.md#52-mức-quen-thuộc) |
 | BR-04 | Ma trận quyết định trong chế độ an toàn: xem bảng mục 5 |
 | BR-05 | Số tiền dùng để so với ngưỡng khi chuyển tới người nhận Mới = tổng các giao dịch đã hoàn tất tới người nhận đó trong 24 giờ gần nhất cộng giao dịch đang tạo |
-| BR-06 | AI xác minh chỉ hạ được tối đa một bậc (từ `AI_VERIFY` xuống `WARN`). Không áp dụng cho người nhận Quen thuộc |
-| BR-07 | Kết quả đoạn chat chỉ được giữ nguyên hoặc nâng mức rủi ro, không bao giờ hạ (ngoại lệ duy nhất: BR-06) |
-| BR-08 | Mỗi user kiểm tra đoạn chat tối đa 10 lần mỗi ngày. Mỗi lần tối đa 3 ảnh, mỗi ảnh tối đa 5 MB, hoặc tối đa 5.000 ký tự chữ |
+| BR-06 | Kết luận AI chỉ hạ được tối đa một bậc, từ `AI_VERIFY` xuống `WARN`, và chỉ khi đủ cả ba điều kiện: kết luận là `PLAUSIBLE`; không có dấu hiệu lừa đảo từ đoạn chat hay câu chuyện; không có tín hiệu phụ nào ([Risk Engine Spec mục 5.5](06-risk-engine-spec.md#55-tín-hiệu)). `GUARDIAN_REQUIRED` không bao giờ bị hạ. Không áp dụng cho người nhận Quen thuộc |
+| BR-07 | Kết quả đoạn chat và câu chuyện chỉ được giữ nguyên hoặc nâng mức rủi ro, không bao giờ hạ (ngoại lệ duy nhất: BR-06) |
+| BR-08 | Mỗi user gửi nội dung cho AI đọc tối đa 10 lần mỗi ngày, tính chung kiểm tra đoạn chat (3.3) và câu chuyện ở AI xác minh (3.4). Mỗi lần tối đa 3 ảnh, mỗi ảnh tối đa 5 MB, và tối đa 5.000 ký tự chữ |
 | BR-09 | Bấm Chuyển khi kết quả đoạn chat chưa có: chờ tối đa 8 giây |
 | BR-10 | Đánh giá xem trước chạy sau khi user ngừng nhập số tiền 0,5 giây (debounce) |
 
@@ -238,9 +254,18 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | BR-31 | Không dùng số tài khoản, số điện thoại hay tên người thật trong dữ liệu giả lập |
 | BR-32 | Thông báo trong app đến người nhận trong vòng 5 giây kể từ sự kiện |
 | BR-33 | Sau cảnh báo đỏ đầu tiên ở lớp nền, app gợi ý bật chế độ an toàn một lần và không lặp lại |
-| BR-34 | Ảnh và chữ đoạn chat xóa ngay sau khi xử lý, chỉ lưu dấu hiệu và câu trích. Người thân chỉ thấy thông tin của yêu cầu họ được hỏi, số tài khoản người nhận dạng `•••• 6789` |
-| BR-35 | Thông báo dùng mẫu cố định; LLM chỉ điền phần lý do, tối đa 2 dòng; không có link ngoài app; không bao giờ yêu cầu OTP hay mật khẩu; văn phong trung lập, không kết tội người nhận |
+| BR-34 | Ảnh, chữ đoạn chat và câu chuyện xóa ngay sau khi AI xử lý xong; hệ thống chỉ lưu dấu hiệu, câu trích, tóm tắt AI và đặc trưng (BR-40). Người thân chỉ thấy tóm tắt AI, dấu hiệu và câu trích, không thấy bản gốc; chỉ thấy thông tin của yêu cầu họ được hỏi, số tài khoản người nhận dạng `•••• 6789` |
+| BR-35 | Thông báo dùng mẫu cố định; LLM chỉ điền phần lý do (tối đa 2 dòng) và tóm tắt AI (tối đa 3 câu); không có link ngoài app; không bao giờ yêu cầu OTP hay mật khẩu; văn phong trung lập, không kết tội người nhận |
 | BR-36 | Số dư không lưu cứng, luôn tính từ các giao dịch đã hoàn tất; khôi phục dữ liệu demo xóa giao dịch phát sinh ở cả hai đầu nên số dư mọi tài khoản luôn khớp |
+
+### 4.6 AI xác minh, tạm giữ và bộ nhớ đặc trưng
+
+| Mã | Luật |
+| --- | --- |
+| BR-37 | Kết luận AI được áp vào đánh giá chốt theo bảng mục 5.1. LLM chỉ đưa ra kết luận, loại kịch bản và dấu hiệu; luật này quyết định kết quả cuối (NFR-05) |
+| BR-38 | Câu chuyện: chỉ nhận chữ và ảnh; gửi một lần cho mỗi giao dịch, sau popup xác nhận đã kể xong; không kể bổ sung. Kết luận coi như `UNCERTAIN` khi: LLM lỗi hoặc quá thời gian chờ ([API Contract mục 1.2](03-api-contract.md#12-thời-gian-chờ-khi-gọi-risk-engine)); không có ảnh và chữ ngắn hơn **[Chưa chốt]** ký tự; user đã hết lượt BR-08 |
+| BR-39 | Tạm giữ (chỉ chế độ an toàn): kết luận `SCAM_LIKELY` → giao dịch cần người thân và bị tạm giữ. Giao dịch bị tạm giữ chỉ hoàn tất khi người thân duyệt; hết khoảng chờ user chỉ gửi lại yêu cầu hoặc hủy (phần tự xác nhận của BR-15 không áp dụng); hạn 24 giờ của BR-15 vẫn áp dụng. Người thân cuối cùng rời vai trò (BR-21) không gỡ tạm giữ. Trong 24 giờ kể từ kết luận `SCAM_LIKELY`, mọi giao dịch mới của user tới cùng người nhận được tạm giữ ngay, không cần kể lại, để user không đổi số tiền rồi kể lại câu chuyện khác |
+| BR-40 | Bộ nhớ đặc trưng: mỗi user chỉ dùng bộ nhớ của chính mình, không học từ user khác. Chỉ lưu đặc trưng (BR-34, thuật ngữ mục 1.3) từ giao dịch `COMPLETED` ở mức `ALLOW`/`WARN` (kể cả `WARN` sau AI xác minh) hoặc được người thân duyệt. Không lưu từ giao dịch có kết luận `SCAM_LIKELY`, bị từ chối, bị hủy, hết hạn, hoặc hoàn tất bằng tự xác nhận sau khi hết chờ. Giao dịch bị đánh dấu lừa đảo (BR-27) → xóa đặc trưng của giao dịch đó |
 
 ## 5. Ma trận quyết định
 
@@ -252,7 +277,18 @@ Riêng "cảnh báo đỏ" là một dạng hiển thị của `WARN` khi đoạ
 | Từng chuyển | `ALLOW` | `AI_VERIFY` | `AI_VERIFY` |
 | Mới | `ALLOW` | `AI_VERIFY` | `GUARDIAN_REQUIRED` |
 
-Các tín hiệu khác (tần suất, thời điểm, nội dung chuyển khoản, tuổi tài khoản) và kết quả đoạn chat có thể nâng kết quả lên bậc cao hơn, không bao giờ hạ xuống. Cách kết hợp cụ thể được đặc tả trong Risk Engine Spec.
+Các tín hiệu khác (tần suất, thời điểm, nội dung chuyển khoản, tuổi tài khoản) và kết quả đoạn chat có thể nâng kết quả lên bậc cao hơn, không bao giờ hạ xuống. Cách kết hợp cụ thể được đặc tả trong Risk Engine Spec. Ma trận chỉ quyết định khi nào cần hỏi; với `AI_VERIFY` và `GUARDIAN_REQUIRED`, kết quả cuối do kết luận AI quyết định theo mục 5.1.
+
+### 5.1 Áp kết luận AI (BR-37)
+
+| Kết luận AI | Từ `AI_VERIFY` | Từ `GUARDIAN_REQUIRED` |
+| --- | --- | --- |
+| `PLAUSIBLE`, đủ điều kiện BR-06 | `WARN`, user tự quyết | Giữ `GUARDIAN_REQUIRED` |
+| `PLAUSIBLE`, không đủ điều kiện BR-06 | `GUARDIAN_REQUIRED` | Giữ `GUARDIAN_REQUIRED` |
+| `UNCERTAIN` (kể cả các trường hợp của BR-38) | `GUARDIAN_REQUIRED` | Giữ `GUARDIAN_REQUIRED` |
+| `SCAM_LIKELY` | `GUARDIAN_REQUIRED` + tạm giữ, cảnh báo đỏ | `GUARDIAN_REQUIRED` + tạm giữ, cảnh báo đỏ |
+
+Mọi trường hợp đi sang người thân đều gửi kèm tóm tắt AI (FR-GRD-04).
 
 ## 6. Vòng đời đối tượng
 
@@ -262,16 +298,15 @@ Các tín hiệu khác (tần suất, thời điểm, nội dung chuyển khoả
 stateDiagram-v2
   [*] --> DRAFT: mở màn hình chuyển tiền
   DRAFT --> AWAITING_PIN: chốt ALLOW, hoặc WARN + Vẫn chuyển
-  DRAFT --> VERIFYING: chốt AI_VERIFY
-  DRAFT --> GUARDIAN_PENDING: chốt GUARDIAN_REQUIRED
-  VERIFYING --> AWAITING_PIN: kết luận hợp lý (WARN) + Vẫn chuyển
-  VERIFYING --> GUARDIAN_PENDING: có dấu hiệu lừa đảo
+  DRAFT --> VERIFYING: chốt AI_VERIFY hoặc GUARDIAN_REQUIRED
+  VERIFYING --> AWAITING_PIN: kết luận AI cho WARN + Vẫn chuyển
+  VERIFYING --> GUARDIAN_PENDING: kết luận AI cần người thân (có thể kèm tạm giữ)
   GUARDIAN_PENDING --> APPROVED: người thân duyệt
   GUARDIAN_PENDING --> CANCELLED: người thân từ chối
   GUARDIAN_PENDING --> SELF_CONFIRM_AVAILABLE: hết khoảng chờ
   APPROVED --> COMPLETED: Chuyển + PIN trong 15 phút
   APPROVED --> EXPIRED: quá 15 phút
-  SELF_CONFIRM_AVAILABLE --> COMPLETED: tick cam kết + PIN
+  SELF_CONFIRM_AVAILABLE --> COMPLETED: tick cam kết + PIN (không tạm giữ)
   SELF_CONFIRM_AVAILABLE --> GUARDIAN_PENDING: gửi lại yêu cầu
   SELF_CONFIRM_AVAILABLE --> EXPIRED: quá 24 giờ kể từ lần hết chờ đầu
   GUARDIAN_PENDING --> EXPIRED: lượt gửi lại chạm hạn 24 giờ
@@ -284,6 +319,8 @@ stateDiagram-v2
 - Từ mọi trạng thái trước `COMPLETED`, user hủy được → `CANCELLED` (FR-TRF-07).
 - Đổi số tiền hoặc người nhận khi đang `GUARDIAN_PENDING` hoặc `APPROVED` → giao dịch cũ `CANCELLED`, tạo đánh giá mới (FR-GRD-11).
 - Số dư không đủ khi nhập PIN → báo lỗi, giao dịch giữ nguyên trạng thái để user hủy hoặc sửa.
+- Giao dịch bị tạm giữ (BR-39) đi qua cùng các trạng thái trên với cờ tạm giữ. Ở `SELF_CONFIRM_AVAILABLE`, giao dịch bị tạm giữ chỉ còn gửi lại yêu cầu, hủy, hoặc hết hạn; không có nhánh tự xác nhận.
+- Giao dịch mới bị tạm giữ ngay theo BR-39 (cùng người nhận trong 24 giờ) đi thẳng `DRAFT → GUARDIAN_PENDING`, không qua `VERIFYING`.
 
 ### 6.2 Yêu cầu giảm bảo vệ
 
@@ -316,13 +353,13 @@ stateDiagram-v2
 | Mã | Nhóm | Yêu cầu |
 | --- | --- | --- |
 | NFR-01 | Hiệu năng | Đánh giá hành vi (không dùng LLM) trả về trong 0,5 giây |
-| NFR-02 | Hiệu năng | LLM đọc đoạn chat và AI xác minh: mục tiêu dưới 8 giây; quá thời gian thì áp dụng BR-09 và BR-28 |
+| NFR-02 | Hiệu năng | LLM đọc đoạn chat: mục tiêu dưới 8 giây, quá thời gian thì áp dụng BR-09. AI xác minh (đọc câu chuyện và hồ sơ hành vi): mục tiêu dưới 8 giây, tối đa theo [API Contract mục 1.2](03-api-contract.md#12-thời-gian-chờ-khi-gọi-risk-engine); quá thời gian thì áp dụng BR-38 |
 | NFR-03 | Hiệu năng | Thông báo đến trong 5 giây (BR-32) |
 | NFR-04 | Sẵn sàng | Cả 3 service chạy liên tục, không "ngủ", đến hết 11/12/2026; dữ liệu persona khôi phục được về trạng thái seed bằng FR-CON-03 |
-| NFR-05 | Giải thích được | Mọi kết quả khác `ALLOW` kèm danh sách tín hiệu và luật đã áp dụng; LLM không tự ra quyết định cuối |
+| NFR-05 | Giải thích được | Mọi kết quả khác `ALLOW` kèm danh sách tín hiệu và luật đã áp dụng. LLM đưa ra kết luận AI kèm dấu hiệu và câu trích làm bằng chứng; kết quả cuối do luật BR-37 quyết định |
 | NFR-06 | Lưu vết | Lưu lại mọi đánh giá chốt, lần duyệt, từ chối, tự xác nhận và thay đổi cài đặt: ai, làm gì, lúc nào |
 | NFR-07 | Bảo mật | PIN lưu dạng băm; khóa API LLM và chuỗi kết nối database không nằm trong repo; Risk Engine chỉ nhận request từ backend |
-| NFR-08 | Quyền riêng tư | Tuân thủ BR-31 và BR-34; chỉ thu thập dữ liệu cần cho tính năng |
+| NFR-08 | Quyền riêng tư | Tuân thủ BR-31, BR-34 và BR-40; chỉ thu thập dữ liệu cần cho tính năng |
 | NFR-09 | Khả năng dùng | Tiếng Việt, câu ngắn, từ phổ thông, phù hợp người lớn tuổi; dùng được trên trình duyệt máy tính và điện thoại |
 | NFR-10 | Thương hiệu | Tên, màu và giao diện không giống MoMo |
 
@@ -334,9 +371,10 @@ Chi tiết bảng và trường dữ liệu nằm trong [02 · Data Model & Pers
 | --- | --- |
 | User | Số điện thoại, họ tên, ngày sinh, PIN đã băm, số dư, ngày mở tài khoản |
 | Tài khoản ngân hàng giả lập | Ngân hàng, số tài khoản, tên chủ tài khoản |
-| Giao dịch | Người gửi, người nhận, số tiền, nội dung, trạng thái (mục 6.1), dấu lừa đảo |
-| Đánh giá | Kết quả, tín hiệu, luật đã áp dụng; chỉ lưu đánh giá chốt và kết quả AI xác minh |
+| Giao dịch | Người gửi, người nhận, số tiền, nội dung, trạng thái (mục 6.1), cờ tạm giữ, dấu lừa đảo |
+| Đánh giá | Kết quả, tín hiệu, luật đã áp dụng; chỉ lưu đánh giá chốt và kết quả AI xác minh (mục đích, kết luận AI, loại kịch bản, dấu hiệu, tóm tắt AI) |
 | Kết quả đoạn chat | Dấu hiệu và câu trích, gắn với phiên chuyển tiền |
+| Bộ nhớ đặc trưng | Đặc trưng theo user và người nhận, kèm giao dịch nguồn (BR-40) |
 | Cài đặt bảo vệ | Bật/tắt, ngưỡng, khoảng chờ, câu trả lời cold start |
 | Quan hệ người thân | User, người thân, trạng thái (mục 6.3) |
 | Yêu cầu xác nhận giao dịch | Giao dịch, hạn, người quyết định, kết quả |
@@ -344,7 +382,7 @@ Chi tiết bảng và trường dữ liệu nằm trong [02 · Data Model & Pers
 | Thông báo | Người nhận, mã mẫu, nội dung, đã đọc |
 | Nhật ký lưu vết | NFR-06 |
 
-Risk Engine không lưu dữ liệu; backend gửi kèm dữ liệu cần thiết trong mỗi request.
+Risk Engine không lưu dữ liệu; backend gửi kèm dữ liệu cần thiết (lịch sử giao dịch, bộ nhớ đặc trưng) trong mỗi request.
 
 ## 9. Ngoài phạm vi
 
@@ -353,7 +391,8 @@ Risk Engine không lưu dữ liệu; backend gửi kèm dữ liệu cần thiế
 - Báo cáo cộng đồng, danh sách đen, học từ dữ liệu của user khác.
 - Hướng dẫn xử lý sau khi đã chuyển tiền.
 - User tự đánh dấu tài khoản tin cậy; tín hiệu trùng tên người nhận.
-- Ghi âm cuộc gọi; huấn luyện mô hình học máy.
+- Ghi âm cuộc gọi; nhận giọng nói trực tiếp (app chỉ nhận chữ và ảnh; user dùng tính năng nói thành chữ của bàn phím).
+- Huấn luyện hoặc fine-tune mô hình riêng cho từng user (cá nhân hóa bằng hồ sơ hành vi, mục 1.2).
 - Trang "Hỏi trước khi chuyển" riêng (đã gộp vào FR-CHAT).
 
 ## 10. Vấn đề mở
@@ -366,3 +405,4 @@ Risk Engine không lưu dữ liệu; backend gửi kèm dữ liệu cần thiế
 | OPEN-04 | Số ảnh tối đa mỗi lần kiểm tra đoạn chat (BR-08) | Đã chốt: 3 ảnh (API Contract) |
 | OPEN-05 | Thời gian chờ tối đa khi backend gọi Risk Engine (BR-28) | Đã chốt: API Contract mục 1.2 |
 | OPEN-06 | Nhà cung cấp LLM và hosting | Đã chốt: hosting ở [Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch); LLM là Claude Haiku 5.5 (`claude-haiku-5-5`) qua Anthropic API ([Risk Engine Spec mục 8](06-risk-engine-spec.md#8-đọc-đoạn-chat--post-internalv1chatanalyze), DEC-31) |
+| OPEN-07 | Độ dài tối thiểu của câu chuyện khi không có ảnh (BR-38) | Chưa chốt |
