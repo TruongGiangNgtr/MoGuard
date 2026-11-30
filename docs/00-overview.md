@@ -173,7 +173,7 @@ flowchart TB
 - **Im lặng không có nghĩa là đồng ý, cũng không có nghĩa là phản đối:** hết khoảng chờ thì yêu cầu hết hiệu lực và quyền quyết định quay về user: tự xác nhận, hoặc gửi lại yêu cầu (không giới hạn số lần, mỗi lúc chỉ một yêu cầu đang chờ). Người thân mở yêu cầu đã hết hiệu lực chỉ thấy "Yêu cầu này đã hết hạn". Chỉ khi người thân chủ động từ chối thì giao dịch mới bị hủy.
 - Gửi push thất bại được xử lý như không phản hồi, và user được báo "chưa gửi được đến Hoa".
 - Người thân thấy **tóm tắt AI**, loại kịch bản, các dấu hiệu và câu trích; câu chuyện và ảnh gốc đã bị xóa ngay sau khi AI đọc (BR-34).
-- **Tạm giữ:** giao dịch AI kết luận có dấu hiệu lừa đảo chỉ đi được khi người thân duyệt; hết khoảng chờ thì user chỉ gửi lại hoặc hủy. Trong 24 giờ sau đó, giao dịch mới tới cùng người nhận cũng bị tạm giữ ngay, để không đổi số tiền rồi kể lại chuyện khác (BR-39). Người thân cuối cùng rời đi không gỡ tạm giữ.
+- **Tạm giữ:** giao dịch AI kết luận có dấu hiệu lừa đảo chỉ đi được khi người thân duyệt; hết khoảng chờ thì user chỉ gửi lại hoặc hủy. Trong 24 giờ sau đó, giao dịch mới tới cùng người nhận cũng bị tạm giữ ngay, để không đổi số tiền rồi kể lại chuyện khác (BR-39); app báo rõ lý do và mốc giờ ngay từ bước nhập số tiền (FR-GRD-18). Người thân cuối cùng rời đi không gỡ tạm giữ.
 - Màn hình chờ hiển thị tiến trình và **mốc muộn nhất**, để user luôn biết phải chờ đến bao giờ.
 - Nếu tất cả người thân tự rời vai trò, chế độ an toàn tạm dừng (quay về lớp nền) và app nhắc user thêm người thân mới. Không hướng dẫn thêm người thân trong lúc đang có giao dịch rủi ro.
 
@@ -309,6 +309,8 @@ Chờ tối đa đến 15:05. Người thân có thể gọi cho bạn để h�
 ```
 
 Biến thể tạm giữ (BR-39), thay dòng thứ hai: `Giao dịch đang tạm giữ. MoGuard nhận ra dấu hiệu lừa đảo, nên giao dịch 50.000.000đ chỉ đi được khi người thân duyệt.`
+
+Biến thể tạm giữ theo người nhận (FR-GRD-18), thay dòng thứ hai: `Tài khoản này vừa được AI nhận ra dấu hiệu lừa đảo lúc 09:00 ngày 01/12. Giao dịch tới tài khoản này được tạm giữ chờ người thân duyệt đến 09:00 ngày 02/12, không cần kể lại.` Cùng câu này hiện ở dòng báo trước dưới ô số tiền.
 
 **6. Yêu cầu xác nhận (người thân)**
 

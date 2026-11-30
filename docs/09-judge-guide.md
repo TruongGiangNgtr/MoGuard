@@ -58,6 +58,8 @@ Muốn xem phía người thân: mở **cửa sổ ẩn danh** hoặc trình duy
 
 **AI nằm ở đâu?** Thống kê thói quen của từng user quyết định khi nào cần hỏi. Khi cần, AI (Claude Haiku 5.5) đọc câu chuyện bạn kể cùng hồ sơ thói quen của chính bạn và kết luận hợp lý / chưa rõ / có dấu hiệu lừa đảo; luật công khai áp kết luận đó. Developer Console có số đo của AI khi có và khi không có hồ sơ thói quen. Bạn luôn là người quyết định và chịu trách nhiệm với giao dịch của mình.
 
+**Nếu thấy thông báo "Tài khoản này vừa được AI nhận ra dấu hiệu lừa đảo lúc…"** ở kịch bản 1, 2 hoặc phần của Bảo ở kịch bản 4: một giám khảo khác vừa thử kịch bản này. Theo thiết kế, trong 24 giờ sau khi AI phát hiện lừa đảo, mọi giao dịch mới tới cùng tài khoản được tạm giữ ngay, không cần kể lại, để kẻ gian không đổi số tiền rồi bảo nạn nhân kể chuyện khác. Bạn vẫn xem được phía người thân (tóm tắt AI, Duyệt / Từ chối). Muốn tự thử bước kể chuyện, dùng kịch bản 3 hoặc phần của chị Thu ở kịch bản 4.
+
 Đội sẽ khôi phục dữ liệu về trạng thái ban đầu khi cần. Nếu một kịch bản không ra đúng như trên (ví dụ do giám khảo khác vừa thao tác cùng persona), vui lòng thử với tài khoản tự đăng ký hoặc liên hệ đội: **[Chưa có liên hệ]**.
 
 ---
@@ -65,7 +67,7 @@ Muốn xem phía người thân: mở **cửa sổ ẩn danh** hoặc trình duy
 ## Ghi chú cho đội (không đưa vào PDF)
 
 - Thứ tự kịch bản trong PDF đã đổi so với Data Model 8.3 để giám khảo gặp phần AI trước: PDF 1 = DM 3, PDF 2 = DM 4, PDF 3 = DM 5, PDF 4 = DM 8, PDF 5 = DM 1, PDF 6 = DM 2, PDF 7 = DM 7, PDF 8 = DM 6.
-- Sau một lần kết luận lừa đảo, giao dịch mới tới **cùng tài khoản** trong 24 giờ bị tạm giữ ngay, không có bước kể chuyện (BR-39). Nhiều giám khảo cùng thử kịch bản 1 hoặc 2 sẽ gặp điều này: đội khôi phục dữ liệu demo định kỳ trong thời gian chấm, và Console ghi rõ lúc khôi phục.
+- Sau một lần kết luận lừa đảo, giao dịch mới tới **cùng tài khoản** trong 24 giờ bị tạm giữ ngay, không có bước kể chuyện (BR-39). Nhiều giám khảo cùng thử kịch bản 1, 2 hoặc phần của Bảo ở kịch bản 4 sẽ gặp điều này. Đã chốt giữ 24 giờ (DEC-53): app hiện thông báo FR-GRD-18 và phần PDF ở trên giải thích cho giám khảo; không khôi phục dữ liệu định kỳ chỉ vì lý do này.
 - Chạy mỗi kịch bản có câu chuyện ít nhất 3 lần trước khi in (Test Plan 5.1).
 - Số tiền kịch bản chờ hiệu chỉnh ([Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản)); không in PDF khi còn **[Chưa có]**.
 - Ảnh chat mẫu kịch bản 7 (Data Model kịch bản 7) nằm trong `data/chat-samples/`; repo private nên giám khảo không mở được: cần link tải công khai hoặc nút "dùng ảnh mẫu" trong app.

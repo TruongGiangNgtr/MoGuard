@@ -1,6 +1,6 @@
 # 01 · SRS – Đặc tả yêu cầu phần mềm
 
-> Phiên bản 1.5 (AI là cốt lõi của chế độ an toàn: kể lại tình huống bắt buộc, kết luận AI, tạm giữ, hồ sơ hành vi và bộ nhớ đặc trưng: mục 1.2, 2.2, 3.4, 4.6, 5.1, 6.1; trách nhiệm thuộc về user: BR-41) · 01/12/2026 · Bản 1.4: gửi lại yêu cầu người thân (BR-15, FR-GRD-10, FR-GRD-16); BR-28 áp dụng cho cả xem trước · Bản 1.3: chốt OPEN-01 – 03 · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
+> Phiên bản 1.5 (AI là cốt lõi của chế độ an toàn: kể lại tình huống bắt buộc, kết luận AI, tạm giữ, hồ sơ hành vi và bộ nhớ đặc trưng: mục 1.2, 2.2, 3.4, 4.6, 5.1, 6.1; trách nhiệm thuộc về user: BR-41; thông báo tạm giữ theo người nhận: FR-GRD-18) · 01/12/2026 · Bản 1.4: gửi lại yêu cầu người thân (BR-15, FR-GRD-10, FR-GRD-16); BR-28 áp dụng cho cả xem trước · Bản 1.3: chốt OPEN-01 – 03 · Bản 1.2: thêm FR-CON-03, BR-36; chốt OPEN-04, OPEN-05 · Tài liệu gốc cho mọi tài liệu khác (Data Model, API Contract, Test Plan). Mọi con số và luật nghiệp vụ chỉ được định nghĩa một lần tại mục 4; tài liệu khác chỉ tham chiếu mã (BR-xx, FR-xx). Mục đánh dấu **[Chưa chốt]** chưa được tự điền giá trị.
 
 ## 1. Giới thiệu
 
@@ -163,6 +163,7 @@ Bắt buộc khi đánh giá chốt là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`. 
 | FR-GRD-15 | Người thân tự rời vai trò bất cứ lúc nào | BR-21 |
 | FR-GRD-16 | User gửi lại yêu cầu xác nhận tới tất cả người thân đang `ACTIVE`; yêu cầu mới có khoảng chờ và lần nhắc như lần đầu, kèm lại tóm tắt AI. Người thân mở yêu cầu đã hết hiệu lực thấy "Yêu cầu này đã hết hạn" và không duyệt hay từ chối được | BR-15 |
 | FR-GRD-17 | Giao dịch bị tạm giữ: màn hình chờ nói rõ giao dịch chỉ đi được khi người thân duyệt. Hết khoảng chờ, user chỉ có [Gửi lại yêu cầu] và [Hủy giao dịch]. Không còn người thân `ACTIVE` thì user hủy, hoặc thêm người thân rồi gửi lại | BR-39 |
+| FR-GRD-18 | Tạm giữ theo người nhận (BR-39): ngay khi user chọn người nhận và nhập số tiền, kết quả xem trước hiện thông báo "Tài khoản này vừa được AI nhận ra dấu hiệu lừa đảo lúc [giờ, ngày]. Giao dịch tới tài khoản này sẽ được tạm giữ chờ người thân duyệt đến [giờ, ngày], không cần kể lại". Màn hình chờ người thân lặp lại cùng lý do và mốc giờ | BR-39 |
 
 ### 3.7 Thay đổi cài đặt bảo vệ (CHG)
 
@@ -267,7 +268,7 @@ Bắt buộc khi đánh giá chốt là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`. 
 | --- | --- |
 | BR-37 | Kết luận AI được áp vào đánh giá chốt theo bảng mục 5.1. LLM chỉ đưa ra kết luận, loại kịch bản và dấu hiệu; luật này quyết định kết quả cuối (NFR-05) |
 | BR-38 | Câu chuyện: chỉ nhận chữ và ảnh; gửi một lần cho mỗi giao dịch, sau popup xác nhận đã kể xong; không kể bổ sung. Kết luận coi như `UNCERTAIN` khi: LLM lỗi hoặc quá thời gian chờ ([API Contract mục 1.2](03-api-contract.md#12-thời-gian-chờ-khi-gọi-risk-engine)); không có ảnh và chữ ngắn hơn **[Chưa chốt]** ký tự; user đã hết lượt BR-08 |
-| BR-39 | Tạm giữ (chỉ chế độ an toàn): kết luận `SCAM_LIKELY` → giao dịch cần người thân và bị tạm giữ. Giao dịch bị tạm giữ chỉ hoàn tất khi người thân duyệt; hết khoảng chờ user chỉ gửi lại yêu cầu hoặc hủy (phần tự xác nhận của BR-15 không áp dụng); hạn 24 giờ của BR-15 vẫn áp dụng. Người thân cuối cùng rời vai trò (BR-21) không gỡ tạm giữ. Trong 24 giờ kể từ kết luận `SCAM_LIKELY`, mọi giao dịch mới của user tới cùng người nhận được tạm giữ ngay, không cần kể lại, để user không đổi số tiền rồi kể lại câu chuyện khác |
+| BR-39 | Tạm giữ (chỉ chế độ an toàn): kết luận `SCAM_LIKELY` → giao dịch cần người thân và bị tạm giữ. Giao dịch bị tạm giữ chỉ hoàn tất khi người thân duyệt; hết khoảng chờ user chỉ gửi lại yêu cầu hoặc hủy (phần tự xác nhận của BR-15 không áp dụng); hạn 24 giờ của BR-15 vẫn áp dụng. Người thân cuối cùng rời vai trò (BR-21) không gỡ tạm giữ. Trong 24 giờ kể từ kết luận `SCAM_LIKELY`, mọi giao dịch mới của user tới cùng người nhận được tạm giữ ngay, không cần kể lại, để user không đổi số tiền rồi kể lại câu chuyện khác; app báo rõ lý do và mốc giờ (FR-GRD-18) |
 | BR-40 | Bộ nhớ đặc trưng: mỗi user chỉ dùng bộ nhớ của chính mình, không học từ user khác. Chỉ lưu đặc trưng (BR-34, thuật ngữ mục 1.3) từ giao dịch `COMPLETED` ở mức `ALLOW`/`WARN` (kể cả `WARN` sau AI xác minh) hoặc được người thân duyệt. Không lưu từ giao dịch có kết luận `SCAM_LIKELY`, bị từ chối, bị hủy, hết hạn, hoặc hoàn tất bằng tự xác nhận sau khi hết chờ. Giao dịch bị đánh dấu lừa đảo (BR-27) → xóa đặc trưng của giao dịch đó |
 
 ### 4.7 Trách nhiệm của user

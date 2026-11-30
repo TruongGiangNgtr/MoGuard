@@ -249,9 +249,12 @@ Chuỗi sai định dạng → `VALIDATION_ERROR`.
   "decision": "GUARDIAN_REQUIRED",
   "redWarning": false,
   "reasons": ["Lần đầu chuyển cho tài khoản này", "Số tiền vượt mức cần người thân xác nhận"],
-  "hint": "Giao dịch này cần người thân xác nhận theo thiết lập của bạn"
+  "hint": "Giao dịch này cần người thân xác nhận theo thiết lập của bạn",
+  "aiHoldCarryOver": null
 }
 ```
+
+Khi tài khoản này đang trong thời gian tạm giữ theo người nhận (BR-39, chế độ an toàn, `decision` là `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`), `aiHoldCarryOver = { "detectedAt": "2026-12-01T02:00:00Z", "holdUntil": "2026-12-02T02:00:00Z", "scenarioType": "AUTHORITY_IMPERSONATION" }` và `hint` là câu thông báo của FR-GRD-18. `GET /v1/transactions/{id}` của giao dịch tạm giữ theo người nhận trả cùng đối tượng này.
 
 Preview dùng cùng logic với đánh giá chốt nhưng không lưu. Risk Engine lỗi thì áp dụng BR-28 giống hệt đánh giá chốt: `WARN` kèm lý do lỗi hệ thống, hoặc `GUARDIAN_REQUIRED` nếu chế độ an toàn, người nhận Mới và số tiền vượt ngưỡng người thân đã lưu.
 

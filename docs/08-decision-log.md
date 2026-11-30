@@ -1,6 +1,6 @@
 # 08 · Decision Log
 
-> Phiên bản 1.3 · 01/12/2026 (mục 6: AI là cốt lõi, DEC-42 – DEC-52) · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
+> Phiên bản 1.3 · 01/12/2026 (mục 6: AI là cốt lõi, DEC-42 – DEC-53) · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
 
 **Cách ghi:** mỗi quyết định một dòng mới, không sửa dòng cũ. Đổi một quyết định thì thêm dòng mới ghi "Thay thế DEC-xx" và đánh dấu dòng cũ là `Đã thay thế`. Thay đổi luật phải sửa SRS trước, rồi ghi vào đây trong cùng pull request.
 
@@ -89,6 +89,7 @@ Nguồn: báo cáo rủi ro "tiêu chí AI là cốt lõi" ngày 01/12/2026 và 
 | DEC-50 | 01/12 | Số đo riêng cho AI (`aiVerdict`) trên khoảng 60 câu chuyện có nhãn, gồm ít nhất 10 cặp cùng câu chuyện khác hồ sơ; báo hai cột có và không có hồ sơ hành vi; ghi lại kết quả LLM kèm model và ngày | Chứng minh trực tiếp phần AI và phần cá nhân hóa đóng góp; recall cũ cao do chính cách dựng kịch bản | Chỉ báo recall | Spec 9.2; API Contract 5.6; Test Plan 7 |
 | DEC-51 | 01/12 | THU bật chế độ an toàn với người thân là BAO; thêm kịch bản 8 (cùng câu chuyện nhập hàng, THU hợp lý, BAO đáng ngờ) và tài khoản `SUPPLIER-NEW2` | TU ở lớp nền nên không demo được AI xác minh | Cặp TU và BAO; bỏ demo trực tiếp, chỉ dùng số đo | Data Model 8.1, 8.3, 9; Test Plan TC-DEMO-11 |
 | DEC-52 | 01/12 | Thay `/verify/questions`, `/verify/evaluate` bằng `/verify/prompts` (2 giây, không LLM) và `/verify/analyze` (15 giây); ước tính chi phí LLM khoảng $3 đến 11/12 thay cho $1,5 của DEC-31 | Một lần gọi LLM có ảnh và hồ sơ cần nhiều thời gian hơn 8 giây; chi phí tăng vì mọi giao dịch rủi ro cao đều gọi LLM | Giữ 8 giây | API Contract 1.2, 5; Spec 10 |
+| DEC-53 | 01/12 | Giữ tạm giữ theo người nhận 24 giờ cả khi `DEMO_MODE` bật. Giải thích bằng thông báo ngay ở bước nhập số tiền và màn hình chờ (FR-GRD-18), kèm một đoạn trong hướng dẫn giám khảo | Giám khảo dùng chung persona sẽ gặp tạm giữ ngay sau giám khảo trước; đọc thông báo thì hiểu đây là tính năng chống kẻ gian đổi số tiền để kể lại | Rút còn 2 phút khi `DEMO_MODE`; tắt luật khi `DEMO_MODE`; nhiều tài khoản lừa đảo cho mỗi kịch bản; khôi phục dữ liệu định kỳ | SRS FR-GRD-18, BR-39; API Contract 3.4; Tổng quan 10; 09 · Judge guide |
 
 ## 7. Chờ chốt
 
