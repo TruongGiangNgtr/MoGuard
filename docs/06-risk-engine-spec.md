@@ -32,7 +32,7 @@ Thứ tự mức rủi ro dùng trong toàn tài liệu: `ALLOW` < `WARN` < `AI_
 | P-10 | Giờ lạ (`UNUSUAL_HOUR`) | 23:00–04:59 giờ Việt Nam và < 5% lịch sử rơi vào khung này (cần ≥ 10 giao dịch lịch sử) | – |
 | P-11 | Tần suất cao (`HIGH_FREQUENCY`) | Trong 60 phút trước giao dịch đang tạo có ≥ 2 giao dịch hoàn tất tới người nhận không Quen thuộc, và số tiền đang tạo ≥ số tiền giao dịch liền trước | – |
 | P-12 | Số tín hiệu phụ để nâng một bậc | ≥ 2 | Ma trận SRS mục 5 |
-| P-13 | Độ dài tối thiểu của câu chuyện khi không có ảnh | **[Chưa chốt]** (SRS OPEN-07); backend kiểm tra trước khi gọi engine | BR-38 |
+| P-13 | Độ dài tối thiểu của câu chuyện khi không có ảnh | 30 ký tự, sau khi bỏ khoảng trắng đầu và cuối; backend kiểm tra trước khi gọi engine | BR-38 |
 | P-14 | Thời gian tạm giữ theo người nhận sau kết luận `SCAM_LIKELY` | 24 giờ; backend kiểm tra | BR-39 |
 | P-15 | Số dòng bộ nhớ đặc trưng gửi kèm mỗi lần | Tối đa 50, mới nhất trước | BR-40 |
 | P-16 | `effort` khi gọi LLM | `low` cho cả `/verify/analyze` và `/chat/analyze` (đề xuất; nâng `medium` nếu tập phát triển cho thấy độ đúng tăng rõ) | – |
@@ -400,5 +400,5 @@ Engine dùng SDK Python chính thức (`pip install anthropic`), đọc key từ
 | RE-OPEN-01 | Nhà cung cấp và model LLM (SRS OPEN-06) | Đã chốt: Claude Haiku 5.5 (DEC-31) |
 | RE-OPEN-02 | Số tiền demo của kịch bản 3–7 | Đã chốt cách chọn theo vùng ngưỡng ([Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản), DEC-35); điền số cụ thể sau khi có ngưỡng thật |
 | RE-OPEN-03 | Danh sách từ khóa mục 5.7 sau khi viết tập phát triển | Decision Log |
-| RE-OPEN-04 | Độ dài tối thiểu của câu chuyện (P-13, SRS OPEN-07) | SRS BR-38 |
+| RE-OPEN-04 | Độ dài tối thiểu của câu chuyện (P-13, SRS OPEN-07) | Đã chốt: 30 ký tự (BR-38, DEC-54) |
 | RE-OPEN-05 | Nội dung prompt hệ thống chi tiết và `effort` (P-16) sau khi chạy tập phát triển | Decision Log |
