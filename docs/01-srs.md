@@ -365,4 +365,4 @@ Risk Engine không lưu dữ liệu; backend gửi kèm dữ liệu cần thiế
 | OPEN-03 | Mức mặc định theo nhóm tuổi và giá trị `k` (BR-26) | Đã chốt: BR-26 |
 | OPEN-04 | Số ảnh tối đa mỗi lần kiểm tra đoạn chat (BR-08) | Đã chốt: 3 ảnh (API Contract) |
 | OPEN-05 | Thời gian chờ tối đa khi backend gọi Risk Engine (BR-28) | Đã chốt: API Contract mục 1.2 |
-| OPEN-06 | Nhà cung cấp LLM và hosting | Hosting đã chốt: [Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch). Nhà cung cấp LLM: quyết định của nhóm |
+| OPEN-06 | Nhà cung cấp LLM và hosting | Đã chốt: hosting ở [Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch); LLM là Claude Haiku 5.5 (`claude-haiku-5-5`) qua Anthropic API ([Risk Engine Spec mục 8](06-risk-engine-spec.md#8-đọc-đoạn-chat--post-internalv1chatanalyze), DEC-31) |

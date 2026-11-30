@@ -82,7 +82,7 @@ Khối **Nghiệm thu** ở từng phase chỉ trỏ tới tài liệu gốc, kh
 - **Thư mục:** `Features/Auth`, `Features/Wallet`, `Features/Recipients`; web: `web/src/features/`.
 - **Review kỹ:** PIN lưu dạng băm; số dư tính từ `transactions`, không lưu cứng; `scenario_tag` không xuất hiện trong response nào; dữ liệu seed có `is_seed = true`.
 
-**Phụ thuộc:** `data/` và hướng dẫn deploy engine của Triển (M1). Ngưỡng của persona do Risk Engine tính từ lịch sử seed ([Data Model mục 8.1](02-data-model-persona.md#81-tổng-quan)): cần hỏi Triển ngưỡng có sẵn trong `data/` hay backend phải gọi `/internal/v1/thresholds/suggest` lúc nạp.
+**Phụ thuộc:** `data/` và hướng dẫn deploy engine của Triển (M1). Ngưỡng của persona **có sẵn trong file `data/`** (script tính bằng hàm của engine); giao dịch seed có `offsetSeconds`, backend lấy giờ hiện tại trừ đi khi nạp và khi khôi phục; không gọi engine lúc nạp ([Data Model mục 7, 8.1](02-data-model-persona.md#81-tổng-quan), DEC-32).
 
 **Tiến độ (30/11):**
 
@@ -261,7 +261,7 @@ Chưa xong:
 
 ## Phase 6 – Risk Engine thật, AI xác minh, kiểm tra đoạn chat
 
-- Thay mock bằng Risk Engine thật (`X-Internal-Key`).
+- Thay mock bằng Risk Engine thật (`X-Internal-Key`). **Chỉ đặt lại `RISK_ENGINE_URL` khi nhóm ca đối chiếu Mock và engine thật (Test Plan 6.3) đạt** (DEC-37).
 - `POST /v1/transfer-sessions/{id}/chat-checks` (multipart), gọi Risk Engine ở nền, xóa ảnh và chữ ngay sau khi xử lý (BR-34), giới hạn 10 lần/ngày (BR-08), chờ tối đa 8 giây khi bấm Chuyển (BR-09); `GET /v1/chat-checks/{id}`.
 - `POST /v1/transactions/{id}/verification/start`, `.../verification/answers`.
 - Màn hình: bottom sheet kiểm tra đoạn chat, bottom sheet AI xác minh, cảnh báo đỏ.
@@ -280,7 +280,7 @@ Chưa xong:
 - **Thư mục (đề xuất, chốt khi duyệt plan):** `Features/ChatChecks`, `Features/Verification`; client Risk Engine ở `RiskEngine/`.
 - **Review kỹ:** ảnh và chữ chat xóa ngay sau xử lý, không cột nào chứa ảnh hay toàn văn, log cũng không có (BR-34, TC-CHAT-06); giới hạn 10 lần/ngày, 3 ảnh, 5 MB, 5.000 ký tự (BR-08); chờ tối đa 8 giây khi bấm Chuyển (BR-09); `verifications` tối đa 1 dòng mỗi giao dịch; AI xác minh chỉ hạ một bậc và không áp cho người nhận Quen thuộc (BR-06); chat chỉ giữ hoặc nâng mức, không hạ (BR-07); LLM lỗi không làm chuyển tiền hỏng (TC-CHAT-07); khóa LLM và `X-Internal-Key` chỉ nằm trong biến môi trường.
 
-**Phụ thuộc:** Risk Engine thật; số tiền chính xác của kịch bản 4, 5, 6 (DM-OPEN-01).
+**Phụ thuộc:** Risk Engine thật; nhóm ca đối chiếu Test Plan 6.3 đạt; số tiền demo tính theo Test Plan 4.
 
 ## Phase 7 – Giảm bảo vệ, đánh dấu lừa đảo, Console, khôi phục dữ liệu demo
 
@@ -311,7 +311,7 @@ Chưa xong:
 - Ngày 02/12 (M3): Triển chủ trì chạy 7 kịch bản và các luồng biên; lỗi ghi vào GitHub Issues với nhãn `backend`, `frontend` hoặc `engine` ([05 mục 7](05-assignments.md#7-kiểm-thử-tích-hợp-m3)). Test bằng trình duyệt ẩn danh trên máy khác và trên điện thoại (NFR-09).
 - README phần backend và frontend: cách chạy, công nghệ, thư viện, công cụ AI đã dùng, `DEMO_MODE`.
 - Gửi Frontend danh sách tài khoản test trước sáng 03/12 ([05 mục 6](05-assignments.md#6-làm-song-song-và-bàn-giao)).
-- Cấu hình UptimeRobot gọi health check backend (`/health`) và Risk Engine (`/internal/v1/health`) mỗi 5 phút ([Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch)); chuyển từ Phase 0. Risk Engine từ chối mọi request thiếu `X-Internal-Key` ([API Contract mục 1](03-api-contract.md#1-quy-ước-chung)), nên cần kiểm tra UptimeRobot gửi được header này, hoặc thống nhất với Triển cách ping engine.
+- Cấu hình UptimeRobot gọi health check backend (`/health`) và Risk Engine (`/internal/v1/health`) mỗi 5 phút ([Tổng quan mục 14](00-overview.md#14-tech-stack-phân-công-và-kế-hoạch)); chuyển từ Phase 0. `GET /internal/v1/health` của engine không cần `X-Internal-Key` ([API Contract mục 1](03-api-contract.md#1-quy-ước-chung), DEC-36), monitor gọi thẳng `https://moguard-engine.onrender.com/internal/v1/health`; kiểm tra Logs trên Render sau khi bật.
 - Nộp trước 18:00 ngày 03/12 (M4).
 - Kiểm tra hosting không "ngủ" đến 11/12 (NFR-04).
 
@@ -334,7 +334,7 @@ Cắt bất kỳ mục nào là cắt yêu cầu đã có trong SRS: báo nhóm 
 | Việc | Chặn phase | Hạn |
 | --- | --- | --- |
 | Chọn hosting (OPEN-06) | 0 | Đã chốt 29/11 |
-| Ngưỡng persona có sẵn trong `data/` hay backend gọi engine lúc nạp | 1 | Sáng 30/11 |
+| Ngưỡng persona có sẵn trong `data/` hay backend gọi engine lúc nạp | 1 | Đã chốt 30/11: có sẵn trong `data/` (DEC-32) |
 | Preview có áp dụng nhánh `GUARDIAN_REQUIRED` của BR-28 không | 2 | Đã chốt 30/11: có (DEC-27) |
 | 90 hay 180 ngày trong câu hiển thị | 3 | Đã chốt 30/11: 180 ngày, ghi "6 tháng" (DEC-28) |
 | Mẫu thông báo còn thiếu | 5 | Đã chốt 30/11: N14–N17 (DEC-29) |

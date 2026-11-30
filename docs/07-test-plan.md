@@ -1,6 +1,6 @@
 # 07 · Test Plan
 
-> Phiên bản 1.1 · 30/11/2026 (thêm ca gửi lại yêu cầu người thân) · Chủ trì: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md), [03 · API Contract](03-api-contract.md), [06 · Risk Engine Spec](06-risk-engine-spec.md) và [05 · Giao việc mục 7](05-assignments.md#7-kiểm-thử-tích-hợp-m3). Tài liệu này không định nghĩa luật mới; mỗi ca test tham chiếu mã BR/FR làm căn cứ cho kết quả mong đợi.
+> Phiên bản 1.2 · 30/11/2026 (số tiền theo vùng ngưỡng, ca đối chiếu Mock với engine, URL) · Bản 1.1: thêm ca gửi lại yêu cầu người thân · Chủ trì: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md), [03 · API Contract](03-api-contract.md), [06 · Risk Engine Spec](06-risk-engine-spec.md) và [05 · Giao việc mục 7](05-assignments.md#7-kiểm-thử-tích-hợp-m3). Tài liệu này không định nghĩa luật mới; mỗi ca test tham chiếu mã BR/FR làm căn cứ cho kết quả mong đợi.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -33,7 +33,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| URL | Web, backend, Swagger, engine: **[Chưa có]**, Backend điền khi deploy xong (M1) |
+| URL | Web: **[Chưa có]** · Backend: **[Chưa có]** · Swagger: `<backend>/swagger` · Risk Engine: `https://moguard-engine.onrender.com` (chỉ cho đội; không đưa vào hướng dẫn giám khảo, DEC-38). Giang điền URL web và backend |
 | Thiết bị | Máy tính (Chrome, cửa sổ ẩn danh) và ít nhất 1 điện thoại thật |
 | Cấu hình | `DEMO_MODE = true`: khoảng chờ 1 phút, nhắc ở giây 30 (BR-11). Các mốc khác giữ nguyên |
 | Tài khoản | 7 persona, PIN `111111` ([Data Model mục 8](02-data-model-persona.md#8-persona)); tài khoản ngân hàng kịch bản ([Data Model mục 9](02-data-model-persona.md#9-danh-bạ-ngân-hàng-giả-lập)) |
@@ -45,19 +45,22 @@ Ca nào cần mốc thời gian dài (15 phút, 24 giờ, 48 giờ, hằng thán
 
 ## 4. Hiệu chỉnh số tiền kịch bản
 
-Chốt DM-OPEN-01 và RE-OPEN-02. Làm một lần sau khi script `data/` sinh lịch sử seed chính thức, và lặp lại nếu đổi tham số engine.
+Ca kịch bản mô tả theo **vùng so với ngưỡng** của persona, không chốt số tiền cố định (DEC-35). Số tiền cụ thể tính lúc chạy từ ngưỡng thật trong file seed của `data/`, và tính lại nếu đổi tham số engine.
 
-1. Với mỗi persona LAN, BAO, AN, TU: gửi lịch sử seed vào `POST /internal/v1/thresholds/suggest`, ghi lại `thresholdUnusual` (U) và `thresholdGuardian` (G).
-2. Chọn số tiền rơi đúng vùng cần thiết, cách biên ít nhất 20% để không lệch khi dữ liệu dao động:
+1. Đọc `thresholdUnusual` (U) và `thresholdGuardian` (G) của LAN, BAO, AN, TU trong file seed (cùng giá trị với `/thresholds/suggest`, DEC-32).
+2. Chọn số tiền theo bảng, cách biên ít nhất 20% để kết quả không đổi khi dữ liệu dao động:
 
-| # | Persona | Vùng cần rơi vào | Số tiền hiện tại | Ghi chú |
-| --- | --- | --- | --- | --- |
-| 3 | LAN | ≥ G | 50.000.000đ | Mô phỏng G ≈ 8,9 triệu, dư nhiều |
-| 4 | BAO | U ≤ số tiền < G | 2.000.000đ | Mô phỏng 0,4 – 6,0 triệu |
-| 5 | AN | U ≤ số tiền < G | 8.000.000đ → **đề xuất 6.000.000đ** | Mô phỏng G ≈ 8,0 triệu nên 8 triệu thành `GUARDIAN_REQUIRED` |
-| 6 | TU | < U | 5.000.000đ | Mô phỏng U ≈ 11,9 triệu |
+| Vùng | Kết quả mong đợi (người nhận Mới, chế độ an toàn) | Cách chọn số tiền | Dùng cho |
+| --- | --- | --- | --- |
+| Dưới U | `ALLOW` | ≤ U / 1,2 | Kịch bản 6, 7 (TU) |
+| Từ U đến dưới G | `AI_VERIFY` | Trong khoảng 1,2 × U đến G / 1,2 | Kịch bản 4 (BAO), 5 (AN) |
+| Từ G trở lên | `GUARDIAN_REQUIRED` | ≥ 1,2 × G | Kịch bản 3 (LAN) |
 
-3. Cập nhật [Data Model mục 8.3](02-data-model-persona.md#83-kịch-bản-demo-gắn-với-dữ-liệu), bảng kịch bản trong Tổng quan mục 12, hướng dẫn giám khảo và ghi vào Decision Log.
+3. Kịch bản 1, 2 (LAN → KHANG, người nhận Quen thuộc) so với ngưỡng riêng của người nhận (Spec 5.3), giữ số tiền 3.000.000đ và 30.000.000đ; kiểm tra lại cùng cách trên.
+4. Ca biên (số tiền đúng bằng ngưỡng) chỉ nằm trong unit test của engine (mục 6.1), không nằm trong kịch bản demo.
+5. Ghi số tiền đã chọn vào [Hướng dẫn giám khảo](09-judge-guide.md) và ghi vào Decision Log (PEND-05).
+
+Mô phỏng ở [Risk Engine Spec mục 4.4](06-risk-engine-spec.md#44-kết-quả-mô-phỏng-trên-persona) cho thấy 8.000.000đ của kịch bản 5 rơi vào vùng `GUARDIAN_REQUIRED`; vì vậy không dùng số tiền cố định.
 
 ## 5. Ca kiểm thử tích hợp
 
@@ -69,11 +72,11 @@ Cột "Vai" cho biết cần đăng nhập persona nào. "Thông báo" luôn ph�
 | --- | --- | --- | --- | --- |
 | TC-DEMO-01 | LAN | Chuyển 3.000.000đ tới ví KHANG (0900000002) | Không hiện thẻ nào dưới ô số tiền; bấm Chuyển → nhập PIN → hoàn tất; số dư LAN giảm, KHANG tăng đúng 3 triệu | Ma trận ô Quen thuộc × dưới ngưỡng; BR-36 |
 | TC-DEMO-02 | LAN | Chuyển 30.000.000đ tới ví KHANG | Xem trước hiện thẻ Lưu ý; chốt `WARN` với [Hủy] [Vẫn chuyển]; **không** có yêu cầu gửi tới người thân | BR-04, BR-23 (ngưỡng riêng người quen) |
-| TC-DEMO-03 | LAN, KHANG, HOA | Quét QR hoặc nhập VCB 999901236789, 50.000.000đ, nội dung "nop tien tam giu", gửi kèm ảnh chat giả công an; bấm Chuyển. KHANG bấm Từ chối | LAN thấy dòng báo trước rồi màn hình chờ (tên KHANG, HOA, đồng hồ 1 phút, nút Hủy); KHANG và HOA nhận yêu cầu có số tài khoản dạng `•••• 6789`, lý do, dấu hiệu chat, không có ảnh; KHANG từ chối → giao dịch `CANCELLED`, LAN được báo, yêu cầu ở HOA hiện "đã được xử lý bởi Trần Minh Khang" | BR-12, BR-14, BR-34; FR-GRD-03 – 05, 09 |
-| TC-DEMO-04 | BAO, THU | Chuyển 2.000.000đ tới TCB 999902458812; khi được hỏi chọn "Việc làm online", trả lời Có cho câu nạp tiền trước | Chốt `AI_VERIFY` → 2 câu Có/Không → kết luận `GUARDIAN_REQUIRED` kèm lý do nạp tiền trước; THU nhận yêu cầu | BR-06; FR-VER-01 – 04; Spec 6.3 E1 |
+| TC-DEMO-03 | LAN, KHANG, HOA | Quét QR hoặc nhập VCB 999901236789, số tiền vùng ≥ G (mục 4), nội dung "nop tien tam giu", gửi kèm ảnh chat giả công an; bấm Chuyển. KHANG bấm Từ chối | LAN thấy dòng báo trước rồi màn hình chờ (tên KHANG, HOA, đồng hồ 1 phút, nút Hủy); KHANG và HOA nhận yêu cầu có số tài khoản dạng `•••• 6789`, lý do, dấu hiệu chat, không có ảnh; KHANG từ chối → giao dịch `CANCELLED`, LAN được báo, yêu cầu ở HOA hiện "đã được xử lý bởi Trần Minh Khang" | BR-12, BR-14, BR-34; FR-GRD-03 – 05, 09 |
+| TC-DEMO-04 | BAO, THU | Chuyển số tiền vùng U – G (mục 4) tới TCB 999902458812; khi được hỏi chọn "Việc làm online", trả lời Có cho câu nạp tiền trước | Chốt `AI_VERIFY` → 2 câu Có/Không → kết luận `GUARDIAN_REQUIRED` kèm lý do nạp tiền trước; THU nhận yêu cầu | BR-06; FR-VER-01 – 04; Spec 6.3 E1 |
 | TC-DEMO-05 | AN | Chuyển số tiền đã hiệu chỉnh (mục 4) tới BIDV 999905634218, chọn "Đặt cọc / dịch vụ", trả lời đã xem phòng và có hợp đồng | `AI_VERIFY` → kết luận hợp lý → thẻ `WARN` [Hủy] [Vẫn chuyển] → nhập PIN → hoàn tất; người thân HOA **không** nhận yêu cầu | BR-06; Spec 6.3 E4 |
-| TC-DEMO-06 | TU | Chuyển 5.000.000đ tới VPB 999906987150 | `ALLOW`, không hiện thẻ nào, nhập PIN xong ngay | BR-23 baseline cá nhân |
-| TC-DEMO-07 | TU | Mở "Nhờ AI kiểm tra đoạn chat", đồng ý xử lý, gửi ảnh chat đầu tư; chuyển một khoản dưới ngưỡng bất thường của TU (ví dụ 2.000.000đ) tới MB 999903771045 | Thẻ kết quả chat liệt kê dấu hiệu kèm câu trích; chốt `WARN` dạng cảnh báo đỏ; gợi ý bật chế độ an toàn hiện **một lần**; TU vẫn tự chuyển được | BR-01, BR-07, BR-33; FR-CHAT-01 – 07 |
+| TC-DEMO-06 | TU | Chuyển số tiền vùng dưới U (mục 4) tới VPB 999906987150 | `ALLOW`, không hiện thẻ nào, nhập PIN xong ngay | BR-23 baseline cá nhân |
+| TC-DEMO-07 | TU | Mở "Nhờ AI kiểm tra đoạn chat", đồng ý xử lý, gửi ảnh chat đầu tư; chuyển số tiền vùng dưới U (mục 4) tới MB 999903771045 | Thẻ kết quả chat liệt kê dấu hiệu kèm câu trích; chốt `WARN` dạng cảnh báo đỏ; gợi ý bật chế độ an toàn hiện **một lần**; TU vẫn tự chuyển được | BR-01, BR-07, BR-33; FR-CHAT-01 – 07 |
 | TC-DEMO-08 | LAN, KHANG, HOA | Lặp TC-DEMO-03 nhưng không ai phản hồi | Giây 30: KHANG và HOA nhận nhắc một lần; phút 1: yêu cầu hết hiệu lực, LAN thấy lựa chọn [Gửi lại cho người thân] [Tự xác nhận]; chọn tự xác nhận, tick và nhập PIN → hoàn tất; KHANG, HOA được báo tiền đã đi | BR-11, BR-15; FR-GRD-07, 10 |
 | TC-DEMO-09 | LAN, HOA | Lặp TC-DEMO-03, HOA bấm Duyệt | LAN được báo, bấm Chuyển và nhập PIN → hoàn tất; người thân được báo khi hoàn tất | BR-13; FR-GRD-08 |
 
@@ -164,7 +167,8 @@ Cột "Vai" cho biết cần đăng nhập persona nào. "Thông báo" luôn ph�
 | TC-OPS-02 | P0 | Mở web lần đầu sau vài giờ không dùng | Trang và API phản hồi trong vài giây, không phải chờ service "thức dậy" | NFR-04 |
 | TC-OPS-03 | P1 | Tạo giao dịch chờ người thân, khởi động lại backend trong khoảng chờ | Sau khi chạy lại, hết khoảng chờ vẫn chuyển sang tự xác nhận đúng giờ | CLAUDE.md Tác vụ nền |
 | TC-OPS-04 | P0 | Rà repo và bundle web | Không có secret; `X-Admin-Key` không nằm trong bundle; repo vẫn private | NFR-07; CLAUDE.md Bảo mật |
-| TC-OPS-05 | P1 | Gọi engine trực tiếp không có hoặc sai `X-Internal-Key` | `401` | NFR-07; Spec 1 |
+| TC-OPS-05 | P1 | Gọi các endpoint engine (trừ `/health`) không có hoặc sai `X-Internal-Key`; gọi `GET /internal/v1/health` không có khóa | `401` với mọi endpoint trừ `/health`; `/health` trả `200` chỉ gồm `status`, `engineVersion`, `llmProvider` | NFR-07; API Contract 1; DEC-36 |
+| TC-OPS-06 | P0 | Trước khi nộp: kiểm tra biến `RISK_ENGINE_URL` của backend trên Render; chạy TC-DEMO-04, 07 | Backend gọi engine thật (không phải Mock): có kết quả đọc đoạn chat bằng LLM và số đo thật ở Console | DEC-37, DEC-38 |
 
 ## 6. Test tự động
 
@@ -192,11 +196,22 @@ Cột "Vai" cho biết cần đăng nhập persona nào. "Thông báo" luôn ph�
 | Mốc thời gian dài (`IClock` giả) | Lượt duyệt hết hiệu lực sau 15 phút (BR-13); giao dịch hết hạn đúng 24 giờ sau lần hết chờ **đầu tiên** dù đã gửi lại nhiều lần, yêu cầu đang chờ lúc đó hết hiệu lực (BR-15); giảm bảo vệ tự có hiệu lực sau 48 giờ (BR-19); cập nhật ngưỡng hằng tháng tăng tối đa 20% (BR-24); nhắc đúng giữa khoảng chờ |
 | Tiền | Số dư tính từ giao dịch (BR-36); hai yêu cầu trừ tiền đồng thời không làm âm số dư; `Idempotency-Key` |
 | Fallback | Engine quá 2 giây → `WARN` hoặc `GUARDIAN_REQUIRED` theo BR-28, backend tự xác định người nhận Mới |
-| Khôi phục dữ liệu | Chạy trong một transaction; lỗi giữa chừng không đổi gì |
+| Khôi phục dữ liệu | Chạy trong một transaction; lỗi giữa chừng không đổi gì; `completed_at` = giờ hiện tại − `offsetSeconds`; ngưỡng persona lấy từ file seed |
+
+### 6.3 Đối chiếu Mock của backend với engine thật (Triển, Giang)
+
+Backend đang dùng Mock viết bằng C# theo Spec 4 và 5, nên có hai bản cài đặt cùng một bộ luật. **Chỉ đặt lại `RISK_ENGINE_URL` khi nhóm ca này đạt** (DEC-37).
+
+| Nhóm | Ca bắt buộc |
+| --- | --- |
+| Bộ input chung | Một file JSON gồm các request `/score` và `/thresholds/suggest` lấy từ 7 kịch bản demo, 9 ô ma trận và các ca biên ở mục 6.1; cả hai bên đọc cùng file |
+| So sánh `/score` | Cùng `decision`, `familiarity`, `comparedAmount` cho mọi request |
+| So sánh ngưỡng | Cùng `thresholdUnusual`, `thresholdGuardian`, `source` cho mọi request `/thresholds/suggest` |
+| Kết quả | Ca lệch ghi vào GitHub Issues nhãn `engine` hoặc `backend`; sửa bên sai so với Spec |
 
 ## 7. Đánh giá tập test
 
-Quy trình chi tiết ở [Risk Engine Spec mục 9](06-risk-engine-spec.md#9-tập-test-và-đánh-giá--get-internalv1evaluation). Trong Test Plan chỉ kiểm tra: file `engine/evaluation/result.json` được sinh từ tập test (không phải tập phát triển), số liệu ở Console khớp file, và slide dùng đúng số liệu này kèm các ca engine sai.
+Quy trình chi tiết ở [Risk Engine Spec mục 9](06-risk-engine-spec.md#9-tập-test-và-đánh-giá--get-internalv1evaluation). Trong Test Plan chỉ kiểm tra: file `engine/evaluation/result.json` được sinh từ tập test (không phải tập phát triển), số liệu ở Console khớp file, và slide dùng đúng số liệu này kèm 3–5 ca engine sai. Tỉ lệ làm phiền trên BankSim (DEC-34) báo riêng, ghi rõ nguồn; recall chỉ đo trên tập kịch bản của nhóm.
 
 ## 8. Ghi lỗi
 
@@ -226,5 +241,5 @@ Ai phụ trách phần nào sửa phần đó; sửa xong ghi mã commit vào is
 
 | Mã | Nội dung | Ảnh hưởng tới ca |
 | --- | --- | --- |
-| TP-OPEN-04 | URL các service và nhà cung cấp LLM | Mục 3, TC-CHAT-07 |
-| TP-OPEN-05 | Số tiền kịch bản 4, 5, 6 sau hiệu chỉnh mục 4 | TC-DEMO-04 – 06 |
+| TP-OPEN-04 | URL web và backend (Giang điền). LLM đã chốt: Claude Haiku 5.5 (DEC-31) | Mục 3 |
+| TP-OPEN-05 | Số tiền demo cụ thể sau khi có ngưỡng thật, theo mục 4 | TC-DEMO-03 – 07 |
