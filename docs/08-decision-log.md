@@ -1,6 +1,6 @@
 # 08 · Decision Log
 
-> Phiên bản 1.1 · 30/11/2026 · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
+> Phiên bản 1.2 · 30/11/2026 · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
 
 **Cách ghi:** mỗi quyết định một dòng mới, không sửa dòng cũ. Đổi một quyết định thì thêm dòng mới ghi "Thay thế DEC-xx" và đánh dấu dòng cũ là `Đã thay thế`. Thay đổi luật phải sửa SRS trước, rồi ghi vào đây trong cùng pull request.
 
@@ -54,12 +54,30 @@
 | DEC-29 | 30/11 | Thêm 4 mẫu thông báo N14–N17: hoàn tất sau khi duyệt, yêu cầu bị rút lại, thay đổi bảo vệ có hiệu lực, người thân đã rời | Các tình huống SRS bắt buộc báo nhưng chưa có mẫu | Dùng lại mẫu cũ không khớp nội dung | Tổng quan 10; FR-NOTI-02 |
 | DEC-30 | 30/11 | Hết khoảng chờ thì yêu cầu hết hiệu lực, người thân không phản hồi được nữa; user tự xác nhận hoặc gửi lại yêu cầu, không giới hạn số lần nhưng chỉ sau khi lượt trước hết hiệu lực; hạn 24 giờ tính từ lần hết chờ đầu tiên | Không làm rối người thân bằng nhiều yêu cầu cùng lúc; cho user thêm cơ hội nhờ người thân mà giao dịch không treo vô hạn | Cho người thân phản hồi muộn yêu cầu cũ; giới hạn số lần gửi lại | BR-15; FR-GRD-10, 16; API Contract 3.8, 3.9 |
 
-## 5. Chờ chốt
+## 5. Báo cáo chốt Risk Engine (30/11)
+
+Nguồn: báo cáo chốt quyết định Risk Engine của nhóm ngày 30/11/2026 (D1–D11).
+
+| Mã | Ngày | Quyết định | Lý do | Phương án đã loại | Tài liệu |
+| --- | --- | --- | --- | --- | --- |
+| DEC-31 | 30/11 | LLM: Claude Haiku 5.5 (`claude-haiku-5-5`) qua Anthropic API, SDK Python chính thức; quyết định cuối vẫn do luật | Đọc được ảnh; structured outputs ép đúng schema; ước tính khoảng $1,5 cho 2.000 lần gọi đến 11/12 (chưa đo thực tế). Điều kiện: có người nạp tiền tài khoản API, đặt hạn mức chi tiêu, báo nhóm trước khi trả | – | SRS OPEN-06; [Spec 8, 10](06-risk-engine-spec.md#8-đọc-đoạn-chat--post-internalv1chatanalyze); 10 · AI slide |
+| DEC-32 | 30/11 | Ngưỡng ban đầu của persona do script `data/` tính sẵn bằng chính hàm của engine; giao dịch seed lưu `offsetSeconds`, backend lấy giờ hiện tại trừ đi khi nạp và khôi phục | Nạp và khôi phục không phụ thuộc engine đang chạy; một công thức duy nhất; seed cố định cho cùng dữ liệu và cùng ngưỡng | Backend gọi `/thresholds/suggest` lúc nạp | Data Model 7, 8.1; Dev plan Phase 1; [Spec 4.5](06-risk-engine-spec.md#45-ngưỡng-ban-đầu-của-persona-và-vòng-cập-nhật-theo-thói-quen) |
+| DEC-33 | 30/11 | Ngưỡng cập nhật theo thói quen qua vòng hằng tháng sẵn có (BR-24); chỉ mô tả trong tài liệu và trích code, không làm tính năng demo riêng | Vòng này đã có trong luật; tránh thêm việc trước hạn | Tính năng demo cập nhật ngưỡng riêng | Spec 4.5; 10 · AI slide |
+| DEC-34 | 30/11 | Dùng BankSim (Kaggle `ntnu-testimon/banksim1`) để hiệu chỉnh cách sinh dữ liệu persona và đo tỉ lệ làm phiền trên khách hàng hợp lệ; recall vẫn đo trên kịch bản của nhóm | Không có bộ dữ liệu công khai về lừa đảo nạn nhân tự chuyển tiền; BankSim có lịch sử theo khách hàng. Ràng buộc: kiểm tra giấy phép, không commit dữ liệu gốc | PaySim (gian lận chiếm đoạt tài khoản, rò rỉ nhãn); Bank Account Fraud (gian lận mở tài khoản); dữ liệu APP của FCA (chỉ qua sandbox) | Data Model 8.2; [Spec 9](06-risk-engine-spec.md#9-tập-test-và-đánh-giá--get-internalv1evaluation); Test Plan 7; 10 · AI slide |
+| DEC-35 | 30/11 | Kịch bản test mô tả theo vùng số tiền so với ngưỡng (dưới U, U – G, từ G), cách biên 20%; số tiền tính khi chạy; ca biên chỉ ở unit test | Ngưỡng thật chỉ có sau khi sinh dữ liệu; số cố định dễ rơi sai ô (8 triệu của kịch bản 5) | Chốt số tiền cố định | [Test Plan 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản); Data Model 8.3; Tổng quan 12 |
+| DEC-36 | 30/11 | `GET /internal/v1/health` không cần `X-Internal-Key`; response chỉ có `status`, `engineVersion`, `llmProvider` | UptimeRobot gọi không kèm header, nhận `401` và báo sập; engine ngủ thì lần gọi đầu mất 16,7 giây (đo 30/11), vượt thời gian chờ 2 giây của backend. Rủi ro thấp | Giữ khóa cho `/health` | API Contract 1, 5; Spec 10; Dev plan Phase 8; TC-OPS-05 |
+| DEC-37 | 30/11 | Đối chiếu Mock C# của backend với engine thật trên cùng bộ input (cùng `decision`, `familiarity`, `comparedAmount`, ngưỡng) trước khi đặt lại `RISK_ENGINE_URL` | Có hai bản cài đặt cùng một bộ luật | Chuyển thẳng sang engine thật | [Test Plan 6.3](07-test-plan.md#63-đối-chiếu-mock-của-backend-với-engine-thật-triển-giang); Dev plan Phase 6 |
+| DEC-38 | 30/11 | Giám khảo trải nghiệm mọi chức năng qua web; hướng dẫn giám khảo không ghi URL hay khóa của engine; trước khi nộp backend phải gọi engine thật | Mở URL engine chỉ thấy `401`, dễ bị hiểu là lỗi; nếu còn Mock thì giám khảo không thấy LLM và số đo thật | Công khai URL engine | 09 · Judge guide; Test Plan 3, TC-OPS-06 |
+| DEC-39 | 30/11 | Tài liệu 10 báo số đo theo DEC-26 (recall, recall mở rộng, precision, tỉ lệ làm phiền, confusion matrix) kèm tỉ lệ làm phiền trên BankSim, 3–5 ca engine sai, giới hạn của dữ liệu; khai báo AI tách hai phần: AI trong sản phẩm và AI hỗ trợ làm bài | Báo cáo trung thực; thể lệ yêu cầu khai báo công cụ AI | – | 10 · AI slide |
+| DEC-40 | 30/11 | Theo dõi tiến độ theo khối lượng việc còn lại, không chốt lại mốc giờ từng phần; hạn nộp theo thể lệ không đổi | Nhóm làm việc linh hoạt | Chốt lại mốc M1 theo giờ | [Giao việc](05-assignments.md) |
+| DEC-41 | 30/11 | Ví dụ id câu hỏi trong API Contract dùng id ngân hàng câu hỏi (`OJ1`, `OJ2`, `G1`) thay cho `q1`, `q2` | Engine trả `400` khi nhận id ngoài ngân hàng câu hỏi; backend code theo ví dụ cũ sẽ lỗi | – | API Contract 3.7, 5.4, 5.5 |
+
+## 6. Chờ chốt
 
 Các điểm dưới đây **chưa có quyết định**. Khi chốt, thêm dòng `DEC-xx` ở mục trên và xóa dòng tương ứng ở đây.
 
 | Mã | Nội dung | Người cần quyết | Ảnh hưởng |
 | --- | --- | --- | --- |
-| PEND-01 | Nhà cung cấp và model LLM, ước tính chi phí đến 11/12 | Cả nhóm | Engine đọc đoạn chat, chọn câu hỏi xác minh |
-| PEND-05 | Số tiền kịch bản 4, 5, 6 sau khi có seed chính thức (đề xuất kịch bản 5: 6 triệu) | Triển | Data Model 8.3, Test Plan mục 4 |
-| PEND-06 | Mốc M1 23:59 30/11 do tài liệu đề xuất, cả nhóm chưa xác nhận lại | Cả nhóm | Giao việc |
+| PEND-05 | Số tiền demo cụ thể của kịch bản 3–7, điền sau khi có ngưỡng thật theo Test Plan mục 4 (cách chọn đã chốt ở DEC-35) | Triển | Hướng dẫn giám khảo, Test Plan 5.1 |
+
+PEND-01 đóng bởi DEC-31; PEND-06 đóng bởi DEC-40.

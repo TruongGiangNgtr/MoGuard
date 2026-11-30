@@ -2,11 +2,18 @@ using System.Net.Http.Json;
 
 namespace MoGuard.Api.RiskEngine;
 
-// Per-endpoint methods are added once API Contract section 5 types are settled.
 // Base URL and X-Internal-Key are set in Program.cs. No retry.
 // Callers map TimeoutException / HttpRequestException to the BR-28 fallback.
 public class HttpRiskEngineClient(HttpClient http) : IRiskEngineClient
 {
+    public async Task<ScoreResponse> ScoreAsync(ScoreRequest request, CancellationToken ct = default) =>
+        await PostAsync<ScoreResponse>("/internal/v1/score", request, RiskEngineTimeouts.Score, ct)
+        ?? throw new InvalidOperationException("Risk Engine returned an empty body.");
+
+    public async Task<ThresholdsResponse> SuggestThresholdsAsync(ThresholdsRequest request, CancellationToken ct = default) =>
+        await PostAsync<ThresholdsResponse>("/internal/v1/thresholds/suggest", request, RiskEngineTimeouts.ThresholdsSuggest, ct)
+        ?? throw new InvalidOperationException("Risk Engine returned an empty body.");
+
     internal Task<T?> PostAsync<T>(string path, object body, TimeSpan timeout, CancellationToken ct = default) =>
         SendAsync<T>(t => http.PostAsJsonAsync(path, body, t), timeout, ct);
 

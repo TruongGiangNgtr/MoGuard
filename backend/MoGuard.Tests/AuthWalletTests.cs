@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MoGuard.Api.Common.Persistence;
@@ -22,7 +23,10 @@ public class TestApp : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("DB_CONNECTION_STRING", "Host=localhost;Database=x");
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    // In-memory settings beat environment variables and a developer's backend/.env, so DEMO_MODE is what each test class says.
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?> { ["DEMO_MODE"] = "false" }));
         builder.ConfigureServices(s =>
         {
             s.RemoveAll<DbContextOptions<AppDbContext>>();
@@ -30,6 +34,13 @@ public class TestApp : WebApplicationFactory<Program>
             var dbName = Guid.NewGuid().ToString();
             s.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(dbName));
         });
+    }
+
+    public async Task WithDbAsync(Func<AppDbContext, Task> action)
+    {
+        using var scope = Services.CreateScope();
+        await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    }
 
     public async Task SeedAsync()
     {

@@ -1,6 +1,6 @@
 # 09 · Hướng dẫn cho giám khảo
 
-> Phiên bản 1.0 · 30/11/2026 · Nội dung gốc cho bản PDF 1 trang A4 (Frontend dàn trang ở M4). Mọi số tiền, tài khoản và persona lấy từ [Data Model](02-data-model-persona.md); khi Data Model đổi thì cập nhật file này trước rồi mới xuất PDF. Các mục **[Chưa có]** điền khi deploy xong.
+> Phiên bản 1.1 · 30/11/2026 (số tiền theo ngưỡng thật, không ghi URL hay khóa engine) · Nội dung gốc cho bản PDF 1 trang A4 (Frontend dàn trang ở M4). Mọi số tiền, tài khoản và persona lấy từ [Data Model](02-data-model-persona.md); khi Data Model đổi thì cập nhật file này trước rồi mới xuất PDF. Các mục **[Chưa có]** điền khi deploy xong.
 
 ---
 
@@ -46,11 +46,11 @@ Muốn xem phía người thân: mở **cửa sổ ẩn danh** hoặc trình duy
 | --- | --- | --- | --- |
 | 1 | Bà Lan | Chuyển 3.000.000đ cho ví Khang (0900000002) | Chuyển bình thường, không bị làm phiền |
 | 2 | Bà Lan | Chuyển 30.000.000đ cho ví Khang | Chỉ một thẻ lưu ý, không hỏi người thân |
-| 3 | Bà Lan + Khang | Chuyển 50.000.000đ tới VCB 999901236789, nội dung "nop tien tam giu" | Cần người thân xác nhận; đăng nhập Khang ở tab khác và bấm Từ chối → giao dịch bị hủy. Không ai phản hồi trong 1 phút → bà Lan chọn tự xác nhận hoặc gửi lại yêu cầu |
-| 4 | Bảo | Chuyển 2.000.000đ tới TCB 999902458812, chọn "Việc làm online", trả lời Có ở câu nạp tiền trước | AI xác minh phát hiện kịch bản → chuyển sang hỏi mẹ (Thu) |
-| 5 | An | Chuyển **[số tiền sau hiệu chỉnh]** tới BIDV 999905634218, chọn "Đặt cọc / dịch vụ", trả lời đã xem phòng và có hợp đồng | AI xác minh thấy hợp lý → chỉ lưu ý, An tự quyết |
-| 6 | Tú | Chuyển 5.000.000đ tới VPB 999906987150 (nhà cung cấp mới) | Không bị làm phiền, vì Tú vốn hay chuyển cho tài khoản mới |
-| 7 | Tú | Bấm "Nhờ AI kiểm tra đoạn chat", gửi ảnh chat mẫu **[link ảnh mẫu]**, rồi chuyển tới MB 999903771045 | Cảnh báo đỏ kèm câu trích từ đoạn chat; Tú vẫn tự quyết |
+| 3 | Bà Lan + Khang | Chuyển **[số tiền demo]** tới VCB 999901236789, nội dung "nop tien tam giu" | Cần người thân xác nhận; đăng nhập Khang ở tab khác và bấm Từ chối → giao dịch bị hủy. Không ai phản hồi trong 1 phút → bà Lan chọn tự xác nhận hoặc gửi lại yêu cầu |
+| 4 | Bảo | Chuyển **[số tiền demo]** tới TCB 999902458812, chọn "Việc làm online", trả lời Có ở câu nạp tiền trước | AI xác minh phát hiện kịch bản → chuyển sang hỏi mẹ (Thu) |
+| 5 | An | Chuyển **[số tiền demo]** tới BIDV 999905634218, chọn "Đặt cọc / dịch vụ", trả lời đã xem phòng và có hợp đồng | AI xác minh thấy hợp lý → chỉ lưu ý, An tự quyết |
+| 6 | Tú | Chuyển **[số tiền demo]** tới VPB 999906987150 (nhà cung cấp mới) | Không bị làm phiền, vì Tú vốn hay chuyển cho tài khoản mới |
+| 7 | Tú | Bấm "Nhờ AI kiểm tra đoạn chat", gửi ảnh chat mẫu **[link ảnh mẫu]**, rồi chuyển **[số tiền demo]** tới MB 999903771045 | Cảnh báo đỏ kèm câu trích từ đoạn chat; Tú vẫn tự quyết |
 
 **AI nằm ở đâu?** Thống kê thói quen của từng user quyết định khi nào can thiệp; LLM đọc đoạn chat và chọn câu hỏi xác minh. LLM không tự ra quyết định cuối: mọi cảnh báo đều có lý do và luật áp dụng, xem ở Developer Console cùng số đo trên tập test.
 
@@ -61,7 +61,10 @@ Muốn xem phía người thân: mở **cửa sổ ẩn danh** hoặc trình duy
 ## Ghi chú cho đội (không đưa vào PDF)
 
 - Số tiền kịch bản 5 chờ hiệu chỉnh ([Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản)); không in PDF khi còn **[Chưa có]**.
-- Ảnh chat mẫu kịch bản 7 cần có link tải hoặc nút "dùng ảnh mẫu" trong app, vì giám khảo không có sẵn ảnh.
+- Ảnh chat mẫu kịch bản 7 nằm trong `data/chat-samples/`; repo private nên giám khảo không mở được: cần link tải công khai hoặc nút "dùng ảnh mẫu" trong app.
+- **[số tiền demo]** tính theo [Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản) từ ngưỡng thật trong file seed (DEC-35).
+- Mọi chức năng của engine đến tay giám khảo qua web (web → backend → engine). **Không ghi URL hay khóa của Risk Engine** vào hướng dẫn: mở URL engine bằng trình duyệt chỉ thấy `401` (DEC-38). Bảng đối chiếu: đánh giá giao dịch, ngưỡng cá nhân, mức quen thuộc → màn hình chuyển tiền; đọc đoạn chat bằng LLM → nút "Nhờ AI kiểm tra đoạn chat"; AI xác minh → bottom sheet khi kết quả là AI xác minh; ngưỡng đề xuất → bật chế độ an toàn; số đo tập test → Developer Console; API → Swagger của backend.
+- Trước khi in: backend phải gọi engine thật (TC-OPS-06), nếu không giám khảo chỉ thấy kết quả Mock, không có LLM và số đo thật.
 - Hướng dẫn tối đa 1 trang A4 ([Giao việc mục 5](05-assignments.md#5-frontend)); nếu tràn, bỏ bảng ngân hàng (đã có trong từng dòng kịch bản) trước.
 - Mã quản trị khôi phục dữ liệu **không** in vào hướng dẫn.
 - Liên hệ của đội là thông tin cá nhân: cả nhóm chốt dùng email chung hay số nào trước khi in.

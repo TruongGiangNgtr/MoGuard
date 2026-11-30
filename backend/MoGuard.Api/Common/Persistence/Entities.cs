@@ -1,3 +1,5 @@
+using MoGuard.Api.Common.Errors;
+
 namespace MoGuard.Api.Common.Persistence;
 
 // 15 tables of docs/02-data-model-persona.md section 3. Plain rows: no navigation properties,
@@ -48,6 +50,42 @@ public class ProtectionSetting : Row
     public DateTimeOffset? ThresholdsRecalculatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public bool IsSeed { get; set; }
+
+    // First setup: thresholds are free (BR-25). The caller has checked that an ACTIVE guardian exists (BR-17).
+    public void Enable(long unusual, long guardian, int waitMinutes, long? usualAmountAnswer, string source, DateTimeOffset now)
+    {
+        if (SafeMode == "ON" || InitialSetupDone) throw InvalidState();
+        SafeMode = "ON"; InitialSetupDone = true; WaitMinutes = waitMinutes; UsualAmountAnswer = usualAmountAnswer;
+        ThresholdUnusual = unusual; ThresholdGuardian = guardian; ThresholdSource = source; UpdatedAt = now;
+    }
+
+    // Back on after PAUSED (the last guardian left) with the settings kept as they were.
+    public void Resume(DateTimeOffset now)
+    {
+        if (SafeMode == "ON" || !InitialSetupDone) throw InvalidState();
+        SafeMode = "ON"; UpdatedAt = now;
+    }
+
+    // BR-21: no guardian left, so the base layer applies until the user adds one.
+    public void Pause(DateTimeOffset now)
+    {
+        if (SafeMode != "ON") return;
+        SafeMode = "PAUSED"; UpdatedAt = now;
+    }
+
+    // Raising protection only (BR-22): lower thresholds, longer wait.
+    public void Tighten(long? unusual, long? guardian, int? waitMinutes, DateTimeOffset now)
+    {
+        if (!InitialSetupDone) throw InvalidState();
+        if (unusual is { } u) ThresholdUnusual = u;
+        if (guardian is { } g) ThresholdGuardian = g;
+        if (unusual is not null || guardian is not null) ThresholdSource = "USER";
+        if (waitMinutes is { } w) WaitMinutes = w;
+        UpdatedAt = now;
+    }
+
+    ApiException InvalidState() =>
+        new("INVALID_STATE", 409, "Thao tác không hợp lệ với trạng thái hiện tại của chế độ an toàn.", new { currentStatus = SafeMode });
 }
 
 public class ThresholdHistory : IdRow
@@ -68,6 +106,24 @@ public class GuardianLink : IdRow
     public DateTimeOffset? RespondedAt { get; set; }
     public DateTimeOffset? EndedAt { get; set; }
     public bool IsSeed { get; set; }
+
+    // State machine (SRS 6.3). The services never assign Status directly.
+    public static GuardianLink Invite(Guid protectedUserId, Guid guardianUserId, string? relationLabel) =>
+        new() { ProtectedUserId = protectedUserId, GuardianUserId = guardianUserId, RelationLabel = relationLabel };
+
+    public void Accept(DateTimeOffset now) => Move("INVITED", "ACTIVE", now, responded: true);
+    public void Decline(DateTimeOffset now) => Move("INVITED", "DECLINED", now, responded: true);
+    public void Revoke(DateTimeOffset now) => Move("INVITED", "REVOKED", now, responded: false);
+    public void Leave(DateTimeOffset now) => Move("ACTIVE", "LEFT", now, responded: false);
+
+    void Move(string from, string to, DateTimeOffset now, bool responded)
+    {
+        if (Status != from)
+            throw new ApiException("INVALID_STATE", 409, "Thao tác không hợp lệ với trạng thái hiện tại của lời mời.", new { currentStatus = Status });
+        Status = to;
+        if (responded) RespondedAt = now;
+        if (to != "ACTIVE") EndedAt = now;
+    }
 }
 
 public class TransferSession : IdRow
@@ -75,6 +131,13 @@ public class TransferSession : IdRow
     public Guid UserId { get; set; }
     public string Status { get; set; } = "OPEN";
     public DateTimeOffset? ClosedAt { get; set; }
+
+    public void Close(DateTimeOffset now)
+    {
+        if (Status == "CLOSED") return;
+        Status = "CLOSED";
+        ClosedAt = now;
+    }
 }
 
 public class Transaction : IdRow
@@ -95,6 +158,70 @@ public class Transaction : IdRow
     public Guid? MarkedScamBy { get; set; }
     public DateTimeOffset? MarkedScamAt { get; set; }
     public bool IsSeed { get; set; }
+
+    static readonly string[] Final = ["COMPLETED", "CANCELLED", "EXPIRED"];
+
+    public bool IsFinal => Final.Contains(Status);
+
+    // Initial state by final decision (API Contract 3.6).
+    public static Transaction NewTransfer(Guid sessionId, Guid senderId, Recipients.Recipient to, long amount, string? note, string decision) => new()
+    {
+        SessionId = sessionId, Type = "TRANSFER", SenderUserId = senderId, RecipientType = to.Type, RecipientUserId = to.UserId,
+        RecipientBankAccountId = to.BankAccountId, RecipientKey = to.Key, Amount = amount, Note = note, FinalDecision = decision,
+        Status = decision switch { "ALLOW" => "AWAITING_PIN", "WARN" => "DRAFT", "AI_VERIFY" => "VERIFYING", _ => "GUARDIAN_PENDING" },
+    };
+
+    // "Vẫn chuyển" after a WARN (API Contract 3.6).
+    public void Proceed()
+    {
+        if (Status != "DRAFT" || FinalDecision != "WARN") throw InvalidState();
+        Status = "AWAITING_PIN";
+    }
+
+    public void Cancel()
+    {
+        if (IsFinal) throw InvalidState();
+        Status = "CANCELLED";
+    }
+
+    public void EnsureConfirmable()
+    {
+        if (Status is not ("AWAITING_PIN" or "APPROVED")) throw InvalidState();
+    }
+
+    public void EnsureSelfConfirmable()
+    {
+        if (Status != "SELF_CONFIRM_AVAILABLE") throw InvalidState();
+    }
+
+    // Money moves: after PIN, after a guardian approval that is still valid (checked by the caller), or by self-confirm (BR-15).
+    public void Complete(DateTimeOffset now, bool selfConfirm = false)
+    {
+        if (selfConfirm) EnsureSelfConfirmable(); else EnsureConfirmable();
+        CompletedVia = selfConfirm ? "SELF_CONFIRM" : Status == "APPROVED" ? "GUARDIAN_APPROVAL" : "PIN";
+        Status = "COMPLETED";
+        CompletedAt = now;
+    }
+
+    // Guardian flow (SRS 6.1). The services never assign Status directly.
+    public void Approve() => Move("GUARDIAN_PENDING", "APPROVED");
+    public void WaitExpired() => Move("GUARDIAN_PENDING", "SELF_CONFIRM_AVAILABLE");
+    public void Resend() => Move("SELF_CONFIRM_AVAILABLE", "GUARDIAN_PENDING");
+
+    public void Expire()
+    {
+        if (IsFinal) throw InvalidState();
+        Status = "EXPIRED";
+    }
+
+    void Move(string from, string to)
+    {
+        if (Status != from) throw InvalidState();
+        Status = to;
+    }
+
+    ApiException InvalidState() =>
+        new("INVALID_STATE", 409, "Thao tác không hợp lệ với trạng thái hiện tại của giao dịch.", new { currentStatus = Status });
 }
 
 public class Assessment : IdRow
@@ -150,6 +277,40 @@ public class GuardianRequest : IdRow
     public DateTimeOffset? ApprovalExpiresAt { get; set; }
     public DateTimeOffset? SelfConfirmDeadline { get; set; }
     public string? ChatSignalsSnapshot { get; set; }
+
+    public static readonly TimeSpan ApprovalValidity = TimeSpan.FromMinutes(15); // BR-13
+    public static readonly TimeSpan SelfConfirmWindow = TimeSpan.FromHours(24); // BR-15
+
+    // One send. The self-confirm deadline is fixed by the first send and copied by every resend (BR-15).
+    public static GuardianRequest Open(Guid transactionId, int round, Guid protectedUserId, DateTimeOffset now, TimeSpan wait, DateTimeOffset? selfConfirmDeadline) => new()
+    {
+        TransactionId = transactionId, Round = round, ProtectedUserId = protectedUserId, WaitUntil = now + wait, RemindAt = now + wait / 2,
+        SelfConfirmDeadline = selfConfirmDeadline ?? now + wait + SelfConfirmWindow,
+    };
+
+    public void Approve(Guid guardianUserId, DateTimeOffset now)
+    {
+        Decide("APPROVED", guardianUserId, now);
+        ApprovalExpiresAt = now + ApprovalValidity;
+    }
+
+    public void Reject(Guid guardianUserId, DateTimeOffset now) => Decide("REJECTED", guardianUserId, now);
+    public void Withdraw() => Move("WITHDRAWN");
+    public void WaitExpire() => Move("WAIT_EXPIRED"); // the wait is over: the request is no longer valid (BR-15)
+
+    void Decide(string to, Guid guardianUserId, DateTimeOffset now)
+    {
+        Move(to);
+        DecidedBy = guardianUserId;
+        DecidedAt = now;
+    }
+
+    void Move(string to)
+    {
+        if (Status != "PENDING")
+            throw new ApiException("INVALID_STATE", 409, "Yêu cầu không còn ở trạng thái chờ.", new { currentStatus = Status });
+        Status = to;
+    }
 }
 
 public class GuardianRequestTarget : Row
