@@ -10,7 +10,7 @@ DEFAULT_LLM_MODEL = "claude-haiku-5-5"  # DEC-31
 LLM_EFFORT = "low"  # P-16
 # Spec 6.6: the engine gives up at 12 s so the backend still answers within its 15 s budget.
 LLM_TIMEOUT_SECONDS = 12.0
-MAX_MEMORIES = 50  # P-15
+MAX_MEMORIES = 50  # P-15: newest first, sent by the backend
 
 
 @dataclass(frozen=True)

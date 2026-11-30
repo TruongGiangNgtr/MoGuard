@@ -12,6 +12,8 @@ from typing import Annotated
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
+from app.config import MAX_MEMORIES
+
 MAX_REASONS = 2
 MAX_REASON_CHARS = 80  # API Contract 5.1
 MAX_QUOTE_CHARS = 120  # API Contract 5.3
@@ -73,6 +75,38 @@ class Purpose(str, Enum):
     GOVERNMENT = "GOVERNMENT"
     ONLINE_JOB = "ONLINE_JOB"
     OTHER = "OTHER"
+
+
+class Verdict(str, Enum):
+    PLAUSIBLE = "PLAUSIBLE"
+    UNCERTAIN = "UNCERTAIN"
+    SCAM_LIKELY = "SCAM_LIKELY"
+
+
+class ScenarioType(str, Enum):
+    NONE = "NONE"
+    AUTHORITY_IMPERSONATION = "AUTHORITY_IMPERSONATION"
+    ONLINE_JOB = "ONLINE_JOB"
+    INVESTMENT = "INVESTMENT"
+    FAKE_RELATIVE = "FAKE_RELATIVE"
+    DEPOSIT_RENTAL = "DEPOSIT_RENTAL"
+    FAKE_GOODS = "FAKE_GOODS"
+    LOAN_FEE = "LOAN_FEE"
+    ROMANCE = "ROMANCE"
+    OTHER_SCAM = "OTHER_SCAM"
+
+
+class Relation(str, Enum):
+    FAMILY = "FAMILY"
+    FRIEND = "FRIEND"
+    LANDLORD = "LANDLORD"
+    SUPPLIER = "SUPPLIER"
+    SHOP = "SHOP"
+    SERVICE = "SERVICE"
+    AUTHORITY = "AUTHORITY"
+    EMPLOYER = "EMPLOYER"
+    STRANGER = "STRANGER"
+    UNKNOWN = "UNKNOWN"
 
 
 class ChatSignalType(str, Enum):
@@ -291,6 +325,63 @@ class VerifyPromptsRequest(CamelModel):
 
 class VerifyPromptsResponse(CamelModel):
     prompts: list[StoryPrompt]
+
+
+# ---------- 5.5 POST /verify/analyze ----------
+
+
+class Story(CamelModel):
+    text: Annotated[str, StringConstraints(max_length=MAX_CHAT_TEXT_CHARS)] | None = None
+    images: list[ChatImage] = Field(default_factory=list, max_length=MAX_CHAT_IMAGES)
+
+    @model_validator(mode="after")
+    def text_or_images(self) -> "Story":
+        # API Contract 5.5: at least one of text and images. The 30-character minimum (BR-38)
+        # is the backend's check, not the engine's.
+        if not (self.text and self.text.strip()) and not self.images:
+            raise ValueError("story needs text or images")
+        return self
+
+
+class Memory(CamelModel):
+    recipient_key: str
+    purpose: Purpose
+    relation: Relation
+    is_recurring: bool
+    scenario_type: ScenarioType
+
+    @field_validator("recipient_key")
+    @classmethod
+    def valid_key(cls, value: str) -> str:
+        return _check_recipient_key(value)
+
+
+class VerifyScore(CamelModel):
+    decision: Decision
+    familiarity: Familiarity
+    compared_amount: Money
+    red_warning: bool = False
+    signals: list[Signal] = Field(default_factory=list)
+
+    @field_validator("decision")
+    @classmethod
+    def needs_verification(cls, value: Decision) -> Decision:
+        if value not in (Decision.AI_VERIFY, Decision.GUARDIAN_REQUIRED):
+            raise ValueError("score.decision must be AI_VERIFY or GUARDIAN_REQUIRED")
+        return value
+
+
+class VerifyAnalyzeRequest(CamelModel):
+    request_id: str = Field(min_length=1, max_length=64)
+    purpose: Purpose
+    story: Story
+    user: UserProfile
+    settings: ScoreSettings
+    transaction: ScoreTransaction
+    history: list[HistoryItem] = Field(default_factory=list)
+    memories: list[Memory] = Field(default_factory=list, max_length=MAX_MEMORIES)
+    score: VerifyScore
+    chat_signals: list[ChatSignal] = Field(default_factory=list)
 
 
 # ---------- 5.6 GET /evaluation ----------

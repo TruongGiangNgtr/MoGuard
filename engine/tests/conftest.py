@@ -57,3 +57,45 @@ def score_body() -> dict:
         ],
         "chatSignals": [{"type": "AUTHORITY_IMPERSONATION", "quote": "Tôi là cán bộ công an quận…"}],
     }
+
+
+@pytest.fixture
+def analyze_body() -> dict:
+    # API Contract 5.5 example (BAO, scenario 4), with a small history filled in.
+    return {
+        "requestId": "verify-1",
+        "purpose": "ONLINE_JOB",
+        "story": {
+            "text": "Có chị trên Facebook nhận em làm cộng tác viên, bảo nạp 2 triệu mới nhận được nhiệm vụ…",
+            "images": [],
+        },
+        "user": {"ageYears": 20, "accountAgeDays": 365},
+        "settings": {"thresholdUnusual": 1000000, "thresholdGuardian": 5000000, "thresholdSource": "AI", "usualAmountAnswer": None},
+        "transaction": {
+            "recipientKey": "B:TCB:999902458812",
+            "recipientType": "BANK",
+            "amount": 2000000,
+            "note": "",
+            "createdAt": "2026-12-01T07:05:00Z",
+        },
+        "history": [
+            {"recipientKey": "B:BIDV:999900000000", "amount": 2500000, "completedAt": "2026-11-01T03:00:00Z", "markedScam": False},
+            {"recipientKey": "B:ACB:999900000011", "amount": 80000, "completedAt": "2026-11-05T05:00:00Z", "markedScam": False},
+            {"recipientKey": "B:ACB:999900000011", "amount": 120000, "completedAt": "2026-11-12T11:00:00Z", "markedScam": False},
+            {"recipientKey": "B:BIDV:999900000000", "amount": 2500000, "completedAt": "2026-10-01T03:00:00Z", "markedScam": False},
+        ],
+        "memories": [
+            {"recipientKey": "B:BIDV:999900000000", "purpose": "DEPOSIT_SERVICE", "relation": "LANDLORD", "isRecurring": True, "scenarioType": "NONE"}
+        ],
+        "score": {
+            "decision": "AI_VERIFY",
+            "familiarity": "NEW",
+            "comparedAmount": 2000000,
+            "redWarning": False,
+            "signals": [
+                {"code": "NEW_RECIPIENT", "detail": "Chưa từng chuyển cho tài khoản này"},
+                {"code": "AMOUNT_ABOVE_UNUSUAL", "detail": "Vượt ngưỡng bất thường"},
+            ],
+        },
+        "chatSignals": [],
+    }
