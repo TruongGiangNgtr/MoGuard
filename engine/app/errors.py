@@ -7,6 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.llm import LLMUnavailable
+
 logger = logging.getLogger("engine")
 
 _STATUS_CODES = {
@@ -45,6 +47,12 @@ def register_error_handlers(app: FastAPI) -> None:
     async def on_http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = _STATUS_CODES.get(exc.status_code, "ERROR")
         return error_response(exc.status_code, code, str(exc.detail))
+
+    @app.exception_handler(LLMUnavailable)
+    async def on_llm_unavailable(request: Request, exc: LLMUnavailable) -> JSONResponse:
+        # Spec 6.6, 8: internal code for the backend only. The reason never holds user content.
+        logger.warning("LLM unavailable on %s: %s", request.url.path, exc)
+        return error_response(502, "LLM_UNAVAILABLE", "Không gọi được LLM.")
 
     @app.exception_handler(Exception)
     async def on_unexpected_error(request: Request, exc: Exception) -> JSONResponse:

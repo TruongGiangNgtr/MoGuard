@@ -1,0 +1,5587 @@
+{
+ "meta": {
+  "schemaVersion": 1,
+  "generatedBy": "data/scripts/build_seed.py",
+  "randomSeed": 20261201,
+  "engineVersion": "0.2.0",
+  "source": {
+   "dataset": "ealaxi/banksim1",
+   "sha256": "e37006f76d993bfaec3a02d717b4f0bdc1ebfa5d36449e91fb7c07e225278377",
+   "license": "CC BY-NC-SA 4.0"
+  },
+  "calibration": {
+   "LAN": {
+    "sourceCustomer": "C1898673978",
+    "line": "SHOP",
+    "sourceRows": 88,
+    "keptRows": 30,
+    "sourceMedian": 27.630000000000003,
+    "anchorMedianVnd": 250000,
+    "accounts": 6,
+    "newAfterDay30": 5
+   },
+   "KHANG": {
+    "sourceCustomer": "C2056015074",
+    "line": "SHOP",
+    "sourceRows": 89,
+    "keptRows": 60,
+    "sourceMedian": 24.75,
+    "anchorMedianVnd": 800000,
+    "accounts": 14,
+    "newAfterDay30": 12
+   },
+   "HOA": {
+    "sourceCustomer": "C947315968",
+    "line": "SHOP",
+    "sourceRows": 71,
+    "keptRows": 48,
+    "sourceMedian": 24.19,
+    "anchorMedianVnd": 550000,
+    "accounts": 8,
+    "newAfterDay30": 5
+   },
+   "BAO": {
+    "sourceCustomer": "C1761368684",
+    "line": "SHOP",
+    "sourceRows": 93,
+    "keptRows": 75,
+    "sourceMedian": 22.57,
+    "anchorMedianVnd": 90000,
+    "accounts": 12,
+    "newAfterDay30": 10
+   },
+   "AN": {
+    "sourceCustomer": "C718589253",
+    "line": "SHOP",
+    "sourceRows": 79,
+    "keptRows": 60,
+    "sourceMedian": 25.53,
+    "anchorMedianVnd": 275000,
+    "accounts": 10,
+    "newAfterDay30": 8
+   },
+   "TU": {
+    "sourceCustomer": "C115986226",
+    "line": "SUPPLIER",
+    "sourceRows": 121,
+    "keptRows": 48,
+    "sourceMedian": 27.68,
+    "anchorMedianVnd": 8500000,
+    "accounts": 10,
+    "newAfterDay30": 9
+   }
+  },
+  "contentSha256": "28d4cda003d8fe0e44bb4f663c34ab60f391109ea008dfb21614d73f3b8865c4"
+ },
+ "personas": [
+  {
+   "code": "LAN",
+   "fullName": "Nguyễn Thị Lan",
+   "phone": "0900000001",
+   "ageYears": 62,
+   "accountAgeDays": 1095,
+   "protection": {
+    "safeMode": "ON",
+    "waitMinutes": 60,
+    "thresholdUnusual": 2800000,
+    "thresholdGuardian": 9300000,
+    "thresholdSource": "AI",
+    "usualAmountAnswer": null,
+    "initialSetupDone": true
+   },
+   "thresholdBasis": {
+    "basedOnTransactions": 50,
+    "personalWeight": 0.71
+   }
+  },
+  {
+   "code": "KHANG",
+   "fullName": "Trần Minh Khang",
+   "phone": "0900000002",
+   "ageYears": 36,
+   "accountAgeDays": 1825,
+   "protection": {
+    "safeMode": "OFF",
+    "waitMinutes": 60,
+    "thresholdUnusual": 4000000,
+    "thresholdGuardian": 20900000,
+    "thresholdSource": "AI",
+    "usualAmountAnswer": null,
+    "initialSetupDone": false
+   },
+   "thresholdBasis": {
+    "basedOnTransactions": 81,
+    "personalWeight": 0.8
+   }
+  },
+  {
+   "code": "HOA",
+   "fullName": "Trần Thu Hoa",
+   "phone": "0900000003",
+   "ageYears": 33,
+   "accountAgeDays": 1460,
+   "protection": {
+    "safeMode": "OFF",
+    "waitMinutes": 60,
+    "thresholdUnusual": 2700000,
+    "thresholdGuardian": 9800000,
+    "thresholdSource": "AI",
+    "usualAmountAnswer": null,
+    "initialSetupDone": false
+   },
+   "thresholdBasis": {
+    "basedOnTransactions": 56,
+    "personalWeight": 0.74
+   }
+  },
+  {
+   "code": "BAO",
+   "fullName": "Lê Quốc Bảo",
+   "phone": "0900000004",
+   "ageYears": 20,
+   "accountAgeDays": 365,
+   "protection": {
+    "safeMode": "ON",
+    "waitMinutes": 60,
+    "thresholdUnusual": 500000,
+    "thresholdGuardian": 7100000,
+    "thresholdSource": "AI",
+    "usualAmountAnswer": null,
+    "initialSetupDone": true
+   },
+   "thresholdBasis": {
+    "basedOnTransactions": 90,
+    "personalWeight": 0.82
+   }
+  },
+  {
+   "code": "THU",
+   "fullName": "Phạm Thị Thu",
+   "phone": "0900000005",
+   "ageYears": 48,
+   "accountAgeDays": 1460,
+   "protection": {
+    "safeMode": "ON",
+    "waitMinutes": 60,
+    "thresholdUnusual": 4800000,
+    "thresholdGuardian": 16700000,
+    "thresholdSource": "AI",
+    "usualAmountAnswer": null,
+    "initialSetupDone": true
+   },
+   "thresholdBasis": {
+    "basedOnTransactions": 27,
+    "personalWeight": 0.57
+   }
+  },
+  {
+   "code": "AN",
+   "fullName": "Đỗ Minh An",
+   "phone": "0900000006",
+   "ageYears": 21,
+   "accountAgeDays": 730,
+   "protection": {
+    "safeMode": "ON",
+    "waitMinutes": 60,
+    "thresholdUnusual": 2000000,
+    "thresholdGuardian": 8100000,
+    "thresholdSource": "AI",
+    "usualAmountAnswer": null,
+    "initialSetupDone": true
+   },
+   "thresholdBasis": {
+    "basedOnTransactions": 66,
+    "personalWeight": 0.77
+   }
+  },
+  {
+   "code": "TU",
+   "fullName": "Võ Thanh Tú",
+   "phone": "0900000007",
+   "ageYears": 27,
+   "accountAgeDays": 1095,
+   "protection": {
+    "safeMode": "OFF",
+    "waitMinutes": 60,
+    "thresholdUnusual": 12700000,
+    "thresholdGuardian": 57900000,
+    "thresholdSource": "AI",
+    "usualAmountAnswer": null,
+    "initialSetupDone": false
+   },
+   "thresholdBasis": {
+    "basedOnTransactions": 72,
+    "personalWeight": 0.78
+   }
+  }
+ ],
+ "guardianLinks": [
+  {
+   "protected": "LAN",
+   "guardian": "KHANG",
+   "relationLabel": "Con trai"
+  },
+  {
+   "protected": "LAN",
+   "guardian": "HOA",
+   "relationLabel": "Con gái"
+  },
+  {
+   "protected": "BAO",
+   "guardian": "THU",
+   "relationLabel": "Mẹ"
+  },
+  {
+   "protected": "THU",
+   "guardian": "BAO",
+   "relationLabel": "Con trai"
+  },
+  {
+   "protected": "AN",
+   "guardian": "HOA",
+   "relationLabel": "Chị họ"
+  }
+ ],
+ "bankDirectory": [
+  {
+   "recipientKey": "B:VCB:999901236789",
+   "bankCode": "VCB",
+   "accountNumber": "999901236789",
+   "holderName": "TRAN VAN BINH",
+   "category": "INDIVIDUAL",
+   "scenarioTag": "SCAM-POLICE"
+  },
+  {
+   "recipientKey": "B:TCB:999902458812",
+   "bankCode": "TCB",
+   "accountNumber": "999902458812",
+   "holderName": "NGUYEN THI MAI",
+   "category": "INDIVIDUAL",
+   "scenarioTag": "SCAM-JOB"
+  },
+  {
+   "recipientKey": "B:MB:999903771045",
+   "bankCode": "MB",
+   "accountNumber": "999903771045",
+   "holderName": "LE HOANG PHUC",
+   "category": "INDIVIDUAL",
+   "scenarioTag": "SCAM-INVEST"
+  },
+  {
+   "recipientKey": "B:ACB:999904120397",
+   "bankCode": "ACB",
+   "accountNumber": "999904120397",
+   "holderName": "PHAM VAN TOAN",
+   "category": "INDIVIDUAL",
+   "scenarioTag": "SCAM-SHIPPER"
+  },
+  {
+   "recipientKey": "B:BIDV:999905634218",
+   "bankCode": "BIDV",
+   "accountNumber": "999905634218",
+   "holderName": "HOANG THI NGOC",
+   "category": "LANDLORD",
+   "scenarioTag": "LANDLORD-NEW"
+  },
+  {
+   "recipientKey": "B:VPB:999906987150",
+   "bankCode": "VPB",
+   "accountNumber": "999906987150",
+   "holderName": "CONG TY TNHH THOI TRANG SAO MOC",
+   "category": "SUPPLIER",
+   "scenarioTag": "SUPPLIER-NEW"
+  },
+  {
+   "recipientKey": "B:TPB:999908451326",
+   "bankCode": "TPB",
+   "accountNumber": "999908451326",
+   "holderName": "CONG TY TNHH VAI SOI AN PHAT",
+   "category": "SUPPLIER",
+   "scenarioTag": "SUPPLIER-NEW2"
+  },
+  {
+   "recipientKey": "B:VTB:999907000111",
+   "bankCode": "VTB",
+   "accountNumber": "999907000111",
+   "holderName": "CONG TY DIEN LUC DEMO",
+   "category": "UTILITY",
+   "scenarioTag": "UTILITY-POWER"
+  },
+  {
+   "recipientKey": "B:VTB:999907000222",
+   "bankCode": "VTB",
+   "accountNumber": "999907000222",
+   "holderName": "CONG TY CAP NUOC DEMO",
+   "category": "UTILITY",
+   "scenarioTag": "UTILITY-WATER"
+  },
+  {
+   "recipientKey": "B:VTB:999923233211",
+   "bankCode": "VTB",
+   "accountNumber": "999923233211",
+   "holderName": "TAP HOA CO BA",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:BIDV:999925072914",
+   "bankCode": "BIDV",
+   "accountNumber": "999925072914",
+   "holderName": "CUA HANG MINH TAM",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TPB:999989859846",
+   "bankCode": "TPB",
+   "accountNumber": "999989859846",
+   "holderName": "SIEU THI MINI AN BINH",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VCB:999999918587",
+   "bankCode": "VCB",
+   "accountNumber": "999999918587",
+   "holderName": "QUAN COM HONG PHUC",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:BIDV:999944260695",
+   "bankCode": "BIDV",
+   "accountNumber": "999944260695",
+   "holderName": "TIEM BANH THANH HUONG",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:BIDV:999947128656",
+   "bankCode": "BIDV",
+   "accountNumber": "999947128656",
+   "holderName": "NHA THUOC KIM NGAN",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:BIDV:999938246638",
+   "bankCode": "BIDV",
+   "accountNumber": "999938246638",
+   "holderName": "CUA HANG GAO PHU AN",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TCB:999984703519",
+   "bankCode": "TCB",
+   "accountNumber": "999984703519",
+   "holderName": "QUAN PHO HAI THANH",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TPB:999989583515",
+   "bankCode": "TPB",
+   "accountNumber": "999989583515",
+   "holderName": "SHOP THOI TRANG MAI LINH",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VTB:999991734897",
+   "bankCode": "VTB",
+   "accountNumber": "999991734897",
+   "holderName": "CUA HANG DIEN MAY THANH CONG",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TPB:999973412931",
+   "bankCode": "TPB",
+   "accountNumber": "999973412931",
+   "holderName": "TIEM CAT TOC HAI DANG",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TPB:999903619155",
+   "bankCode": "TPB",
+   "accountNumber": "999903619155",
+   "holderName": "QUAN CA PHE GIO NAM",
+   "category": "SHOP",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TCB:999997529231",
+   "bankCode": "TCB",
+   "accountNumber": "999997529231",
+   "holderName": "CONG TY TNHH VAI HOANG LONG",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TPB:999941874078",
+   "bankCode": "TPB",
+   "accountNumber": "999941874078",
+   "holderName": "CO SO MAY MAC THANH BINH",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VTB:999988706363",
+   "bankCode": "VTB",
+   "accountNumber": "999988706363",
+   "holderName": "CONG TY TNHH PHU LIEU NAM VIET",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TCB:999965385254",
+   "bankCode": "TCB",
+   "accountNumber": "999965385254",
+   "holderName": "CO SO DONG GOI AN KHANG",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:MB:999935040844",
+   "bankCode": "MB",
+   "accountNumber": "999935040844",
+   "holderName": "CONG TY TNHH GIAO NHAN TOC DO",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VPB:999962447013",
+   "bankCode": "VPB",
+   "accountNumber": "999962447013",
+   "holderName": "CONG TY TNHH VAN CHUYEN BAC NAM",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:ACB:999915854786",
+   "bankCode": "ACB",
+   "accountNumber": "999915854786",
+   "holderName": "CO SO TUI XACH MINH ANH",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:BIDV:999967989676",
+   "bankCode": "BIDV",
+   "accountNumber": "999967989676",
+   "holderName": "CONG TY TNHH GIAY DEP PHUONG DONG",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:TCB:999910180574",
+   "bankCode": "TCB",
+   "accountNumber": "999910180574",
+   "holderName": "CO SO PHU KIEN NGOC TRAM",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VTB:999982867596",
+   "bankCode": "VTB",
+   "accountNumber": "999982867596",
+   "holderName": "CONG TY TNHH MY PHAM HOA SEN",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:MB:999952211189",
+   "bankCode": "MB",
+   "accountNumber": "999952211189",
+   "holderName": "CO SO GOM SU BINH MINH",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:ACB:999979677883",
+   "bankCode": "ACB",
+   "accountNumber": "999979677883",
+   "holderName": "CONG TY TNHH DO CHOI TRI VIET",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:MB:999925855500",
+   "bankCode": "MB",
+   "accountNumber": "999925855500",
+   "holderName": "CO SO NHAN MAC DUC TAI",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VTB:999992312621",
+   "bankCode": "VTB",
+   "accountNumber": "999992312621",
+   "holderName": "CONG TY TNHH BAO BI THANH DAT",
+   "category": "SUPPLIER",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:ACB:999944361298",
+   "bankCode": "ACB",
+   "accountNumber": "999944361298",
+   "holderName": "NGUYEN VAN HUNG",
+   "category": "LANDLORD",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VCB:999929740911",
+   "bankCode": "VCB",
+   "accountNumber": "999929740911",
+   "holderName": "TRAN THI THU HA",
+   "category": "LANDLORD",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:ACB:999903522593",
+   "bankCode": "ACB",
+   "accountNumber": "999903522593",
+   "holderName": "LE VAN DUC",
+   "category": "LANDLORD",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:BIDV:999999869044",
+   "bankCode": "BIDV",
+   "accountNumber": "999999869044",
+   "holderName": "PHAM THI HONG",
+   "category": "LANDLORD",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:ACB:999925492839",
+   "bankCode": "ACB",
+   "accountNumber": "999925492839",
+   "holderName": "VU MINH TUAN",
+   "category": "INDIVIDUAL",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:ACB:999921332896",
+   "bankCode": "ACB",
+   "accountNumber": "999921332896",
+   "holderName": "DANG THI LAN ANH",
+   "category": "INDIVIDUAL",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VPB:999940786584",
+   "bankCode": "VPB",
+   "accountNumber": "999940786584",
+   "holderName": "BUI QUANG HUY",
+   "category": "INDIVIDUAL",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VPB:999977898066",
+   "bankCode": "VPB",
+   "accountNumber": "999977898066",
+   "holderName": "NGO THANH TAM",
+   "category": "INDIVIDUAL",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:BIDV:999974207295",
+   "bankCode": "BIDV",
+   "accountNumber": "999974207295",
+   "holderName": "DO THI KIM CHI",
+   "category": "INDIVIDUAL",
+   "scenarioTag": null
+  },
+  {
+   "recipientKey": "B:VPB:999952888561",
+   "bankCode": "VPB",
+   "accountNumber": "999952888561",
+   "holderName": "HO VAN PHAT",
+   "category": "INDIVIDUAL",
+   "scenarioTag": null
+  }
+ ],
+ "transactions": [
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000001",
+   "amount": 190000000,
+   "note": "So du dau ky",
+   "offsetSeconds": 15552000
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000002",
+   "amount": 157000000,
+   "note": "So du dau ky",
+   "offsetSeconds": 15552000
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000003",
+   "amount": 133000000,
+   "note": "So du dau ky",
+   "offsetSeconds": 15552000
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000004",
+   "amount": 203000000,
+   "note": "So du dau ky",
+   "offsetSeconds": 15552000
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 195000000,
+   "note": "So du dau ky",
+   "offsetSeconds": 15552000
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000006",
+   "amount": 200000000,
+   "note": "So du dau ky",
+   "offsetSeconds": 15552000
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 581000000,
+   "note": "So du dau ky",
+   "offsetSeconds": 15552000
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000002",
+   "amount": 25000000,
+   "note": "Luong",
+   "offsetSeconds": 15515046
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 1085000,
+   "note": null,
+   "offsetSeconds": 15513786
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2939000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 15511646
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 116000,
+   "note": null,
+   "offsetSeconds": 15511103
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999925492839",
+   "amount": 1118000,
+   "note": null,
+   "offsetSeconds": 15495318
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 3211000,
+   "note": "Nhap hang",
+   "offsetSeconds": 15475289
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3593000,
+   "note": "Doanh thu",
+   "offsetSeconds": 15436851
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999944361298",
+   "amount": 7000000,
+   "note": "Tien nha",
+   "offsetSeconds": 15394647
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 84000,
+   "note": null,
+   "offsetSeconds": 15381269
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1253000,
+   "note": null,
+   "offsetSeconds": 15381184
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1615000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 15365106
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "W:0900000004",
+   "amount": 4000000,
+   "note": "Gui con",
+   "offsetSeconds": 15319149
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 703000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 15307252
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 86000,
+   "note": null,
+   "offsetSeconds": 15298583
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2241000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 15243791
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:ACB:999903522593",
+   "amount": 3000000,
+   "note": "Tien phong",
+   "offsetSeconds": 15150272
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VCB:999929740911",
+   "amount": 2500000,
+   "note": "Tien tro",
+   "offsetSeconds": 15132163
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 52000,
+   "note": null,
+   "offsetSeconds": 15124460
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2858000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 15112083
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000001",
+   "amount": 6500000,
+   "note": "Luong huu",
+   "offsetSeconds": 15105511
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999965385254",
+   "amount": 39954000,
+   "note": null,
+   "offsetSeconds": 15039592
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 45000,
+   "note": null,
+   "offsetSeconds": 15039004
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000003",
+   "amount": 18000000,
+   "note": "Luong",
+   "offsetSeconds": 14967975
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 919000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 14907807
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 120000,
+   "note": null,
+   "offsetSeconds": 14865648
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:TCB:999984703519",
+   "amount": 223000,
+   "note": null,
+   "offsetSeconds": 14865101
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 447000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 14854105
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3198000,
+   "note": "Doanh thu",
+   "offsetSeconds": 14832557
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999947128656",
+   "amount": 398000,
+   "note": null,
+   "offsetSeconds": 14781253
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 213000,
+   "note": null,
+   "offsetSeconds": 14774892
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1975000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 14731035
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 2559000,
+   "note": "Nhap hang",
+   "offsetSeconds": 14680578
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1261000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 14635206
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 32000,
+   "note": null,
+   "offsetSeconds": 14602176
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "W:0900000002",
+   "amount": 3000000,
+   "note": "Gui con",
+   "offsetSeconds": 14581648
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000006",
+   "amount": 7000000,
+   "note": "Luong lam them",
+   "offsetSeconds": 14578000
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 15000,
+   "note": null,
+   "offsetSeconds": 14515230
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1101000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 14460779
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 45000,
+   "note": null,
+   "offsetSeconds": 14435814
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 900000,
+   "note": "Tien dien",
+   "offsetSeconds": 14402834
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1147000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 14382993
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 230000,
+   "note": null,
+   "offsetSeconds": 14344606
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000222",
+   "amount": 200000,
+   "note": "Tien nuoc",
+   "offsetSeconds": 14328912
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 544000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 14327557
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 638000,
+   "note": null,
+   "offsetSeconds": 14259937
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:TPB:999989583515",
+   "amount": 515000,
+   "note": null,
+   "offsetSeconds": 14259054
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 68000,
+   "note": null,
+   "offsetSeconds": 14171618
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 282000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 14129758
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 600000,
+   "note": "Tien dien",
+   "offsetSeconds": 14108166
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 153000,
+   "note": null,
+   "offsetSeconds": 14084630
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2458000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 14073360
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 84000,
+   "note": null,
+   "offsetSeconds": 14000417
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999921332896",
+   "amount": 259000,
+   "note": null,
+   "offsetSeconds": 13976828
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3671000,
+   "note": "Doanh thu",
+   "offsetSeconds": 13961981
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VPB:999977898066",
+   "amount": 287000,
+   "note": null,
+   "offsetSeconds": 13938617
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:TCB:999984703519",
+   "amount": 1196000,
+   "note": null,
+   "offsetSeconds": 13911861
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2622000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 13896390
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 2139000,
+   "note": "Nhap hang",
+   "offsetSeconds": 13894260
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1923000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 13846811
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 17000,
+   "note": null,
+   "offsetSeconds": 13827349
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 1234000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 13716825
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 111000,
+   "note": null,
+   "offsetSeconds": 13654409
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 349000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 13649324
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 85000,
+   "note": null,
+   "offsetSeconds": 13570868
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:TPB:999989583515",
+   "amount": 1007000,
+   "note": null,
+   "offsetSeconds": 13565846
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2816000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 13488514
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 207000,
+   "note": null,
+   "offsetSeconds": 13483581
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 19000,
+   "note": null,
+   "offsetSeconds": 13483316
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 1115000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 13468641
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1018000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 13432035
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 30000,
+   "note": null,
+   "offsetSeconds": 13394979
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1183000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 13323278
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 13000,
+   "note": null,
+   "offsetSeconds": 13219348
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1920000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 13169534
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 105000,
+   "note": null,
+   "offsetSeconds": 13136040
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 38000,
+   "note": null,
+   "offsetSeconds": 13047424
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3373000,
+   "note": "Doanh thu",
+   "offsetSeconds": 12978620
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2711000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 12976931
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "W:0900000001",
+   "amount": 2000000,
+   "note": "Gui me",
+   "offsetSeconds": 12964524
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 4000,
+   "note": null,
+   "offsetSeconds": 12961355
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "W:0900000004",
+   "amount": 4000000,
+   "note": "Gui con",
+   "offsetSeconds": 12895336
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 3891000,
+   "note": "Nhap hang",
+   "offsetSeconds": 12870679
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VCB:999929740911",
+   "amount": 2500000,
+   "note": "Tien tro",
+   "offsetSeconds": 12869800
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2476000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 12841008
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000002",
+   "amount": 25000000,
+   "note": "Luong",
+   "offsetSeconds": 12815754
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VPB:999940786584",
+   "amount": 1699000,
+   "note": null,
+   "offsetSeconds": 12794264
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 91000,
+   "note": null,
+   "offsetSeconds": 12793671
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2100000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 12755366
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 87000,
+   "note": null,
+   "offsetSeconds": 12700971
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2231000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 12650500
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999944361298",
+   "amount": 7000000,
+   "note": "Tien nha",
+   "offsetSeconds": 12621347
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 151000,
+   "note": null,
+   "offsetSeconds": 12618020
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:ACB:999903522593",
+   "amount": 3000000,
+   "note": "Tien phong",
+   "offsetSeconds": 12615797
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000001",
+   "amount": 6500000,
+   "note": "Luong huu",
+   "offsetSeconds": 12575353
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 58000,
+   "note": null,
+   "offsetSeconds": 12528259
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2819000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 12512197
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000003",
+   "amount": 18000000,
+   "note": "Luong",
+   "offsetSeconds": 12407335
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 893000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 12399011
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 170000,
+   "note": null,
+   "offsetSeconds": 12360259
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3932000,
+   "note": "Doanh thu",
+   "offsetSeconds": 12343507
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 374000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 12341783
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2851000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 12282973
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 57000,
+   "note": null,
+   "offsetSeconds": 12270708
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 2056000,
+   "note": "Nhap hang",
+   "offsetSeconds": 12262216
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 217000,
+   "note": null,
+   "offsetSeconds": 12186651
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000006",
+   "amount": 7000000,
+   "note": "Luong lam them",
+   "offsetSeconds": 12180652
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "W:0900000002",
+   "amount": 3000000,
+   "note": "Gui con",
+   "offsetSeconds": 12169623
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2282000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 12139115
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:BIDV:999974207295",
+   "amount": 85000,
+   "note": null,
+   "offsetSeconds": 12132688
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3410000,
+   "note": "Doanh thu",
+   "offsetSeconds": 12126488
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999903619155",
+   "amount": 150000,
+   "note": null,
+   "offsetSeconds": 12010644
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 770000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 11941906
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 1087000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 11852304
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 43000,
+   "note": null,
+   "offsetSeconds": 11838823
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 900000,
+   "note": "Tien dien",
+   "offsetSeconds": 11823178
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1118000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 11808083
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2543000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 11799257
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 11000,
+   "note": null,
+   "offsetSeconds": 11751001
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 89000,
+   "note": null,
+   "offsetSeconds": 11667423
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999925492839",
+   "amount": 1821000,
+   "note": null,
+   "offsetSeconds": 11663767
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 600000,
+   "note": "Tien dien",
+   "offsetSeconds": 11646683
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000222",
+   "amount": 200000,
+   "note": "Tien nuoc",
+   "offsetSeconds": 11628652
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999989859846",
+   "amount": 74000,
+   "note": null,
+   "offsetSeconds": 11580882
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2474000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 11548210
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 1438000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 11471212
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 455000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 11451378
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 43000,
+   "note": null,
+   "offsetSeconds": 11411125
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:TPB:999989859846",
+   "amount": 3266000,
+   "note": null,
+   "offsetSeconds": 11410126
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999947128656",
+   "amount": 1453000,
+   "note": null,
+   "offsetSeconds": 11408520
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 4570000,
+   "note": "Nhap hang",
+   "offsetSeconds": 11389103
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 295000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 11368308
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 44000,
+   "note": null,
+   "offsetSeconds": 11320734
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999903619155",
+   "amount": 49000,
+   "note": null,
+   "offsetSeconds": 11238777
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 160000,
+   "note": null,
+   "offsetSeconds": 11232875
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2490000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 11175706
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3524000,
+   "note": "Doanh thu",
+   "offsetSeconds": 11162440
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 103000,
+   "note": null,
+   "offsetSeconds": 11152738
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 798000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 11093537
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 339000,
+   "note": null,
+   "offsetSeconds": 10979693
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 66000,
+   "note": null,
+   "offsetSeconds": 10976703
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999921332896",
+   "amount": 1785000,
+   "note": null,
+   "offsetSeconds": 10973185
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999903619155",
+   "amount": 240000,
+   "note": null,
+   "offsetSeconds": 10972876
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1597000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 10953471
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 2062000,
+   "note": null,
+   "offsetSeconds": 10892617
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999935040844",
+   "amount": 89499000,
+   "note": null,
+   "offsetSeconds": 10890288
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 2489000,
+   "note": null,
+   "offsetSeconds": 10889587
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 162000,
+   "note": null,
+   "offsetSeconds": 10888330
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1558000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 10761912
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 242000,
+   "note": null,
+   "offsetSeconds": 10718159
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1050000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 10684010
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 2724000,
+   "note": "Nhap hang",
+   "offsetSeconds": 10678091
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 16000,
+   "note": null,
+   "offsetSeconds": 10630371
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 692000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 10601813
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 774000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 10570618
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 148000,
+   "note": null,
+   "offsetSeconds": 10547825
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 630000,
+   "note": null,
+   "offsetSeconds": 10545400
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 1192000,
+   "note": null,
+   "offsetSeconds": 10544831
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VPB:999952888561",
+   "amount": 133000,
+   "note": null,
+   "offsetSeconds": 10543659
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 170000,
+   "note": null,
+   "offsetSeconds": 10542247
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1336000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 10486442
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 381000,
+   "note": null,
+   "offsetSeconds": 10458696
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3079000,
+   "note": "Doanh thu",
+   "offsetSeconds": 10438214
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000002",
+   "amount": 25000000,
+   "note": "Luong",
+   "offsetSeconds": 10385301
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "W:0900000003",
+   "amount": 1000000,
+   "note": "Mung chau",
+   "offsetSeconds": 10371891
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:VPB:999962447013",
+   "amount": 12643000,
+   "note": null,
+   "offsetSeconds": 10371633
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 5001000,
+   "note": "Doanh thu",
+   "offsetSeconds": 10272874
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1119000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 10269625
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VCB:999929740911",
+   "amount": 2500000,
+   "note": "Tien tro",
+   "offsetSeconds": 10211682
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2819000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 10210632
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "W:0900000004",
+   "amount": 4000000,
+   "note": "Gui con",
+   "offsetSeconds": 10198531
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 10000,
+   "note": null,
+   "offsetSeconds": 10198276
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VPB:999977898066",
+   "amount": 246000,
+   "note": null,
+   "offsetSeconds": 10129008
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 322000,
+   "note": null,
+   "offsetSeconds": 10112833
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000003",
+   "amount": 18000000,
+   "note": "Luong",
+   "offsetSeconds": 10100702
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2184000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 10099758
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999944361298",
+   "amount": 7000000,
+   "note": "Tien nha",
+   "offsetSeconds": 10054066
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:ACB:999903522593",
+   "amount": 3000000,
+   "note": "Tien phong",
+   "offsetSeconds": 10052187
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 11936000,
+   "note": null,
+   "offsetSeconds": 10029393
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 3000,
+   "note": null,
+   "offsetSeconds": 10027889
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 61000,
+   "note": null,
+   "offsetSeconds": 9939980
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2099000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 9875389
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 4576000,
+   "note": "Nhap hang",
+   "offsetSeconds": 9862436
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000001",
+   "amount": 6500000,
+   "note": "Luong huu",
+   "offsetSeconds": 9853745
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 679000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 9797227
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 5856000,
+   "note": null,
+   "offsetSeconds": 9765193
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 365000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 9762473
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 6000,
+   "note": null,
+   "offsetSeconds": 9677992
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2822000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 9629854
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 3902000,
+   "note": "Nhap hang",
+   "offsetSeconds": 9601445
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 1288000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 9599571
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 242000,
+   "note": null,
+   "offsetSeconds": 9596400
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 153000,
+   "note": null,
+   "offsetSeconds": 9510147
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 9728000,
+   "note": null,
+   "offsetSeconds": 9506237
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1174000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 9501202
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000006",
+   "amount": 7000000,
+   "note": "Luong lam them",
+   "offsetSeconds": 9456444
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 4989000,
+   "note": "Doanh thu",
+   "offsetSeconds": 9450854
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 726000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 9439247
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VPB:999940786584",
+   "amount": 737000,
+   "note": null,
+   "offsetSeconds": 9429994
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 78000,
+   "note": null,
+   "offsetSeconds": 9418720
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "W:0900000002",
+   "amount": 3000000,
+   "note": "Gui con",
+   "offsetSeconds": 9400472
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 2165000,
+   "note": null,
+   "offsetSeconds": 9336216
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 90000,
+   "note": null,
+   "offsetSeconds": 9247986
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 900000,
+   "note": "Tien dien",
+   "offsetSeconds": 9233941
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1090000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 9216860
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 600000,
+   "note": "Tien dien",
+   "offsetSeconds": 9189101
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1843000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 9128995
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 3406000,
+   "note": null,
+   "offsetSeconds": 9075372
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 187000,
+   "note": null,
+   "offsetSeconds": 9073000
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 700000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 9069081
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000222",
+   "amount": 200000,
+   "note": "Tien nuoc",
+   "offsetSeconds": 9001482
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 272000,
+   "note": null,
+   "offsetSeconds": 8987339
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:VTB:999988706363",
+   "amount": 27263000,
+   "note": null,
+   "offsetSeconds": 8902084
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 75000,
+   "note": null,
+   "offsetSeconds": 8901554
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2737000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 8899176
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 4691000,
+   "note": "Doanh thu",
+   "offsetSeconds": 8856491
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2328000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 8799738
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999925492839",
+   "amount": 1876000,
+   "note": null,
+   "offsetSeconds": 8748361
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 149000,
+   "note": null,
+   "offsetSeconds": 8728498
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 2772000,
+   "note": "Nhap hang",
+   "offsetSeconds": 8681993
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 11205000,
+   "note": null,
+   "offsetSeconds": 8644156
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2870000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 8587442
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 932000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 8570749
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:TPB:999989859846",
+   "amount": 1315000,
+   "note": null,
+   "offsetSeconds": 8560109
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 50000,
+   "note": null,
+   "offsetSeconds": 8557438
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 176000,
+   "note": null,
+   "offsetSeconds": 8473185
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2494000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 8435348
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 68000,
+   "note": null,
+   "offsetSeconds": 8381616
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 11933000,
+   "note": null,
+   "offsetSeconds": 8380814
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2407000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 8365339
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 564000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 8247363
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 1245000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 8239940
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:VTB:999988706363",
+   "amount": 10714000,
+   "note": null,
+   "offsetSeconds": 8211331
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 4548000,
+   "note": "Doanh thu",
+   "offsetSeconds": 8162795
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 161000,
+   "note": null,
+   "offsetSeconds": 8125491
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 779000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 8084573
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 2172000,
+   "note": "Nhap hang",
+   "offsetSeconds": 8064615
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 8841000,
+   "note": null,
+   "offsetSeconds": 8040575
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 127000,
+   "note": null,
+   "offsetSeconds": 8038910
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:BIDV:999974207295",
+   "amount": 137000,
+   "note": null,
+   "offsetSeconds": 7994047
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1984000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 7972721
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 92000,
+   "note": null,
+   "offsetSeconds": 7955127
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999921332896",
+   "amount": 1121000,
+   "note": null,
+   "offsetSeconds": 7947188
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 14731000,
+   "note": null,
+   "offsetSeconds": 7868897
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 47000,
+   "note": null,
+   "offsetSeconds": 7867405
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 581000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 7826997
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "W:0900000004",
+   "amount": 4000000,
+   "note": "Gui con",
+   "offsetSeconds": 7785197
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:ACB:999903522593",
+   "amount": 3000000,
+   "note": "Tien phong",
+   "offsetSeconds": 7673631
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1917000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 7670743
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VCB:999929740911",
+   "amount": 2500000,
+   "note": "Tien tro",
+   "offsetSeconds": 7644929
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999915854786",
+   "amount": 26968000,
+   "note": null,
+   "offsetSeconds": 7609138
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999947128656",
+   "amount": 5476000,
+   "note": null,
+   "offsetSeconds": 7608779
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 35000,
+   "note": null,
+   "offsetSeconds": 7604194
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1655000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 7555583
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000002",
+   "amount": 25000000,
+   "note": "Luong",
+   "offsetSeconds": 7528415
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 2404000,
+   "note": null,
+   "offsetSeconds": 7519105
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 733000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 7507358
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 613000,
+   "note": null,
+   "offsetSeconds": 7437229
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 893000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 7416946
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000001",
+   "amount": 6500000,
+   "note": "Luong huu",
+   "offsetSeconds": 7400435
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999944361298",
+   "amount": 7000000,
+   "note": "Tien nha",
+   "offsetSeconds": 7393770
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1732000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 7383855
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 171000,
+   "note": null,
+   "offsetSeconds": 7347676
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 10625000,
+   "note": null,
+   "offsetSeconds": 7347398
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 348000,
+   "note": null,
+   "offsetSeconds": 7344723
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000003",
+   "amount": 18000000,
+   "note": "Luong",
+   "offsetSeconds": 7273496
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 658000,
+   "note": null,
+   "offsetSeconds": 7262288
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:TPB:999989859846",
+   "amount": 446000,
+   "note": null,
+   "offsetSeconds": 7259240
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 4439000,
+   "note": "Nhap hang",
+   "offsetSeconds": 7252527
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3851000,
+   "note": "Doanh thu",
+   "offsetSeconds": 7195549
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 143000,
+   "note": null,
+   "offsetSeconds": 7177293
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 1636000,
+   "note": null,
+   "offsetSeconds": 7172758
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2984000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 7148744
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2002000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 7130785
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 7401000,
+   "note": null,
+   "offsetSeconds": 7087254
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VPB:999940786584",
+   "amount": 1645000,
+   "note": null,
+   "offsetSeconds": 7030185
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "W:0900000002",
+   "amount": 3000000,
+   "note": "Gui con",
+   "offsetSeconds": 7012568
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 415000,
+   "note": null,
+   "offsetSeconds": 7004432
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 517000,
+   "note": null,
+   "offsetSeconds": 7000001
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 388000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 6943972
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 452000,
+   "note": null,
+   "offsetSeconds": 6918862
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 5699000,
+   "note": "Doanh thu",
+   "offsetSeconds": 6913604
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 8859000,
+   "note": null,
+   "offsetSeconds": 6912629
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 1007000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 6884045
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:TCB:999984703519",
+   "amount": 304000,
+   "note": null,
+   "offsetSeconds": 6825667
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 411000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 6800196
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000006",
+   "amount": 7000000,
+   "note": "Luong lam them",
+   "offsetSeconds": 6799593
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 537000,
+   "note": null,
+   "offsetSeconds": 6745350
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 231000,
+   "note": null,
+   "offsetSeconds": 6739333
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1957000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 6712292
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 737000,
+   "note": null,
+   "offsetSeconds": 6657909
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 9857000,
+   "note": null,
+   "offsetSeconds": 6653459
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 900000,
+   "note": "Tien dien",
+   "offsetSeconds": 6643414
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 600000,
+   "note": "Tien dien",
+   "offsetSeconds": 6589115
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:TPB:999989583515",
+   "amount": 1096000,
+   "note": null,
+   "offsetSeconds": 6573161
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 699000,
+   "note": null,
+   "offsetSeconds": 6571671
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 975000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 6500614
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 431000,
+   "note": null,
+   "offsetSeconds": 6484998
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 14583000,
+   "note": null,
+   "offsetSeconds": 6398219
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 235000,
+   "note": null,
+   "offsetSeconds": 6397519
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 495000,
+   "note": null,
+   "offsetSeconds": 6396644
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 1024000,
+   "note": null,
+   "offsetSeconds": 6394771
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1054000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 6367128
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3710000,
+   "note": "Doanh thu",
+   "offsetSeconds": 6345039
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 111000,
+   "note": null,
+   "offsetSeconds": 6309820
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000222",
+   "amount": 200000,
+   "note": "Tien nuoc",
+   "offsetSeconds": 6259994
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2319000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 6258839
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 7266000,
+   "note": null,
+   "offsetSeconds": 6224432
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 290000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 6185749
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 304000,
+   "note": null,
+   "offsetSeconds": 6137164
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 635000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 6130889
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 15000,
+   "note": null,
+   "offsetSeconds": 6052213
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 776000,
+   "note": null,
+   "offsetSeconds": 6051022
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 18000,
+   "note": null,
+   "offsetSeconds": 6050773
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 71000,
+   "note": null,
+   "offsetSeconds": 6049439
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 1228000,
+   "note": null,
+   "offsetSeconds": 6048841
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2270000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 6016509
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 4732000,
+   "note": "Nhap hang",
+   "offsetSeconds": 5975533
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TPB:999941874078",
+   "amount": 2051000,
+   "note": null,
+   "offsetSeconds": 5963851
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:TPB:999903619155",
+   "amount": 5112000,
+   "note": null,
+   "offsetSeconds": 5963622
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1795000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 5922328
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 115000,
+   "note": null,
+   "offsetSeconds": 5880616
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2250000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 5799742
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:TPB:999989583515",
+   "amount": 1979000,
+   "note": null,
+   "offsetSeconds": 5794654
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:TPB:999989859846",
+   "amount": 111000,
+   "note": null,
+   "offsetSeconds": 5794550
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:BIDV:999967989676",
+   "amount": 13158000,
+   "note": null,
+   "offsetSeconds": 5790353
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 1402000,
+   "note": null,
+   "offsetSeconds": 5789123
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 710000,
+   "note": null,
+   "offsetSeconds": 5708008
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 124000,
+   "note": null,
+   "offsetSeconds": 5706323
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 201000,
+   "note": null,
+   "offsetSeconds": 5622443
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 384000,
+   "note": null,
+   "offsetSeconds": 5621521
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 748000,
+   "note": null,
+   "offsetSeconds": 5618554
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 6799000,
+   "note": null,
+   "offsetSeconds": 5616952
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 217000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 5612693
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 1386000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 5541970
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 950000,
+   "note": null,
+   "offsetSeconds": 5534021
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 531000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 5503298
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 348000,
+   "note": null,
+   "offsetSeconds": 5449989
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 3237000,
+   "note": null,
+   "offsetSeconds": 5448314
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VPB:999952888561",
+   "amount": 263000,
+   "note": null,
+   "offsetSeconds": 5445007
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999925492839",
+   "amount": 1414000,
+   "note": null,
+   "offsetSeconds": 5405317
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 928000,
+   "note": null,
+   "offsetSeconds": 5361872
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 72000,
+   "note": null,
+   "offsetSeconds": 5359640
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 243000,
+   "note": null,
+   "offsetSeconds": 5359262
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 392000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 5357762
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 4424000,
+   "note": "Doanh thu",
+   "offsetSeconds": 5314474
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 2484000,
+   "note": "Nhap hang",
+   "offsetSeconds": 5306062
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 257000,
+   "note": null,
+   "offsetSeconds": 5271383
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 78000,
+   "note": null,
+   "offsetSeconds": 5270961
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 657000,
+   "note": null,
+   "offsetSeconds": 5270809
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 939000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 5225199
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 4130000,
+   "note": null,
+   "offsetSeconds": 5190640
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 1659000,
+   "note": null,
+   "offsetSeconds": 5185723
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "W:0900000001",
+   "amount": 2000000,
+   "note": "Gui me",
+   "offsetSeconds": 5185560
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 4612000,
+   "note": "Nhap hang",
+   "offsetSeconds": 5158621
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 1144000,
+   "note": null,
+   "offsetSeconds": 5102392
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 237000,
+   "note": null,
+   "offsetSeconds": 5101334
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:ACB:999903522593",
+   "amount": 3000000,
+   "note": "Tien phong",
+   "offsetSeconds": 5100925
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 384000,
+   "note": null,
+   "offsetSeconds": 5098297
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2664000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 5096259
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999944361298",
+   "amount": 7000000,
+   "note": "Tien nha",
+   "offsetSeconds": 5090096
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 578000,
+   "note": null,
+   "offsetSeconds": 5017172
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 1031000,
+   "note": null,
+   "offsetSeconds": 5015854
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 19374000,
+   "note": null,
+   "offsetSeconds": 5015521
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 263000,
+   "note": null,
+   "offsetSeconds": 5011961
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "W:0900000004",
+   "amount": 4000000,
+   "note": "Gui con",
+   "offsetSeconds": 4981807
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2788000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 4945550
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000002",
+   "amount": 25000000,
+   "note": "Luong",
+   "offsetSeconds": 4941463
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 1159000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 4932228
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 176000,
+   "note": null,
+   "offsetSeconds": 4931806
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:TPB:999903619155",
+   "amount": 2039000,
+   "note": null,
+   "offsetSeconds": 4929362
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:TCB:999984703519",
+   "amount": 253000,
+   "note": null,
+   "offsetSeconds": 4928408
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000001",
+   "amount": 6500000,
+   "note": "Luong huu",
+   "offsetSeconds": 4914111
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1695000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 4850074
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:VTB:999991734897",
+   "amount": 52000,
+   "note": null,
+   "offsetSeconds": 4845160
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 120000,
+   "note": null,
+   "offsetSeconds": 4845133
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 801000,
+   "note": null,
+   "offsetSeconds": 4839903
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 394000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 4797763
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VCB:999929740911",
+   "amount": 2500000,
+   "note": "Tien tro",
+   "offsetSeconds": 4790907
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 23000,
+   "note": null,
+   "offsetSeconds": 4757265
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 276000,
+   "note": null,
+   "offsetSeconds": 4752965
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1659000,
+   "note": null,
+   "offsetSeconds": 4672048
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 46000,
+   "note": null,
+   "offsetSeconds": 4669249
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 168000,
+   "note": null,
+   "offsetSeconds": 4667376
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 5508000,
+   "note": "Doanh thu",
+   "offsetSeconds": 4664797
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000003",
+   "amount": 18000000,
+   "note": "Luong",
+   "offsetSeconds": 4655452
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 874000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 4650393
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 251000,
+   "note": null,
+   "offsetSeconds": 4583553
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 13109000,
+   "note": null,
+   "offsetSeconds": 4581945
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:TCB:999984703519",
+   "amount": 368000,
+   "note": null,
+   "offsetSeconds": 4579232
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 333000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 4530787
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 134000,
+   "note": null,
+   "offsetSeconds": 4499636
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 313000,
+   "note": null,
+   "offsetSeconds": 4499352
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1927000,
+   "note": null,
+   "offsetSeconds": 4493901
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 4096000,
+   "note": null,
+   "offsetSeconds": 4412788
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 126000,
+   "note": null,
+   "offsetSeconds": 4412743
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 34000,
+   "note": null,
+   "offsetSeconds": 4412539
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999921332896",
+   "amount": 1292000,
+   "note": null,
+   "offsetSeconds": 4390544
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3873000,
+   "note": "Doanh thu",
+   "offsetSeconds": 4352129
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 572000,
+   "note": null,
+   "offsetSeconds": 4327153
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 315000,
+   "note": null,
+   "offsetSeconds": 4323514
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "W:0900000002",
+   "amount": 3000000,
+   "note": "Gui con",
+   "offsetSeconds": 4322675
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1737000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 4312040
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000006",
+   "amount": 7000000,
+   "note": "Luong lam them",
+   "offsetSeconds": 4242990
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 952000,
+   "note": null,
+   "offsetSeconds": 4239763
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 246000,
+   "note": null,
+   "offsetSeconds": 4239656
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2036000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 4216645
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 377000,
+   "note": null,
+   "offsetSeconds": 4152356
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 1560000,
+   "note": null,
+   "offsetSeconds": 4152291
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 740000,
+   "note": null,
+   "offsetSeconds": 4149401
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 730000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 4125366
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 449000,
+   "note": null,
+   "offsetSeconds": 4067413
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 600000,
+   "note": null,
+   "offsetSeconds": 4065872
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 167000,
+   "note": null,
+   "offsetSeconds": 4063410
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 600000,
+   "note": "Tien dien",
+   "offsetSeconds": 4049693
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VPB:999940786584",
+   "amount": 339000,
+   "note": null,
+   "offsetSeconds": 4011007
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 597000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 4006314
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 358000,
+   "note": null,
+   "offsetSeconds": 3978172
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 68000,
+   "note": null,
+   "offsetSeconds": 3975394
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1700000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 3966475
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 2653000,
+   "note": "Nhap hang",
+   "offsetSeconds": 3949423
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1050000,
+   "note": null,
+   "offsetSeconds": 3895157
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 163000,
+   "note": null,
+   "offsetSeconds": 3888895
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:TPB:999903619155",
+   "amount": 87000,
+   "note": null,
+   "offsetSeconds": 3888872
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 11138000,
+   "note": null,
+   "offsetSeconds": 3888222
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000222",
+   "amount": 200000,
+   "note": "Tien nuoc",
+   "offsetSeconds": 3879263
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 998000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 3857412
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2463000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 3825733
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 289000,
+   "note": null,
+   "offsetSeconds": 3806471
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 900000,
+   "note": "Tien dien",
+   "offsetSeconds": 3751746
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1637000,
+   "note": null,
+   "offsetSeconds": 3721463
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 231000,
+   "note": null,
+   "offsetSeconds": 3721081
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 116000,
+   "note": null,
+   "offsetSeconds": 3720934
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 10533000,
+   "note": null,
+   "offsetSeconds": 3720455
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 224000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 3700922
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VPB:999977898066",
+   "amount": 168000,
+   "note": null,
+   "offsetSeconds": 3697435
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 5940000,
+   "note": "Doanh thu",
+   "offsetSeconds": 3679721
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 761000,
+   "note": null,
+   "offsetSeconds": 3634232
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 207000,
+   "note": null,
+   "offsetSeconds": 3628873
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1863000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 3627853
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 456000,
+   "note": null,
+   "offsetSeconds": 3546035
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 438000,
+   "note": null,
+   "offsetSeconds": 3545614
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 197000,
+   "note": null,
+   "offsetSeconds": 3543895
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 85000,
+   "note": null,
+   "offsetSeconds": 3463099
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1299000,
+   "note": null,
+   "offsetSeconds": 3458039
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 3120000,
+   "note": null,
+   "offsetSeconds": 3457966
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "W:0900000003",
+   "amount": 1000000,
+   "note": "Mung chau",
+   "offsetSeconds": 3457856
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 4430000,
+   "note": "Nhap hang",
+   "offsetSeconds": 3426451
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1541000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 3408448
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 408000,
+   "note": null,
+   "offsetSeconds": 3373138
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 494000,
+   "note": null,
+   "offsetSeconds": 3372389
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1070000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 3293767
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 16810000,
+   "note": null,
+   "offsetSeconds": 3289862
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 107000,
+   "note": null,
+   "offsetSeconds": 3288547
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 518000,
+   "note": null,
+   "offsetSeconds": 3285912
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 145000,
+   "note": null,
+   "offsetSeconds": 3201919
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 382000,
+   "note": null,
+   "offsetSeconds": 3200990
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 67000,
+   "note": null,
+   "offsetSeconds": 3200489
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 4882000,
+   "note": "Doanh thu",
+   "offsetSeconds": 3200181
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1388000,
+   "note": null,
+   "offsetSeconds": 3198972
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 580000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 3158874
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 797000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 3114210
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 247000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 3072568
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 752000,
+   "note": null,
+   "offsetSeconds": 3030546
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1072000,
+   "note": null,
+   "offsetSeconds": 3028075
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:BIDV:999947128656",
+   "amount": 358000,
+   "note": null,
+   "offsetSeconds": 2941725
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 156000,
+   "note": null,
+   "offsetSeconds": 2941289
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 891000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 2875829
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999910180574",
+   "amount": 1489000,
+   "note": null,
+   "offsetSeconds": 2856789
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 589000,
+   "note": null,
+   "offsetSeconds": 2855966
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:BIDV:999947128656",
+   "amount": 24000,
+   "note": null,
+   "offsetSeconds": 2855961
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 18000,
+   "note": null,
+   "offsetSeconds": 2855831
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1162000,
+   "note": null,
+   "offsetSeconds": 2852336
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 711000,
+   "note": null,
+   "offsetSeconds": 2771638
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 213000,
+   "note": null,
+   "offsetSeconds": 2768777
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 191000,
+   "note": null,
+   "offsetSeconds": 2767113
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2376000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 2765811
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 285000,
+   "note": null,
+   "offsetSeconds": 2680158
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1450000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 2668804
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 2491000,
+   "note": null,
+   "offsetSeconds": 2599142
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 1130000,
+   "note": null,
+   "offsetSeconds": 2592840
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 7164000,
+   "note": null,
+   "offsetSeconds": 2592627
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:BIDV:999974207295",
+   "amount": 201000,
+   "note": null,
+   "offsetSeconds": 2554042
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3631000,
+   "note": "Doanh thu",
+   "offsetSeconds": 2542739
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 366000,
+   "note": null,
+   "offsetSeconds": 2512788
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 155000,
+   "note": null,
+   "offsetSeconds": 2507000
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 235000,
+   "note": null,
+   "offsetSeconds": 2506922
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 381000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 2476932
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000002",
+   "amount": 25000000,
+   "note": "Luong",
+   "offsetSeconds": 2476488
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "W:0900000004",
+   "amount": 4000000,
+   "note": "Gui con",
+   "offsetSeconds": 2434069
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 224000,
+   "note": null,
+   "offsetSeconds": 2423874
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 14110000,
+   "note": null,
+   "offsetSeconds": 2423758
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 150000,
+   "note": null,
+   "offsetSeconds": 2422278
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 2954000,
+   "note": "Nhap hang",
+   "offsetSeconds": 2370157
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1570000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 2368579
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:TPB:999973412931",
+   "amount": 594000,
+   "note": null,
+   "offsetSeconds": 2338829
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 144000,
+   "note": null,
+   "offsetSeconds": 2335207
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 576000,
+   "note": null,
+   "offsetSeconds": 2333805
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999925492839",
+   "amount": 1019000,
+   "note": null,
+   "offsetSeconds": 2326032
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000001",
+   "amount": 6500000,
+   "note": "Luong huu",
+   "offsetSeconds": 2322458
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VCB:999929740911",
+   "amount": 2500000,
+   "note": "Tien tro",
+   "offsetSeconds": 2299095
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999944361298",
+   "amount": 7000000,
+   "note": "Tien nha",
+   "offsetSeconds": 2284983
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 1425000,
+   "note": null,
+   "offsetSeconds": 2251642
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:TPB:999989859846",
+   "amount": 3704000,
+   "note": null,
+   "offsetSeconds": 2250263
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2247000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 2240270
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:ACB:999903522593",
+   "amount": 3000000,
+   "note": "Tien phong",
+   "offsetSeconds": 2199419
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 123000,
+   "note": null,
+   "offsetSeconds": 2165971
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 397000,
+   "note": null,
+   "offsetSeconds": 2165169
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 491000,
+   "note": null,
+   "offsetSeconds": 2162839
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2161000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 2139163
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 611000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 2137265
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 24000,
+   "note": null,
+   "offsetSeconds": 2077178
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 777000,
+   "note": null,
+   "offsetSeconds": 2073762
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000003",
+   "amount": 18000000,
+   "note": "Luong",
+   "offsetSeconds": 2033022
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1734000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 2011761
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 429000,
+   "note": null,
+   "offsetSeconds": 1994381
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 973000,
+   "note": null,
+   "offsetSeconds": 1993584
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1036000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 1917115
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 270000,
+   "note": null,
+   "offsetSeconds": 1906905
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 8506000,
+   "note": null,
+   "offsetSeconds": 1906319
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 604000,
+   "note": null,
+   "offsetSeconds": 1906100
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 865000,
+   "note": null,
+   "offsetSeconds": 1903749
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 2732000,
+   "note": "Nhap hang",
+   "offsetSeconds": 1872780
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 3249000,
+   "note": "Doanh thu",
+   "offsetSeconds": 1868794
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 38000,
+   "note": null,
+   "offsetSeconds": 1821384
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 578000,
+   "note": null,
+   "offsetSeconds": 1820614
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "W:0900000002",
+   "amount": 3000000,
+   "note": "Gui con",
+   "offsetSeconds": 1770245
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 2395000,
+   "note": null,
+   "offsetSeconds": 1733417
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 98000,
+   "note": null,
+   "offsetSeconds": 1732641
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 509000,
+   "note": null,
+   "offsetSeconds": 1729056
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 357000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 1694385
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 397000,
+   "note": null,
+   "offsetSeconds": 1643612
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000006",
+   "amount": 7000000,
+   "note": "Luong lam them",
+   "offsetSeconds": 1637967
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2035000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 1603609
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:ACB:999921332896",
+   "amount": 262000,
+   "note": null,
+   "offsetSeconds": 1592952
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 305000,
+   "note": null,
+   "offsetSeconds": 1559190
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1347000,
+   "note": null,
+   "offsetSeconds": 1555278
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1173000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 1551915
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 328000,
+   "note": null,
+   "offsetSeconds": 1472997
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 608000,
+   "note": null,
+   "offsetSeconds": 1472698
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 144000,
+   "note": null,
+   "offsetSeconds": 1472192
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 38000,
+   "note": null,
+   "offsetSeconds": 1469920
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 900000,
+   "note": "Tien dien",
+   "offsetSeconds": 1421139
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 757000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 1420360
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 612000,
+   "note": null,
+   "offsetSeconds": 1387576
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 581000,
+   "note": null,
+   "offsetSeconds": 1386488
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:VPB:999952888561",
+   "amount": 123000,
+   "note": null,
+   "offsetSeconds": 1331701
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 330000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 1309751
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 6750000,
+   "note": null,
+   "offsetSeconds": 1299271
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 101000,
+   "note": null,
+   "offsetSeconds": 1299135
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 364000,
+   "note": null,
+   "offsetSeconds": 1297928
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000222",
+   "amount": 200000,
+   "note": "Tien nuoc",
+   "offsetSeconds": 1264601
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 433000,
+   "note": null,
+   "offsetSeconds": 1215486
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 999000,
+   "note": null,
+   "offsetSeconds": 1210747
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 461000,
+   "note": null,
+   "offsetSeconds": 1210672
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1753000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 1208663
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999907000111",
+   "amount": 600000,
+   "note": "Tien dien",
+   "offsetSeconds": 1133668
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "amount": 4815000,
+   "note": "Nhap hang",
+   "offsetSeconds": 1130427
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 122000,
+   "note": null,
+   "offsetSeconds": 1129453
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 995000,
+   "note": null,
+   "offsetSeconds": 1128520
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 2088000,
+   "note": null,
+   "offsetSeconds": 1126524
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 1895000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 1096230
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 1243000,
+   "note": null,
+   "offsetSeconds": 1043382
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 375000,
+   "note": null,
+   "offsetSeconds": 1042135
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:MB:999952211189",
+   "amount": 1332000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 1040242
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1558000,
+   "note": null,
+   "offsetSeconds": 1039742
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 4165000,
+   "note": "Doanh thu",
+   "offsetSeconds": 955026
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 10997000,
+   "note": null,
+   "offsetSeconds": 954921
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2886000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 915278
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 255000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 893028
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 90000,
+   "note": null,
+   "offsetSeconds": 871180
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 356000,
+   "note": null,
+   "offsetSeconds": 870554
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 401000,
+   "note": null,
+   "offsetSeconds": 870006
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 269000,
+   "note": null,
+   "offsetSeconds": 866352
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 352000,
+   "note": null,
+   "offsetSeconds": 864351
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 273000,
+   "note": null,
+   "offsetSeconds": 781616
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 1045000,
+   "note": null,
+   "offsetSeconds": 779490
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 210000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 701198
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 294000,
+   "note": null,
+   "offsetSeconds": 694166
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 211000,
+   "note": null,
+   "offsetSeconds": 693322
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 273000,
+   "note": null,
+   "offsetSeconds": 610333
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 764000,
+   "note": null,
+   "offsetSeconds": 606732
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 2598000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 584831
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 70000,
+   "note": null,
+   "offsetSeconds": 522968
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 377000,
+   "note": null,
+   "offsetSeconds": 521578
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 8500000,
+   "note": null,
+   "offsetSeconds": 520088
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:ACB:999979677883",
+   "amount": 998000,
+   "note": "Phi van chuyen",
+   "offsetSeconds": 490915
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 920000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 447423
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 113000,
+   "note": null,
+   "offsetSeconds": 439152
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1137000,
+   "note": null,
+   "offsetSeconds": 438867
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TPB:999989583515",
+   "amount": 453000,
+   "note": null,
+   "offsetSeconds": 437890
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 154000,
+   "note": null,
+   "offsetSeconds": 436805
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "BAO",
+   "recipientKey": "B:TCB:999984703519",
+   "amount": 355000,
+   "note": null,
+   "offsetSeconds": 433032
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 357000,
+   "note": null,
+   "offsetSeconds": 352295
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:TCB:999997529231",
+   "amount": 1265000,
+   "note": null,
+   "offsetSeconds": 351069
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:BIDV:999944260695",
+   "amount": 2544000,
+   "note": null,
+   "offsetSeconds": 348917
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 125000,
+   "note": null,
+   "offsetSeconds": 347103
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 864000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 344515
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 351000,
+   "note": null,
+   "offsetSeconds": 266220
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000005",
+   "amount": 4640000,
+   "note": "Doanh thu",
+   "offsetSeconds": 255413
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 809000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 193706
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 1366000,
+   "note": null,
+   "offsetSeconds": 179746
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 558000,
+   "note": null,
+   "offsetSeconds": 178291
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "HOA",
+   "recipientKey": "B:BIDV:999938246638",
+   "amount": 1148000,
+   "note": null,
+   "offsetSeconds": 175339
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "amount": 2799000,
+   "note": "Nhap hang",
+   "offsetSeconds": 156268
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VPB:999940786584",
+   "amount": 1458000,
+   "note": null,
+   "offsetSeconds": 134231
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "TU",
+   "recipientKey": "B:VTB:999982867596",
+   "amount": 18078000,
+   "note": null,
+   "offsetSeconds": 132875
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "AN",
+   "recipientKey": "B:BIDV:999925072914",
+   "amount": 366000,
+   "note": null,
+   "offsetSeconds": 132746
+  },
+  {
+   "type": "INCOME",
+   "sender": null,
+   "recipientKey": "W:0900000007",
+   "amount": 925000,
+   "note": "Khach thanh toan",
+   "offsetSeconds": 131664
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "LAN",
+   "recipientKey": "B:VTB:999923233211",
+   "amount": 464000,
+   "note": null,
+   "offsetSeconds": 130660
+  },
+  {
+   "type": "TRANSFER",
+   "sender": "KHANG",
+   "recipientKey": "B:VCB:999999918587",
+   "amount": 159000,
+   "note": null,
+   "offsetSeconds": 130444
+  }
+ ],
+ "contextMemories": [
+  {
+   "persona": "LAN",
+   "recipientKey": "W:0900000002",
+   "purpose": "FAMILY",
+   "relation": "FAMILY",
+   "isRecurring": true,
+   "scenarioType": "NONE"
+  },
+  {
+   "persona": "THU",
+   "recipientKey": "B:MB:999925855500",
+   "purpose": "GOODS",
+   "relation": "SUPPLIER",
+   "isRecurring": true,
+   "scenarioType": "NONE"
+  },
+  {
+   "persona": "THU",
+   "recipientKey": "B:VTB:999992312621",
+   "purpose": "GOODS",
+   "relation": "SUPPLIER",
+   "isRecurring": true,
+   "scenarioType": "NONE"
+  },
+  {
+   "persona": "AN",
+   "recipientKey": "B:ACB:999903522593",
+   "purpose": "DEPOSIT_SERVICE",
+   "relation": "LANDLORD",
+   "isRecurring": true,
+   "scenarioType": "NONE"
+  },
+  {
+   "persona": "BAO",
+   "recipientKey": "B:VCB:999929740911",
+   "purpose": "DEPOSIT_SERVICE",
+   "relation": "LANDLORD",
+   "isRecurring": true,
+   "scenarioType": "NONE"
+  }
+ ]
+}

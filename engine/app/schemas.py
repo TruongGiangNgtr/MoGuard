@@ -12,7 +12,7 @@ from typing import Annotated
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
-from app import question_bank
+from app.config import MAX_MEMORIES
 
 MAX_REASONS = 2
 MAX_REASON_CHARS = 80  # API Contract 5.1
@@ -77,9 +77,36 @@ class Purpose(str, Enum):
     OTHER = "OTHER"
 
 
-class AnswerValue(str, Enum):
-    YES = "YES"
-    NO = "NO"
+class Verdict(str, Enum):
+    PLAUSIBLE = "PLAUSIBLE"
+    UNCERTAIN = "UNCERTAIN"
+    SCAM_LIKELY = "SCAM_LIKELY"
+
+
+class ScenarioType(str, Enum):
+    NONE = "NONE"
+    AUTHORITY_IMPERSONATION = "AUTHORITY_IMPERSONATION"
+    ONLINE_JOB = "ONLINE_JOB"
+    INVESTMENT = "INVESTMENT"
+    FAKE_RELATIVE = "FAKE_RELATIVE"
+    DEPOSIT_RENTAL = "DEPOSIT_RENTAL"
+    FAKE_GOODS = "FAKE_GOODS"
+    LOAN_FEE = "LOAN_FEE"
+    ROMANCE = "ROMANCE"
+    OTHER_SCAM = "OTHER_SCAM"
+
+
+class Relation(str, Enum):
+    FAMILY = "FAMILY"
+    FRIEND = "FRIEND"
+    LANDLORD = "LANDLORD"
+    SUPPLIER = "SUPPLIER"
+    SHOP = "SHOP"
+    SERVICE = "SERVICE"
+    AUTHORITY = "AUTHORITY"
+    EMPLOYER = "EMPLOYER"
+    STRANGER = "STRANGER"
+    UNKNOWN = "UNKNOWN"
 
 
 class ChatSignalType(str, Enum):
@@ -90,6 +117,9 @@ class ChatSignalType(str, Enum):
     UPFRONT_PAYMENT = "UPFRONT_PAYMENT"
     INVESTMENT_PROMISE = "INVESTMENT_PROMISE"
     CREDENTIAL_REQUEST = "CREDENTIAL_REQUEST"
+    REMOTE_GUIDANCE = "REMOTE_GUIDANCE"
+    IMPERSONATED_RELATIVE = "IMPERSONATED_RELATIVE"
+    UNSEEN_GOODS_SERVICE = "UNSEEN_GOODS_SERVICE"
     OTHER = "OTHER"
 
 
@@ -104,29 +134,12 @@ class BehaviorSignalCode(str, Enum):
     RISKY_NOTE = "RISKY_NOTE"
     NEW_ACCOUNT = "NEW_ACCOUNT"
     CHAT_SCAM_SIGNALS = "CHAT_SCAM_SIGNALS"
+    # Never produced by /score; listed so a score echoed back by the backend still validates.
+    STORY_SCAM_SIGNALS = "STORY_SCAM_SIGNALS"
+    AI_HOLD_CARRY_OVER = "AI_HOLD_CARRY_OVER"
 
 
-BEHAVIOR_CODES = {c.value for c in BehaviorSignalCode}
-
-# Full VERIFY_* list from Risk Engine Spec 6.1 (API Contract 6 points there).
-VERIFY_CODES = {
-    "VERIFY_REMOTE_GUIDANCE",
-    "VERIFY_SECRECY",
-    "VERIFY_URGENCY",
-    "VERIFY_UNSEEN_GOODS",
-    "VERIFY_NAME_MISMATCH",
-    "VERIFY_UNCONFIRMED_RELATIVE",
-    "VERIFY_NEW_CONTACT_CHANNEL",
-    "VERIFY_UNSEEN_SERVICE",
-    "VERIFY_NO_CONTRACT",
-    "VERIFY_GUARANTEED_PROFIT",
-    "VERIFY_STRANGER_REFERRAL",
-    "VERIFY_AUTHORITY_REQUEST",
-    "VERIFY_SAFE_ACCOUNT",
-    "VERIFY_UPFRONT_PAYMENT",
-    "VERIFY_TASK_REFUND_PROMISE",
-}
-SIGNAL_CODES = BEHAVIOR_CODES | VERIFY_CODES
+SIGNAL_CODES = {c.value for c in BehaviorSignalCode}
 
 Money = Annotated[int, Field(gt=0)]
 Reason = Annotated[str, StringConstraints(min_length=1, max_length=MAX_REASON_CHARS)]
@@ -145,7 +158,7 @@ class Signal(CamelModel):
     def known_code(cls, value: str) -> str:
         if value in SIGNAL_CODES:
             return value
-        raise ValueError("unknown signal code (API Contract 6, Risk Engine Spec 6.1)")
+        raise ValueError("unknown signal code (API Contract 6)")
 
 
 class ChatSignal(CamelModel):
@@ -298,69 +311,101 @@ class ChatAnalyzeResponse(CamelModel):
     summary: str
 
 
-# ---------- 5.4 POST /verify/questions ----------
+# ---------- 5.4 POST /verify/prompts ----------
 
 
-class Question(CamelModel):
-    id: Annotated[str, StringConstraints(min_length=1, max_length=40)]
-    text: Annotated[str, StringConstraints(min_length=1, max_length=200)]
-
-
-class VerifyQuestionsRequest(CamelModel):
-    purpose: Purpose
-    familiarity: Familiarity
-    amount: Money
-    signals: list[Signal] = Field(default_factory=list)
-    chat_signals: list[ChatSignal] = Field(default_factory=list)
-
-
-class VerifyQuestionsResponse(CamelModel):
-    questions: list[Question] = Field(min_length=2, max_length=2)
-
-
-# ---------- 5.5 POST /verify/evaluate ----------
-
-
-class Answer(CamelModel):
+class StoryPrompt(CamelModel):
     id: str
-    value: AnswerValue
+    text: str
 
 
-class VerifyScoreContext(CamelModel):
-    decision: Decision
-    familiarity: Familiarity
-    signals: list[Signal] = Field(default_factory=list)
-
-
-class VerifyEvaluateRequest(CamelModel):
+class VerifyPromptsRequest(CamelModel):
     purpose: Purpose
-    questions: list[Question] = Field(min_length=2, max_length=2)
-    answers: list[Answer] = Field(min_length=2, max_length=2)
-    score: VerifyScoreContext
-    chat_signals: list[ChatSignal] = Field(default_factory=list)
+
+
+class VerifyPromptsResponse(CamelModel):
+    prompts: list[StoryPrompt]
+
+
+# ---------- 5.5 POST /verify/analyze ----------
+
+
+class Story(CamelModel):
+    text: Annotated[str, StringConstraints(max_length=MAX_CHAT_TEXT_CHARS)] | None = None
+    images: list[ChatImage] = Field(default_factory=list, max_length=MAX_CHAT_IMAGES)
 
     @model_validator(mode="after")
-    def consistent(self) -> "VerifyEvaluateRequest":
-        question_ids = [q.id for q in self.questions]
-        if len(set(question_ids)) != len(question_ids):
-            raise ValueError("question ids must be unique")
-        if sorted(a.id for a in self.answers) != sorted(question_ids):
-            raise ValueError("answers must cover exactly the given questions")
-        # Questions come from /verify/questions, so an id outside the bank cannot be graded.
-        if any(qid not in question_bank.BY_ID for qid in question_ids):
-            raise ValueError("question id is not in the question bank (Risk Engine Spec 6.1)")
-        # BR-06: verification only starts from AI_VERIFY and never for familiar recipients.
-        if self.score.decision is not Decision.AI_VERIFY:
-            raise ValueError("score.decision must be AI_VERIFY (BR-06)")
-        if self.score.familiarity is Familiarity.FAMILIAR:
-            raise ValueError("verification does not apply to FAMILIAR recipients (BR-06)")
+    def text_or_images(self) -> "Story":
+        # API Contract 5.5: at least one of text and images. The 30-character minimum (BR-38)
+        # is the backend's check, not the engine's.
+        if not (self.text and self.text.strip()) and not self.images:
+            raise ValueError("story needs text or images")
         return self
 
 
-class VerifyEvaluateResponse(CamelModel):
+class Memory(CamelModel):
+    recipient_key: str
+    purpose: Purpose
+    relation: Relation
+    is_recurring: bool
+    scenario_type: ScenarioType
+
+    @field_validator("recipient_key")
+    @classmethod
+    def valid_key(cls, value: str) -> str:
+        return _check_recipient_key(value)
+
+
+class VerifyScore(CamelModel):
+    decision: Decision
+    familiarity: Familiarity
+    compared_amount: Money
+    red_warning: bool = False
+    signals: list[Signal] = Field(default_factory=list)
+
+    @field_validator("decision")
+    @classmethod
+    def needs_verification(cls, value: Decision) -> Decision:
+        if value not in (Decision.AI_VERIFY, Decision.GUARDIAN_REQUIRED):
+            raise ValueError("score.decision must be AI_VERIFY or GUARDIAN_REQUIRED")
+        return value
+
+
+class VerifyAnalyzeRequest(CamelModel):
+    request_id: str = Field(min_length=1, max_length=64)
+    purpose: Purpose
+    story: Story
+    user: UserProfile
+    settings: ScoreSettings
+    transaction: ScoreTransaction
+    history: list[HistoryItem] = Field(default_factory=list)
+    memories: list[Memory] = Field(default_factory=list, max_length=MAX_MEMORIES)
+    score: VerifyScore
+    chat_signals: list[ChatSignal] = Field(default_factory=list)
+
+
+class MemoryFeatures(CamelModel):
+    purpose: Purpose
+    relation: Relation
+    is_recurring: bool
+    scenario_type: ScenarioType
+
+
+GuardianSummary = Annotated[str, StringConstraints(max_length=1000)]
+
+
+class VerifyAnalyzeResponse(CamelModel):
+    verdict: Verdict
+    scenario_type: ScenarioType
+    signals: list[ChatSignal]
+    guardian_summary: GuardianSummary
     outcome: VerifyOutcome
+    ai_hold: bool
+    red_warning: bool
     reasons: list[Reason] = Field(max_length=MAX_REASONS)
-    signals: list[Signal]
+    memory_features: MemoryFeatures
+    rules_applied: list[str]
+    engine_version: str
 
 
 # ---------- 5.6 GET /evaluation ----------
@@ -372,13 +417,34 @@ class ConfusionMatrix(CamelModel):
     legit: list[int] = Field(min_length=4, max_length=4)
 
 
+Rate = Annotated[float, Field(ge=0.0, le=1.0)]
+
+
+class AiVerdictMetrics(CamelModel):
+    accuracy: Rate
+    scam_likely_recall: Rate
+    plausible_on_scam_rate: Rate
+    legit_to_guardian_rate: Rate
+
+
+class AiVerdict(CamelModel):
+    story_cases: int = Field(ge=0)
+    with_profile: AiVerdictMetrics
+    without_profile: AiVerdictMetrics
+
+
 class EvaluationResponse(CamelModel):
-    generated_at: AwareDatetime | None
-    test_cases: int = Field(ge=0)
-    recall: float = Field(ge=0.0, le=1.0)
-    precision: float = Field(ge=0.0, le=1.0)
-    interruption_rate: float = Field(ge=0.0, le=1.0)
-    confusion_matrix: ConfusionMatrix
+    """API Contract 5.6. Before a real test-set run every number is null, never a fake 0.0."""
+
+    generated_at: AwareDatetime | None = None
+    test_cases: int = Field(default=0, ge=0)
+    recall: Rate | None = None
+    recall_extended: Rate | None = None
+    precision: Rate | None = None
+    interruption_rate: Rate | None = None
+    bank_sim_interruption_rate: Rate | None = None
+    confusion_matrix: ConfusionMatrix | None = None
+    ai_verdict: AiVerdict | None = None
 
 
 # ---------- GET /health ----------

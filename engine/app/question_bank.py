@@ -1,62 +1,55 @@
-"""Verification question bank, Risk Engine Spec 6.1. Plain data, no imports from schemas."""
+"""Story prompts, Risk Engine Spec 6.1. Plain data, no imports from schemas.
+
+Prompts only help the user tell their story (FR-VER-03); nothing grades them one by one.
+"""
 
 from dataclasses import dataclass
 
+MAX_PROMPTS = 4  # Spec 6.1
+
 
 @dataclass(frozen=True)
-class BankQuestion:
+class StoryPrompt:
     id: str
     text: str
-    red_flag: str  # "YES" or "NO": the answer that matches a scam script
-    signal_code: str
 
 
 GENERAL = (
-    BankQuestion("G1", "Có ai đang hướng dẫn bạn chuyển khoản qua điện thoại hoặc tin nhắn không?", "YES", "VERIFY_REMOTE_GUIDANCE"),
-    BankQuestion("G2", "Người nhận có dặn bạn giữ bí mật, không kể với người thân không?", "YES", "VERIFY_SECRECY"),
-    BankQuestion("G3", "Bạn có được yêu cầu chuyển gấp, nếu không sẽ bị phạt hoặc mất cơ hội không?", "YES", "VERIFY_URGENCY"),
+    StoryPrompt("G1", "Có ai đang hướng dẫn bạn chuyển khoản qua điện thoại hoặc tin nhắn không?"),
+    StoryPrompt("G2", "Người nhận có dặn bạn giữ bí mật, không kể với người thân không?"),
+    StoryPrompt("G3", "Bạn có được yêu cầu chuyển gấp, nếu không sẽ bị phạt hoặc mất cơ hội không?"),
 )
 
-# Keyed by Purpose value. Order matters: the first two are the default pick (Spec 6.2 step 3).
-BY_PURPOSE: dict[str, tuple[BankQuestion, ...]] = {
+# Keyed by Purpose value, in Spec 6.1 order.
+BY_PURPOSE: dict[str, tuple[StoryPrompt, ...]] = {
     "GOODS": (
-        BankQuestion("GD1", "Bạn đã nhận hàng hoặc kiểm tra được hàng trước khi trả tiền chưa?", "NO", "VERIFY_UNSEEN_GOODS"),
-        BankQuestion("GD2", "Người bán có yêu cầu chuyển vào tài khoản cá nhân khác tên cửa hàng không?", "YES", "VERIFY_NAME_MISMATCH"),
+        StoryPrompt("GD1", "Bạn đã nhận hàng hoặc kiểm tra được hàng trước khi trả tiền chưa?"),
+        StoryPrompt("GD2", "Bạn biết người bán qua đâu, đã mua của họ lần nào chưa?"),
     ),
     "FAMILY": (
-        BankQuestion("FM1", "Bạn đã gọi điện hoặc gọi video trực tiếp cho người thân để xác nhận chưa?", "NO", "VERIFY_UNCONFIRMED_RELATIVE"),
-        BankQuestion("FM2", "Người thân nhắn bằng tài khoản mới hoặc số điện thoại lạ phải không?", "YES", "VERIFY_NEW_CONTACT_CHANNEL"),
+        StoryPrompt("FM1", "Bạn đã gọi điện hoặc gọi video trực tiếp cho người thân để xác nhận chưa?"),
+        StoryPrompt("FM2", "Người thân nhắn bằng tài khoản mới hoặc số điện thoại lạ phải không?"),
     ),
     "DEPOSIT_SERVICE": (
-        BankQuestion("DS1", "Bạn đã xem trực tiếp nơi ở, sản phẩm hoặc gặp người cung cấp dịch vụ chưa?", "NO", "VERIFY_UNSEEN_SERVICE"),
-        BankQuestion("DS2", "Bạn có hợp đồng hoặc giấy tờ ghi rõ khoản đặt cọc không?", "NO", "VERIFY_NO_CONTRACT"),
+        StoryPrompt("DS1", "Bạn đã xem trực tiếp nơi ở, sản phẩm hoặc gặp người cung cấp dịch vụ chưa?"),
+        StoryPrompt("DS2", "Bạn có hợp đồng hoặc giấy tờ ghi rõ khoản đặt cọc không?"),
     ),
     "INVESTMENT": (
-        BankQuestion("IV1", "Bạn có được hứa lợi nhuận cao hoặc cam kết không lỗ không?", "YES", "VERIFY_GUARANTEED_PROFIT"),
-        BankQuestion("IV2", "Bạn biết đến cơ hội này qua nhóm chat hoặc người lạ trên mạng phải không?", "YES", "VERIFY_STRANGER_REFERRAL"),
+        StoryPrompt("IV1", "Bạn được hứa lợi nhuận bao nhiêu, có cam kết không lỗ không?"),
+        StoryPrompt("IV2", "Bạn biết đến cơ hội này qua nhóm chat hoặc người lạ trên mạng phải không?"),
     ),
     "GOVERNMENT": (
-        BankQuestion("GV1", "Có người tự xưng công an, tòa án, ngân hàng hoặc cơ quan thuế yêu cầu bạn chuyển tiền không?", "YES", "VERIFY_AUTHORITY_REQUEST"),
-        BankQuestion("GV2", "Bạn được yêu cầu chuyển vào tài khoản để \"tạm giữ\" hoặc \"xác minh\" không?", "YES", "VERIFY_SAFE_ACCOUNT"),
+        StoryPrompt("GV1", "Ai yêu cầu bạn chuyển tiền, họ liên hệ với bạn bằng cách nào?"),
+        StoryPrompt("GV2", "Bạn được yêu cầu chuyển vào tài khoản để \"tạm giữ\" hoặc \"xác minh\" không?"),
     ),
     "ONLINE_JOB": (
-        BankQuestion("OJ1", "Bạn có phải nạp tiền trước để nhận nhiệm vụ hoặc hoa hồng không?", "YES", "VERIFY_UPFRONT_PAYMENT"),
-        BankQuestion("OJ2", "Bạn được hứa trả lại tiền gốc kèm tiền thưởng sau khi hoàn thành nhiệm vụ phải không?", "YES", "VERIFY_TASK_REFUND_PROMISE"),
+        StoryPrompt("OJ1", "Bạn có phải nạp tiền trước để nhận nhiệm vụ hoặc hoa hồng không?"),
+        StoryPrompt("OJ2", "Bạn được hứa trả lại tiền gốc kèm tiền thưởng sau khi làm nhiệm vụ phải không?"),
     ),
-    "OTHER": (),  # general questions only
-}
-
-BY_ID: dict[str, BankQuestion] = {q.id: q for q in GENERAL} | {
-    q.id: q for questions in BY_PURPOSE.values() for q in questions
+    "OTHER": (),  # general prompts only
 }
 
 
-def candidates(purpose: str) -> tuple[BankQuestion, ...]:
-    """Spec 6.2 step 1: the purpose's questions first, then the general ones."""
-    return BY_PURPOSE[purpose] + GENERAL
-
-
-def default_pick(purpose: str) -> tuple[BankQuestion, BankQuestion]:
-    """Spec 6.2 step 3: first two of the purpose; OTHER uses G1, G2."""
-    first, second = candidates(purpose)[:2]
-    return first, second
+def prompts_for(purpose: str) -> tuple[StoryPrompt, ...]:
+    """Spec 6.1: the purpose's prompts first, then the general ones, at most 4."""
+    return (BY_PURPOSE[purpose] + GENERAL)[:MAX_PROMPTS]

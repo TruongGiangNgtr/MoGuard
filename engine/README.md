@@ -2,21 +2,21 @@
 
 Dịch vụ Python + FastAPI, stateless, không truy cập database. Chỉ backend gọi được, qua header `X-Internal-Key`. Hợp đồng API: [API Contract mục 5](../docs/03-api-contract.md#5-api-nội-bộ-risk-engine). Thuật toán: [Risk Engine Spec](../docs/06-risk-engine-spec.md).
 
-> **Trạng thái: scaffold (v0.0.1).** Cả 7 endpoint đúng schema và kiểm tra dữ liệu đầu vào. `/verify/questions` và `/verify/evaluate` đã chạy theo luật của Spec mục 6. `/score`, `/thresholds/suggest` và `/chat/analyze` vẫn là **placeholder**, xem mục "Hành vi placeholder".
+> **Trạng thái: v0.2.0.** AI xác minh bằng câu chuyện (`/verify/prompts`, `/verify/analyze`) và `/chat/analyze` chạy theo Spec mục 6 và 8. `/score` và `/thresholds/suggest` vẫn là **placeholder**, xem mục "Hành vi placeholder".
 
 ## Endpoint
 
-Tất cả dùng tiền tố `/internal/v1` và đều cần `X-Internal-Key`, kể cả `/health` (API Contract mục 1).
+Tiền tố `/internal/v1`. Mọi endpoint cần `X-Internal-Key`, trừ `/health` (DEC-36).
 
-| Method | Path | Timeout phía backend |
-| --- | --- | --- |
-| GET | `/health` | 2 giây |
-| POST | `/score` | 2 giây |
-| POST | `/thresholds/suggest` | 2 giây |
-| POST | `/chat/analyze` | 15 giây |
-| POST | `/verify/questions` | 8 giây |
-| POST | `/verify/evaluate` | 8 giây |
-| GET | `/evaluation` | 2 giây |
+| Method | Path | Timeout phía backend | Gọi LLM |
+| --- | --- | --- | --- |
+| GET | `/health` | 2 giây | Không |
+| POST | `/score` | 2 giây | Không |
+| POST | `/thresholds/suggest` | 2 giây | Không |
+| POST | `/chat/analyze` | 15 giây | Có |
+| POST | `/verify/prompts` | 2 giây | Không |
+| POST | `/verify/analyze` | 15 giây | Có (một lần) |
+| GET | `/evaluation` | 2 giây | Không |
 
 Lỗi trả về theo định dạng chung `{ "error": { "code", "message", "details" } }`:
 
@@ -25,6 +25,7 @@ Lỗi trả về theo định dạng chung `{ "error": { "code", "message", "det
 | 400 | `VALIDATION_ERROR` | Sai schema; `details.fields` liệt kê trường lỗi (không lặp lại nội dung đã gửi) |
 | 401 | `UNAUTHORIZED` | Thiếu hoặc sai `X-Internal-Key` |
 | 404 | `NOT_FOUND` | Sai đường dẫn |
+| 502 | `LLM_UNAVAILABLE` | Chỉ `/chat/analyze`, `/verify/analyze`: chưa có key, LLM lỗi, từ chối (`refusal`), sai schema, hoặc quá 12 giây. Backend coi như `UNCERTAIN` (BR-38) hoặc `chat_checks.status = FAILED` |
 | 500 | `INTERNAL_ERROR` | Lỗi trong engine; backend áp dụng BR-28 như khi quá thời gian chờ |
 
 ## Biến môi trường
@@ -34,13 +35,13 @@ Theo [Spec mục 10](../docs/06-risk-engine-spec.md#10-vận-hành). Mẫu tên 
 | Biến | Bắt buộc | Mặc định | Ghi chú |
 | --- | --- | --- | --- |
 | `INTERNAL_KEY` | Có | – | Trùng giá trị `INTERNAL_KEY` của backend. Thiếu thì engine không khởi động |
-| `LLM_PROVIDER` | Không | `mock` | Bản scaffold chỉ có `mock` (không gọi mạng, không tốn phí) |
-| `LLM_MODEL` | Không | – | Dùng khi có LLM thật (SRS OPEN-06) |
-| `LLM_API_KEY` | Không | – | Dùng khi có LLM thật |
+| `LLM_PROVIDER` | Không | – | `anthropic` để bật LLM thật |
+| `LLM_MODEL` | Không | `claude-haiku-5-5` | DEC-31 |
+| `LLM_API_KEY` | Không | – | Chỉ đặt trên Render (Spec 10.1). Thiếu thì engine vẫn chạy, hai endpoint LLM trả 502, `/health` báo `llmProvider = none` |
 | `PORT` | Không | `8000` | Render tự đặt |
 | `ENGINE_DOCS_ENABLED` | Không | tắt | `true` thì bật Swagger tại `/docs`; chỉ dùng khi chạy local |
 
-File kết quả tập test cố định ở `engine/evaluation/result.json` (Spec mục 9.2).
+Cấu hình LLM cố định trong code (`app/config.py`): `effort = low` (P-16), timeout 12 giây, không retry, structured outputs qua `output_config.format`, không truyền `temperature`.
 
 ## Chạy local
 
@@ -53,17 +54,26 @@ $env:INTERNAL_KEY = "dev-key"; $env:ENGINE_DOCS_ENABLED = "true"
 .venv\Scripts\uvicorn app.main:create_app --factory --reload --port 8000 --no-access-log
 ```
 
-Swagger: http://localhost:8000/docs. Bấm **Authorize**, nhập khóa (ví dụ `dev-key`) để Swagger gửi kèm `X-Internal-Key`. Thử nhanh:
+Swagger: http://localhost:8000/docs. Bấm **Authorize**, nhập khóa (ví dụ `dev-key`) để Swagger gửi kèm `X-Internal-Key`.
 
-```powershell
-curl.exe -H "X-Internal-Key: dev-key" http://localhost:8000/internal/v1/health
-```
-
-Chạy test tự động:
+Chạy test tự động (dùng LLM giả lập, không gọi mạng, không tốn phí):
 
 ```powershell
 .venv\Scripts\python -m pytest
 ```
+
+## Script
+
+Chạy từ thư mục `engine`.
+
+| Lệnh | Việc | Tốn phí |
+| --- | --- | --- |
+| `.venv\Scripts\python -m scripts.llm_smoke_test` | Gọi `/verify/analyze` thật một lần với câu chuyện S4, in kết luận và số token. Chỉ chạy khi có `LLM_API_KEY` | Một lần gọi Haiku |
+| `.venv\Scripts\python -m scripts.evaluate_ai_verdict --fake` | Chạy thử số đo `aiVerdict` với câu trả lời cố định, ghi `evaluation/ai_verdict_fake_result.json` (không commit) | Không |
+| `.venv\Scripts\python -m scripts.evaluate_ai_verdict --yes` | Số đo `aiVerdict` thật trên tập test (Spec 9.2): mỗi câu chuyện gọi 2 lần, có và không có hồ sơ. Ghi file chạy vào `evaluation/runs/` và gộp vào `evaluation/result.json` | Có, 2 lần gọi mỗi câu chuyện |
+| `.venv\Scripts\python -m scripts.evaluate_ai_verdict --from-run <file>` | Tính lại số đo từ file chạy đã ghi, không gọi LLM | Không |
+
+Báo nhóm trước khi chạy bất kỳ lệnh nào tốn phí (Spec 10).
 
 ## Deploy (cho Backend)
 
@@ -80,29 +90,20 @@ docker run -p 8000:8000 -e INTERNAL_KEY=dev-key moguard-engine
 - Start command: `uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT --no-server-header --no-access-log`
 - Python 3.12 (đặt `PYTHON_VERSION=3.12.10` trên Render)
 
-Cả hai cách đều cần đặt `INTERNAL_KEY` trong phần biến môi trường của nền tảng.
+Cả hai cách đều cần đặt `INTERNAL_KEY`. Kết nối LLM làm theo [Spec 10.1](../docs/06-risk-engine-spec.md#101-kết-nối-llm-và-đặt-hạn-mức).
 
-**Health check:** `/internal/v1/health` cần `X-Internal-Key` đúng như API Contract mục 1. Spec mục 1 lại ghi miễn khóa cho `/health`; vì API Contract được ưu tiên hơn Spec nên engine đang theo API Contract. Nếu nhóm đổi API Contract, chỉ cần thêm `/internal/v1/health` vào `exempt_paths` trong `app/main.py`.
+## Hành vi placeholder (sẽ thay ở phase sau)
 
-## Hành vi placeholder (sẽ thay ở các phase sau)
-
-| Endpoint | Bản scaffold trả về |
+| Endpoint | Hiện trả về |
 | --- | --- |
 | `/score` | `ALLOW`; chỉ phân biệt `NEW` / `PREVIOUS` (chưa áp luật quen thuộc Spec 5.2). Có `chatSignals` thì `WARN` + `redWarning = true` |
 | `/thresholds/suggest` | Cố định 5.000.000đ / 15.000.000đ; `source = DEFAULT` nếu không có lịch sử, ngược lại `AI`; `personalWeight = 0` |
-| `/chat/analyze` | Chữ: dò từ khóa (mock LLM). Ảnh: luôn không có dấu hiệu |
-| `/evaluation` | Chưa có `evaluation/result.json` thì trả số 0, `testCases = 0`, `generatedAt = null` |
-
-Đã theo Spec:
-
-| Endpoint | Hành vi |
-| --- | --- |
-| `/verify/questions` | Ngân hàng câu hỏi Spec 6.1, id dạng `OJ1`, `G1`. Chưa có LLM nên luôn dùng thứ tự mặc định (Spec 6.2 bước 3): 2 câu đầu của mục đích; `OTHER` dùng `G1`, `G2` |
-| `/verify/evaluate` | Luật E1–E4 (Spec 6.3). Câu hỏi có id ngoài ngân hàng → `400 VALIDATION_ERROR` |
+| `/evaluation` | Chưa có `evaluation/result.json` thì `testCases = 0`, `generatedAt` và mọi số đo là `null` |
 
 ## Quyền riêng tư
 
-- Không lưu ảnh hay đoạn chat; không ghi nội dung request vào log.
-- Mỗi request ghi một dòng log: `requestId`, endpoint, mã kết quả, thời gian xử lý (Spec mục 1). Chạy uvicorn với `--no-access-log` để log không có IP.
-- Lỗi kiểm tra dữ liệu không lặp lại nội dung đã gửi (BR-34).
+- Không lưu câu chuyện, ảnh hay đoạn chat; không ghi nội dung request vào log (BR-34).
+- Mỗi request ghi một dòng log: `requestId`, endpoint, mã kết quả, thời gian xử lý, và số token nếu có gọi LLM. Chạy uvicorn với `--no-access-log` để log không có IP.
+- Hồ sơ hành vi gửi cho LLM chỉ là số thống kê, không có họ tên, số điện thoại hay số tài khoản (Spec 6.2).
+- Lỗi kiểm tra dữ liệu không lặp lại nội dung đã gửi.
 - Trường thừa như `scenarioTag` bị bỏ qua, không bao giờ được dùng làm input.
