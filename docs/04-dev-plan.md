@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | 0 | Nền tảng, database và deploy | Sáng 30/11 | Xong (30/11) |
 | 1 | Tài khoản, ví, dữ liệu persona; deploy Risk Engine | Chiều 30/11 | Đang làm (backend xong, còn web, `data/`, Risk Engine) |
-| 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Chưa làm |
+| 2 | Chuyển tiền ALLOW / WARN | Tối 30/11 (M1) | Đang làm (backend xong, còn web, `data/`) |
 | 3 | Người thân và bật chế độ an toàn | Sáng 01/12 | Chưa làm |
 | 4 | Người thân xác nhận giao dịch | Trưa 01/12 | Chưa làm |
 | 5 | Thông báo trong app | Chiều 01/12 | Chưa làm |
@@ -99,6 +99,23 @@ Chưa xong:
 **Xong khi:** kịch bản 1, 2 (LAN → KHANG) và 6 (TU) chạy đúng với mock. Đây cũng là mốc M1: cả 3 service và database đã deploy, đăng nhập persona và mở được màn hình chuyển tiền trên bản online.
 
 **Đã chốt (30/11):** preview áp dụng BR-28 giống đánh giá chốt, gồm cả nhánh `GUARDIAN_REQUIRED` (DEC-27).
+
+**Tiến độ (30/11):**
+
+Đã xong (backend):
+
+- 7 endpoint: `POST /v1/transfer-sessions`, `.../preview`, `.../submit`, `POST /v1/transactions/{id}/proceed`, `.../confirm`, `.../cancel`, `GET /v1/transactions/{id}` (code ở `Features/Transfers`).
+- Đánh giá dùng chung cho preview và submit (`TransferService`): gọi Risk Engine, lưu `assessments` (`FINAL` hoặc `FALLBACK`); engine lỗi hoặc quá 2 giây thì áp BR-28, kể cả nhánh `GUARDIAN_REQUIRED` (DEC-27); lớp nền luôn chỉ `ALLOW` hoặc `WARN` (BR-01).
+- `confirm`: bắt buộc header `Idempotency-Key`; kiểm PIN; khóa dòng người gửi (`SELECT ... FOR UPDATE`) trong một database transaction; kiểm số dư; gửi lại giao dịch đã `COMPLETED` trả kết quả cũ và không trừ thêm. Đã chạy thật trên Supabase.
+- Mock Risk Engine theo Risk Engine Spec 5.2 đến 5.5 (mức quen thuộc, số tiền cộng dồn, ma trận, từ khóa nội dung), ngưỡng lấy từ `protection_settings`. `HttpRiskEngineClient` đã có `ScoreAsync` gọi `/internal/v1/score` để dùng khi có `RISK_ENGINE_URL`.
+- 25 test tự động (in-memory) cho ALLOW, WARN, AI_VERIFY, GUARDIAN_REQUIRED, quen thuộc, engine lỗi, sai PIN, gửi lại `confirm`, thiếu số dư.
+
+Chưa xong:
+
+- Màn hình web: chuyển tiền (preview debounce 500 ms), thẻ WARN, nhập PIN.
+- Kịch bản 1, 2 (LAN → KHANG) và 6 (TU) chưa kiểm được đúng số liệu: cần lịch sử 6 tháng và ngưỡng của persona từ `data/` của Triển. Với ngưỡng mặc định theo tuổi, kịch bản 6 (TU → nhà cung cấp mới 5 triệu) ra `WARN` thay vì `ALLOW`.
+- `GUARDIAN_REQUIRED` và `AI_VERIFY` mới dừng ở trạng thái `GUARDIAN_PENDING` và `VERIFYING`: chưa tạo `guardian_requests` (Phase 4) và chưa có AI xác minh (Phase 6); hiện chỉ hủy được.
+- Chưa nối Risk Engine thật (cần `RISK_ENGINE_URL`).
 
 ## Phase 3 – Người thân và bật chế độ an toàn
 
