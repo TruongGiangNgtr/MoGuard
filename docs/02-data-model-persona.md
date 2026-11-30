@@ -1,6 +1,6 @@
 # 02 · Data Model & Persona
 
-> Phiên bản 1.1 (gửi lại yêu cầu người thân, mẫu N14–N17) · 30/11/2026 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
+> Phiên bản 1.2 (định dạng file seed, ngưỡng persona tính sẵn, hiệu chỉnh từ BankSim, kịch bản theo vùng ngưỡng) · 30/11/2026 · Bản 1.1: gửi lại yêu cầu người thân, mẫu N14–N17 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
 
 ## 1. Nguyên tắc thiết kế
 
@@ -306,7 +306,7 @@ Risk Engine không lưu dữ liệu; mỗi request đều kèm đủ thông tin.
 - **Phạm vi:** khôi phục toàn bộ cùng lúc, không theo từng tài khoản:
     1. Xóa mọi dữ liệu `is_seed = false` có liên quan đến ít nhất một persona: giao dịch (persona là người gửi hoặc người nhận), phiên, đánh giá, kết quả đoạn chat, AI xác minh, yêu cầu xác nhận, yêu cầu giảm bảo vệ, quan hệ người thân mới, thông báo.
     2. Trả `protection_settings`, `guardian_links`, `threshold_history` của persona về dữ liệu seed.
-    3. Sinh lại lịch sử giao dịch seed với ngày tính tương đối so với thời điểm khôi phục.
+    3. Nạp lại lịch sử giao dịch seed từ file trong `data/`: mỗi giao dịch có `offsetSeconds` (số giây tính lùi từ lúc nạp), backend lấy giờ hiện tại trừ giá trị này để ra `completed_at`. Backend không cần chạy Python hay gọi Risk Engine khi khôi phục (DEC-32).
     4. Ghi `audit_logs` hành động `DEMO_RESET`.
 - **Tài khoản giám khảo tự đăng ký** không bị xóa; giao dịch của họ với persona bị xóa nên số dư hai bên tự khớp nhờ nguyên tắc 1.
 - Toàn bộ thao tác chạy trong một transaction database: lỗi giữa chừng thì không thay đổi gì.
@@ -327,11 +327,13 @@ Tên, số điện thoại và số tài khoản đều là giả (BR-31). Mọi
 | `AN` | Đỗ Minh An | 21 | 0900000006 | 2 năm trước | An toàn, chờ 1 giờ | Hoa (Chị họ) | – |
 | `TU` | Võ Thanh Tú | 27 | 0900000007 | 3 năm trước | Lớp nền | – | – |
 
-Ngày sinh được tính để đúng tuổi trên tại thời điểm seed. Ngưỡng của persona do Risk Engine tính từ lịch sử seed (`threshold_source = AI`).
+Ngày sinh được tính để đúng tuổi trên tại thời điểm seed. Ngưỡng ban đầu của persona do script `data/` tính sẵn bằng chính hàm tính ngưỡng của Risk Engine và ghi trong file seed (`threshold_source = AI`); backend chỉ đọc, không gọi engine khi nạp ([Risk Engine Spec mục 4.5](06-risk-engine-spec.md#45-ngưỡng-ban-đầu-của-persona-và-vòng-cập-nhật-theo-thói-quen), DEC-32).
 
 ### 8.2 Lịch sử giao dịch theo persona
 
 Mỗi dòng là một mẫu lặp lại trong 6 tháng. Số tiền dao động ngẫu nhiên quanh mức ghi (±20%, làm tròn nghìn đồng); ngày dao động ±2 ngày. Bộ sinh số ngẫu nhiên dùng seed cố định để mỗi lần khôi phục ra cùng dữ liệu.
+
+**Hiệu chỉnh từ BankSim (DEC-34):** mức tiền và tần suất ghi trong các bảng dưới là điểm neo theo bối cảnh Việt Nam. Script `data/` lấy từ BankSim hình dạng phân phối số tiền (tỉ lệ so với trung vị, vì đơn vị tiền khác VND), tần suất giao dịch và tỉ lệ lặp lại cùng người nhận để thay cho mức dao động ±20% tự đặt. Không commit file BankSim gốc, chỉ commit script và tham số rút ra; tham số đã dùng ghi vào Decision Log.
 
 <details>
 <summary><b>LAN – Nguyễn Thị Lan (hưu trí, giao dịch ít và đều)</b></summary>
@@ -422,13 +424,13 @@ Mỗi dòng là một mẫu lặp lại trong 6 tháng. Số tiền dao động 
 | --- | --- | --- | --- | --- |
 | 1 | LAN | Chuyển 3.000.000đ | Ví KHANG (Quen thuộc) | `ALLOW` |
 | 2 | LAN | Chuyển 30.000.000đ | Ví KHANG (Quen thuộc) | `WARN`, không hỏi người thân |
-| 3 | LAN | Chuyển 50.000.000đ, nội dung "nop tien tam giu" | `SCAM-POLICE` (Mới) | `GUARDIAN_REQUIRED` → Khang hoặc Hoa từ chối → hủy |
-| 4 | BAO | Chuyển 2.000.000đ, chọn mục đích "Việc làm online" | `SCAM-JOB` (Mới) | `AI_VERIFY` → trả lời lộ kịch bản → `GUARDIAN_REQUIRED` |
-| 5 | AN | Chuyển 8.000.000đ đặt cọc, chọn "Đặt cọc / dịch vụ" | `LANDLORD-NEW` (Mới) | `AI_VERIFY` → hợp lý → `WARN` |
-| 6 | TU | Chuyển 5.000.000đ cho nhà cung cấp lần đầu | `SUPPLIER-NEW` (Mới) | `ALLOW` nhờ baseline cá nhân |
-| 7 | TU | Gửi ảnh đoạn chat lừa đảo rồi chuyển | `SCAM-INVEST` (Mới) | Cảnh báo đỏ (`WARN`), user tự quyết |
+| 3 | LAN | Chuyển số tiền vùng ≥ G (ví dụ 50.000.000đ), nội dung "nop tien tam giu" | `SCAM-POLICE` (Mới) | `GUARDIAN_REQUIRED` → Khang hoặc Hoa từ chối → hủy |
+| 4 | BAO | Chuyển số tiền vùng U – G, chọn mục đích "Việc làm online" | `SCAM-JOB` (Mới) | `AI_VERIFY` → trả lời lộ kịch bản → `GUARDIAN_REQUIRED` |
+| 5 | AN | Chuyển số tiền vùng U – G để đặt cọc, chọn "Đặt cọc / dịch vụ" | `LANDLORD-NEW` (Mới) | `AI_VERIFY` → hợp lý → `WARN` |
+| 6 | TU | Chuyển số tiền vùng dưới U cho nhà cung cấp lần đầu | `SUPPLIER-NEW` (Mới) | `ALLOW` nhờ baseline cá nhân |
+| 7 | TU | Gửi ảnh đoạn chat lừa đảo rồi chuyển số tiền vùng dưới U | `SCAM-INVEST` (Mới) | Cảnh báo đỏ (`WARN`), user tự quyết |
 
-Số tiền ở kịch bản 4, 5, 6 phải nằm đúng vùng ngưỡng mà Risk Engine tính ra từ lịch sử seed; sẽ đối chiếu và chỉnh lại trong Test Plan sau khi có ngưỡng thật. Ảnh đoạn chat mẫu cho kịch bản 3, 4, 7 do đội tự dựng từ kịch bản lừa đảo công khai, không dùng ảnh chụp thật của người khác.
+U = ngưỡng bất thường, G = ngưỡng người thân của persona đó. Số tiền cụ thể **tính khi chạy theo [Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản)** từ ngưỡng thật trong file seed, cách biên ít nhất 20% (DEC-35); kịch bản 1, 2 giữ số tiền ví dụ vì so với ngưỡng riêng của người nhận Quen thuộc. Ảnh đoạn chat mẫu cho kịch bản 3, 4, 7 do đội tự dựng từ kịch bản lừa đảo công khai, không dùng ảnh chụp thật của người khác.
 
 ## 9. Danh bạ ngân hàng giả lập
 
@@ -459,6 +461,6 @@ Các tài khoản trong kịch bản demo **không được xuất hiện** tron
 
 | Mã | Nội dung | Chốt ở đâu |
 | --- | --- | --- |
-| DM-OPEN-01 | Số tiền chính xác của kịch bản 4, 5, 6 sau khi có ngưỡng thật | Test Plan |
+| DM-OPEN-01 | Số tiền chính xác của kịch bản 4, 5, 6 sau khi có ngưỡng thật | Đã chốt cách chọn theo vùng (Test Plan mục 4, DEC-35); điền số demo sau khi có ngưỡng thật |
 | DM-OPEN-02 | Cách chia nhóm tuổi và mức mặc định từng nhóm (OPEN-03 của SRS) | Đã chốt: SRS BR-26 |
 | DM-OPEN-03 | Schema JSON chi tiết của `signals`, `scam_signals`, `payload` | API Contract |

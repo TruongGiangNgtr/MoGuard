@@ -1,6 +1,6 @@
 # 03 · API Contract
 
-> Phiên bản 1.1 (gửi lại yêu cầu người thân, `REQUEST_EXPIRED`, xem trước theo BR-28) · 30/11/2026 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md) và [02 · Data Model & Persona](02-data-model-persona.md). Đây là "hợp đồng" giữa frontend, backend và Risk Engine: mỗi bên code theo tài liệu này và có thể dùng dữ liệu giả (mock) trong lúc phần kia chưa xong. Thay đổi hợp đồng phải báo cả nhóm và tăng phiên bản.
+> Phiên bản 1.2 (`/internal/v1/health` không cần khóa, ví dụ id câu hỏi theo ngân hàng câu hỏi) · 30/11/2026 · Bản 1.1: gửi lại yêu cầu người thân, `REQUEST_EXPIRED`, xem trước theo BR-28 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md) và [02 · Data Model & Persona](02-data-model-persona.md). Đây là "hợp đồng" giữa frontend, backend và Risk Engine: mỗi bên code theo tài liệu này và có thể dùng dữ liệu giả (mock) trong lúc phần kia chưa xong. Thay đổi hợp đồng phải báo cả nhóm và tăng phiên bản.
 
 ## 1. Quy ước chung
 
@@ -14,7 +14,7 @@
 | Id | Chuỗi UUID |
 | Xác thực user | `Authorization: Bearer <JWT>`; JWT hết hạn sau 24 giờ |
 | Xác thực quản trị | Header `X-Admin-Key` (chỉ cho khôi phục dữ liệu demo) |
-| Xác thực nội bộ | Header `X-Internal-Key`; Risk Engine từ chối mọi request thiếu hoặc sai khóa |
+| Xác thực nội bộ | Header `X-Internal-Key`; Risk Engine từ chối mọi request thiếu hoặc sai khóa, trừ `GET /internal/v1/health` (để UptimeRobot gọi được, DEC-36) |
 | Chống trừ tiền hai lần | Các endpoint làm tiền đi nhận header `Idempotency-Key` (UUID do frontend sinh); gửi lại cùng khóa thì trả lại kết quả cũ |
 | Khóa bí mật | JWT secret, `X-Admin-Key`, `X-Internal-Key`, khóa LLM đều nằm trong biến môi trường, không commit vào repo |
 
@@ -335,8 +335,8 @@ Xử lý của backend:
 // 200 Response
 {
   "questions": [
-    { "id": "q1", "text": "Bạn có phải nạp tiền trước để nhận nhiệm vụ hoặc hoa hồng không?" },
-    { "id": "q2", "text": "Có ai đang hướng dẫn bạn chuyển tiền qua điện thoại hoặc tin nhắn không?" }
+    { "id": "OJ1", "text": "Bạn có phải nạp tiền trước để nhận nhiệm vụ hoặc hoa hồng không?" },
+    { "id": "G1", "text": "Có ai đang hướng dẫn bạn chuyển khoản qua điện thoại hoặc tin nhắn không?" }
   ]
 }
 ```
@@ -347,7 +347,7 @@ Mỗi câu trả lời dạng **Có / Không** để người lớn tuổi trả
 
 ```jsonc
 // Request
-{ "answers": [ { "id": "q1", "value": "YES" }, { "id": "q2", "value": "YES" } ] }
+{ "answers": [ { "id": "OJ1", "value": "YES" }, { "id": "G1", "value": "YES" } ] }
 // 200 Response
 {
   "outcome": "GUARDIAN_REQUIRED",
@@ -509,7 +509,7 @@ Risk Engine chứa bộ luật quyết định (ma trận SRS mục 5) và trả
 | `POST /internal/v1/verify/questions` | Sinh 2 câu hỏi theo mục đích | 8 giây |
 | `POST /internal/v1/verify/evaluate` | Chấm câu trả lời | 8 giây |
 | `GET /internal/v1/evaluation` | Kết quả đánh giá tập test | 2 giây |
-| `GET /internal/v1/health` | Kiểm tra engine còn sống | 2 giây |
+| `GET /internal/v1/health` | Kiểm tra engine còn sống; **không cần** `X-Internal-Key`; response chỉ gồm `status`, `engineVersion`, `llmProvider` | 2 giây |
 
 ### 5.1 `POST /internal/v1/score`
 
@@ -579,8 +579,10 @@ Engine không lưu ảnh, không ghi ảnh vào log. `quote` tối đa 120 ký t
 // Request
 { "purpose": "ONLINE_JOB", "familiarity": "NEW", "amount": 2000000, "signals": [ "…" ], "chatSignals": [] }
 // Response
-{ "questions": [ { "id": "q1", "text": "…" }, { "id": "q2", "text": "…" } ] }
+{ "questions": [ { "id": "OJ1", "text": "…" }, { "id": "OJ2", "text": "…" } ] }
 ```
+
+`id` là mã câu hỏi trong ngân hàng câu hỏi ([Risk Engine Spec mục 6.1](06-risk-engine-spec.md#61-ngân-hàng-câu-hỏi)). Backend lưu và gửi lại nguyên `id`; `/verify/evaluate` trả `400 VALIDATION_ERROR` nếu nhận `id` không có trong ngân hàng câu hỏi.
 
 ### 5.5 `POST /internal/v1/verify/evaluate`
 
@@ -588,8 +590,8 @@ Engine không lưu ảnh, không ghi ảnh vào log. `quote` tối đa 120 ký t
 // Request
 {
   "purpose": "ONLINE_JOB",
-  "questions": [ { "id": "q1", "text": "…" }, { "id": "q2", "text": "…" } ],
-  "answers": [ { "id": "q1", "value": "YES" }, { "id": "q2", "value": "YES" } ],
+  "questions": [ { "id": "OJ1", "text": "…" }, { "id": "OJ2", "text": "…" } ],
+  "answers": [ { "id": "OJ1", "value": "YES" }, { "id": "OJ2", "value": "YES" } ],
   "score": { "decision": "AI_VERIFY", "familiarity": "NEW", "signals": [ "…" ] },
   "chatSignals": []
 }

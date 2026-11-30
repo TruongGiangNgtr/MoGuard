@@ -401,7 +401,7 @@ API công khai do backend `ASP.NET Core` cung cấp (tiền tố `/v1`, kèm Swa
 | Chuyển 30 triệu cho con (cao bất thường) | Bà Lan | Chỉ WARN, không làm phiền người thân |
 | Giả công an: 50 triệu vào tài khoản "tạm giữ" | Bà Lan | CẦN NGƯỜI THÂN; Khang và Hoa nhận yêu cầu, Khang từ chối → hủy |
 | Việc làm online: nạp tiền nhận nhiệm vụ | Bảo, sinh viên, đã bật chế độ | AI XÁC MINH → phát hiện kịch bản → CẦN NGƯỜI THÂN |
-| Đặt cọc thuê phòng (số tiền chờ hiệu chỉnh, đề xuất 6 triệu), có hợp đồng | An, 21 tuổi, đã bật chế độ | AI XÁC MINH → hợp lý → WARN |
+| Đặt cọc thuê phòng (số tiền tính khi chạy theo [Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản)), có hợp đồng | An, 21 tuổi, đã bật chế độ | AI XÁC MINH → hợp lý → WARN |
 | Hay chuyển cho nhiều tài khoản lạ | Tú, chỉ có lớp nền | ALLOW nhờ baseline cá nhân |
 | Gửi ảnh chat lừa đảo khi chưa bật chế độ | Tú | Cảnh báo đỏ, user tự quyết |
 
@@ -431,7 +431,7 @@ Trade-off cần nói rõ: can thiệp quá nhiều thì user bỏ qua; quá ít 
 | Phần | Công nghệ |
 | --- | --- |
 | Backend, ví giả lập | `ASP.NET Core` Web API + PostgreSQL (Supabase) |
-| Risk Engine | Python + FastAPI (pandas/NumPy cho hành vi, một LLM multimodal cho đoạn chat và AI xác minh) |
+| Risk Engine | Python + FastAPI (pandas/NumPy cho hành vi, Claude Haiku 5.5 qua Anthropic API cho đoạn chat và AI xác minh) |
 | Frontend | React + TypeScript + Vite trên Vercel |
 | Hosting (đã chốt 29/11/2026, chỉ dùng gói free) | Frontend: Vercel. Backend: Render free (tài khoản 1). Risk Engine: Render free (tài khoản 2, tách riêng để mỗi service có hạn mức 750 giờ/tháng). Database: Supabase free. UptimeRobot gọi health check backend và Risk Engine mỗi 5 phút để Render không cho service ngủ (Render free ngủ sau 15 phút không có traffic) |
 
@@ -482,5 +482,5 @@ Phân công chi tiết, đầu ra, tiêu chí nghiệm thu và mốc hạn nằm
 - [x] Tham số bộ luật: điều kiện "người nhận quen thuộc", phân vị cho từng ngưỡng, giá trị `k`, mức mặc định theo nhóm tuổi (SRS BR-03, BR-23, BR-26).
 - [x] API contract chi tiết giữa backend và Risk Engine ([03 · API Contract](03-api-contract.md) mục 5).
 - [x] Chọn hosting: đã chốt gói free (mục 14).
-- [ ] Chọn nhà cung cấp LLM, ước tính chi phí đến 11/12 ([Decision Log](08-decision-log.md) PEND-01).
+- [x] Chọn nhà cung cấp LLM: Claude Haiku 5.5, ước tính khoảng $1,5 đến 11/12 ([Decision Log](08-decision-log.md) DEC-31).
 - [ ] Phỏng vấn nhanh 5–10 người dùng ví điện tử, ưu tiên phụ huynh, để có trích dẫn thật cho slide.
