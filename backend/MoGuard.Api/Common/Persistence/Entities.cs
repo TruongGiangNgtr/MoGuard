@@ -130,10 +130,15 @@ public class Transaction : IdRow
         Status = "CANCELLED";
     }
 
+    public void EnsureConfirmable()
+    {
+        if (Status is not ("AWAITING_PIN" or "APPROVED")) throw InvalidState();
+    }
+
     // Money moves: after PIN, or after a guardian approval that is still valid (checked by the caller).
     public void Complete(DateTimeOffset now)
     {
-        if (Status is not ("AWAITING_PIN" or "APPROVED")) throw InvalidState();
+        EnsureConfirmable();
         CompletedVia = Status == "APPROVED" ? "GUARDIAN_APPROVAL" : "PIN";
         Status = "COMPLETED";
         CompletedAt = now;

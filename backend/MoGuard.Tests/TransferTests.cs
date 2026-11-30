@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.AspNetCore.Hosting;
 using MoGuard.Api.Common.Persistence;
+using MoGuard.Api.Common.Recipients;
 using MoGuard.Api.RiskEngine;
 
 namespace MoGuard.Tests;
@@ -231,5 +232,83 @@ public class EngineFallbackTests(FailingEngineApp app) : IClassFixture<FailingEn
         var (_, body) = await TransferTests.Submit(lan, "B:VCB:999901236789", 50_000_000);
         Assert.Equal("GUARDIAN_REQUIRED", body.GetProperty("decision").GetString());
         Assert.Equal("GUARDIAN_PENDING", body.GetProperty("status").GetString());
+    }
+}
+
+public class TransferReviewFixTests(TestApp app) : IClassFixture<TestApp>
+{
+    static Task<HttpResponseMessage> Confirm(HttpClient c, string id, string pin, Guid key)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, $"/v1/transactions/{id}/confirm") { Content = JsonContent.Create(new { pin }) };
+        req.Headers.Add("Idempotency-Key", key.ToString());
+        return c.SendAsync(req);
+    }
+
+    [Fact]
+    public async Task Confirm_replay_returns_the_balance_of_the_first_answer_even_after_later_transfers()
+    {
+        var tu = await TransferTests.As(app, "0900000007");
+        var (_, first) = await TransferTests.Submit(tu, "W:0900000002", 100_000);
+        var id = first.GetProperty("transactionId").GetString()!;
+        var key = Guid.NewGuid();
+        var answer = (await TransferTests.Json(await Confirm(tu, id, "111111", key))).GetProperty("balance").GetInt64();
+
+        var (_, second) = await TransferTests.Submit(tu, "W:0900000002", 50_000);
+        await Confirm(tu, second.GetProperty("transactionId").GetString()!, "111111", Guid.NewGuid());
+
+        var replay = (await TransferTests.Json(await Confirm(tu, id, "111111", key))).GetProperty("balance").GetInt64();
+        Assert.Equal(answer, replay);
+    }
+
+    [Fact]
+    public async Task Confirm_on_a_cancelled_transaction_is_invalid_state_even_with_a_wrong_pin()
+    {
+        var tu = await TransferTests.As(app, "0900000007");
+        var (_, body) = await TransferTests.Submit(tu, "W:0900000002", 100_000);
+        var id = body.GetProperty("transactionId").GetString()!;
+        await tu.PostAsync($"/v1/transactions/{id}/cancel", null);
+        var r = await Confirm(tu, id, "000000", Guid.NewGuid());
+        Assert.Equal(HttpStatusCode.Conflict, r.StatusCode);
+        Assert.Equal("INVALID_STATE", (await TransferTests.Json(r)).GetProperty("error").GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task Cancel_and_resubmit_withdraw_the_pending_guardian_request()
+    {
+        var lan = await TransferTests.As(app, "0900000001");
+        var (session, body) = await TransferTests.Submit(lan, "B:VCB:999901236789", 50_000_000);
+        Assert.Equal("GUARDIAN_PENDING", body.GetProperty("status").GetString());
+        var id = body.GetProperty("transactionId").GetGuid();
+        await app.WithDbAsync(async db =>
+        {
+            var uid = await db.Users.Where(u => u.Phone == "0900000001").Select(u => u.Id).FirstAsync();
+            db.GuardianRequests.Add(new GuardianRequest { TransactionId = id, ProtectedUserId = uid, WaitUntil = DateTimeOffset.UtcNow.AddMinutes(5), RemindAt = DateTimeOffset.UtcNow.AddMinutes(3) });
+            await db.SaveChangesAsync();
+        });
+
+        // Editing and pressing Transfer again in the same session replaces the attempt.
+        var again = await lan.PostAsJsonAsync($"/v1/transfer-sessions/{session}/submit", new { recipientKey = "W:0900000002", amount = 100_000 });
+        Assert.Equal(HttpStatusCode.Created, again.StatusCode);
+        await app.WithDbAsync(async db => Assert.Equal("WITHDRAWN", (await db.GuardianRequests.SingleAsync(r => r.TransactionId == id)).Status));
+    }
+}
+
+public class FallbackNewRecipientTests(FailingEngineApp app) : IClassFixture<FailingEngineApp>
+{
+    [Fact]
+    public async Task Engine_down_treats_a_recipient_paid_only_in_the_last_24_hours_as_new()
+    {
+        var lan = await TransferTests.As(app, "0900000001");
+        await app.WithDbAsync(async db =>
+        {
+            var lanId = await db.Users.Where(u => u.Phone == "0900000001").Select(u => u.Id).FirstAsync();
+            var to = (await db.FindByKeyAsync("B:VCB:999901236789"))!;
+            var t = Transaction.NewTransfer(Guid.NewGuid(), lanId, to, 100_000, null, "ALLOW");
+            t.Status = "COMPLETED"; t.CompletedAt = DateTimeOffset.UtcNow.AddHours(-1);
+            db.Transactions.Add(t);
+            await db.SaveChangesAsync();
+        });
+        var (_, body) = await TransferTests.Submit(lan, "B:VCB:999901236789", 50_000_000);
+        Assert.Equal("GUARDIAN_REQUIRED", body.GetProperty("decision").GetString());
     }
 }

@@ -71,13 +71,24 @@ public class TransferService(AppDbContext db, IRiskEngineClient engine, IClock c
     // guardian threshold still needs guardians.
     async Task<Verdict> FallbackAsync(Guid userId, Recipient to, long amount, string mode, ProtectionSetting s, CancellationToken ct)
     {
-        var isNew = !await db.Transactions.AnyAsync(t => t.SenderUserId == userId && t.Type == "TRANSFER"
-            && t.Status == "COMPLETED" && t.RecipientKey == to.Key, ct);
+        // Same rule as the engine (Spec 5.2): only transfers completed before the last 24 hours, within the 180-day history.
+        var now = clock.UtcNow;
+        var isNew = !await db.Transactions.AnyAsync(t => t.SenderUserId == userId && t.Type == "TRANSFER" && t.Status == "COMPLETED"
+            && t.RecipientKey == to.Key && t.CompletedAt < now.AddHours(-24) && t.CompletedAt >= now.AddDays(-180), ct);
         var guardian = mode == "SAFE" && isNew && s.ThresholdGuardian is { } g && amount >= g;
         List<string> reasons = guardian
             ? ["Người nhận mới, số tiền vượt mức cần người thân xác nhận", SystemErrorReason]
             : [SystemErrorReason];
         return new Verdict(guardian ? "GUARDIAN_REQUIRED" : "WARN", false, reasons, "FALLBACK", mode, null, amount,
             s.ThresholdUnusual, s.ThresholdGuardian, "[]", "[\"BR-28\"]", null);
+    }
+
+    // Cancels transactions and withdraws their pending guardian requests, so BR-16 does not block the next one.
+    public async Task CancelAsync(IReadOnlyCollection<Transaction> txs, CancellationToken ct)
+    {
+        foreach (var t in txs) t.Cancel();
+        var ids = txs.Select(t => t.Id).ToList();
+        foreach (var r in await db.GuardianRequests.Where(r => ids.Contains(r.TransactionId) && r.Status == "PENDING").ToListAsync(ct))
+            r.Status = "WITHDRAWN";
     }
 }

@@ -15,7 +15,7 @@ public record ConfirmInput([Required] string Pin);
 
 [ApiController]
 [Authorize]
-public class TransactionsController(AppDbContext db, IClock clock) : ControllerBase
+public class TransactionsController(AppDbContext db, IClock clock, TransferService transfers) : ControllerBase
 {
     // Detail for the sender; guardianRequest stays null until Phase 4 (API Contract 3.8).
     [HttpGet("/v1/transactions/{id:guid}")]
@@ -34,26 +34,31 @@ public class TransactionsController(AppDbContext db, IClock clock) : ControllerB
         });
     }
 
+    // Proceed, cancel and confirm all run under the sender lock, so none can overwrite the result of another.
     [HttpPost("/v1/transactions/{id:guid}/proceed")]
     public async Task<IActionResult> Proceed(Guid id, CancellationToken ct)
     {
+        await using var dbTx = await db.LockUserAsync(User.CurrentUserId(), ct);
         var tx = await Find(id, ct);
         tx.Proceed();
         await db.SaveChangesAsync(ct);
+        if (dbTx is not null) await dbTx.CommitAsync(ct);
         return Ok(new { status = tx.Status, nextAction = "ENTER_PIN" });
     }
 
     [HttpPost("/v1/transactions/{id:guid}/cancel")]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken ct)
     {
+        await using var dbTx = await db.LockUserAsync(User.CurrentUserId(), ct);
         var tx = await Find(id, ct);
-        tx.Cancel();
+        await transfers.CancelAsync([tx], ct);
         await CloseSession(tx);
         await db.SaveChangesAsync(ct);
+        if (dbTx is not null) await dbTx.CommitAsync(ct);
         return Ok(new { status = tx.Status });
     }
 
-    // Money leaves only here. A replay of a finished confirm returns the same answer and debits nothing more.
+    // Money leaves only here. A replay of a finished confirm returns the answer given at the time and debits nothing more.
     [HttpPost("/v1/transactions/{id:guid}/confirm")]
     public async Task<IActionResult> Confirm(Guid id, ConfirmInput req, [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey, CancellationToken ct)
     {
@@ -61,15 +66,17 @@ public class TransactionsController(AppDbContext db, IClock clock) : ControllerB
             throw new ApiException("VALIDATION_ERROR", 400, "Thiếu hoặc sai header Idempotency-Key (UUID).");
         var me = User.CurrentUserId();
         var tx = await Find(id, ct);
-        if (tx.Status == "COMPLETED") return Ok(new { status = tx.Status, balance = await db.BalanceAsync(me, ct) });
+        if (tx.Status == "COMPLETED") return await Done(tx, ct);
+        tx.EnsureConfirmable();
 
         var user = await db.Users.FirstAsync(u => u.Id == me, ct);
         if (!BCrypt.Net.BCrypt.Verify(req.Pin, user.PinHash))
             throw new ApiException("INVALID_PIN", 422, "PIN không đúng.");
 
         await using var dbTx = await db.LockUserAsync(me, ct);
-        await db.Entry(tx).ReloadAsync(ct); // another request may have finished it while we waited for the lock
-        if (tx.Status == "COMPLETED") return Ok(new { status = tx.Status, balance = await db.BalanceAsync(me, ct) });
+        await db.Entry(tx).ReloadAsync(ct); // another request may have changed it while we waited for the lock
+        if (tx.Status == "COMPLETED") return await Done(tx, ct);
+        tx.EnsureConfirmable();
 
         if (tx.Status == "APPROVED") await EnsureApprovalValid(id, ct);
         var balance = await db.BalanceAsync(me, ct);
@@ -81,6 +88,9 @@ public class TransactionsController(AppDbContext db, IClock clock) : ControllerB
         if (dbTx is not null) await dbTx.CommitAsync(ct);
         return Ok(new { status = tx.Status, balance = balance - tx.Amount });
     }
+
+    async Task<IActionResult> Done(Transaction tx, CancellationToken ct) =>
+        Ok(new { status = tx.Status, balance = await db.BalanceAsync(tx.SenderUserId!.Value, ct, tx.CompletedAt) });
 
     async Task<Transaction> Find(Guid id, CancellationToken ct)
     {

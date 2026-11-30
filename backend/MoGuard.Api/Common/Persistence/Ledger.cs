@@ -6,14 +6,12 @@ namespace MoGuard.Api.Common.Persistence;
 public static class Ledger
 {
     // Balance is never stored: money received minus money sent, COMPLETED transactions only (BR-36).
-    public static async Task<long> BalanceAsync(this AppDbContext db, Guid userId, CancellationToken ct = default)
+    // asOf: the balance right after that moment, used to repeat an old confirm answer exactly.
+    public static async Task<long> BalanceAsync(this AppDbContext db, Guid userId, CancellationToken ct = default, DateTimeOffset? asOf = null)
     {
-        var received = await db.Transactions
-            .Where(t => t.Status == "COMPLETED" && t.RecipientUserId == userId)
-            .SumAsync(t => (long?)t.Amount, ct) ?? 0;
-        var sent = await db.Transactions
-            .Where(t => t.Status == "COMPLETED" && t.SenderUserId == userId)
-            .SumAsync(t => (long?)t.Amount, ct) ?? 0;
+        var done = db.Transactions.Where(t => t.Status == "COMPLETED" && (asOf == null || t.CompletedAt <= asOf));
+        var received = await done.Where(t => t.RecipientUserId == userId).SumAsync(t => (long?)t.Amount, ct) ?? 0;
+        var sent = await done.Where(t => t.SenderUserId == userId).SumAsync(t => (long?)t.Amount, ct) ?? 0;
         return received - sent;
     }
 

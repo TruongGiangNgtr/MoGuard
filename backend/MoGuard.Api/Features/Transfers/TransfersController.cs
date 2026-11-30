@@ -59,15 +59,17 @@ public class TransfersController(AppDbContext db, TransferService transfers) : C
                 throw new ApiException("GUARDIAN_PENDING_EXISTS", 409, "Bạn đang có một giao dịch chờ người thân xác nhận.", new { transactionId = pending });
         }
 
-        // The user edited and pressed Transfer again: the earlier attempt in this session is replaced.
-        foreach (var old in await db.Transactions.Where(t => t.SessionId == sessionId
-                     && t.Status != "COMPLETED" && t.Status != "CANCELLED" && t.Status != "EXPIRED").ToListAsync(ct))
-            old.Cancel();
+        // The user edited and pressed Transfer again: the earlier attempt in this session is replaced. Under the sender
+        // lock so it cannot overwrite a confirm that finishes at the same time.
+        await using var dbTx = await db.LockUserAsync(me, ct);
+        await transfers.CancelAsync(await db.Transactions.Where(t => t.SessionId == sessionId
+            && t.Status != "COMPLETED" && t.Status != "CANCELLED" && t.Status != "EXPIRED").ToListAsync(ct), ct);
 
         var tx = Transaction.NewTransfer(sessionId, me, recipient, req.Amount, req.Note, v.Decision);
         db.Transactions.Add(tx);
         db.Assessments.Add(v.ToAssessment(tx.Id));
         await db.SaveChangesAsync(ct);
+        if (dbTx is not null) await dbTx.CommitAsync(ct);
         return StatusCode(201, new
         {
             transactionId = tx.Id, status = tx.Status, decision = v.Decision, redWarning = v.RedWarning,
