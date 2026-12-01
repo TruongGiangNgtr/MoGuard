@@ -37,6 +37,9 @@ Cột `fraud` của BankSim là gian lận thẻ thanh toán, không phải nạ
 | `scripts/banksim_interruption.py` | Đo `bankSimInterruptionRate` trên khách hàng hợp lệ ngoài persona, gộp vào `engine/evaluation/result.json` | Có |
 | `testset/story_sources.jsonl`, `testset/stories_source.jsonl` | 42 vụ lừa đảo có nguồn báo chính thống và 60 câu chuyện có nhãn cho AI xác minh | Có |
 | `scripts/check_stories.py` | Kiểm tập câu chuyện theo tiêu chí nghiệm thu | Có |
+| `testset/stories.jsonl`, `scripts/build_story_requests.py` | 60 câu chuyện gắn với hồ sơ persona thật, thành request `/verify/analyze` | Có |
+| `testset/transactions.jsonl`, `scripts/build_transaction_testset.py` | 150 kịch bản giao dịch có nhãn (75 SCAM theo vụ thật trong `story_sources.jsonl`, 75 LEGIT), chia dev/test cố định | Có |
+| `chat-samples/*.png`, `scripts/make_chat_samples.py` | 3 ảnh đoạn chat tự dựng cho kịch bản 3, 4, 7; không dùng ảnh thật (BR-31) | Có |
 | `parity/cases.json`, `scripts/parity.py` | Bộ input đối chiếu Mock của backend với engine (Test Plan 6.3) | Có (kết quả chạy thì không) |
 
 ## Tái tạo
