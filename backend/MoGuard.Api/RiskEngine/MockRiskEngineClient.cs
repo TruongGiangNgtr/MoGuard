@@ -74,6 +74,20 @@ public class MockRiskEngineClient : IRiskEngineClient
         return Task.FromResult(new ThresholdsResponse(unusual, guardian, "AI", amounts.Count, Math.Round(w, 2)));
     }
 
+    // The mock reads no chat and no story: it reports no signals and an UNCERTAIN verdict (BR-38 shape).
+    public Task<ChatAnalyzeResponse> AnalyzeChatAsync(ChatAnalyzeRequest r, CancellationToken ct = default) =>
+        Task.FromResult(new ChatAnalyzeResponse(false, [], "Chưa phát hiện dấu hiệu lừa đảo rõ ràng."));
+
+    public Task<VerifyPromptsResponse> VerifyPromptsAsync(VerifyPromptsRequest r, CancellationToken ct = default) =>
+        Task.FromResult(new VerifyPromptsResponse([new("G1", "Bạn quen người nhận này như thế nào, và vì sao cần chuyển khoản này?")]));
+
+    public Task<VerifyAnalyzeResponse> VerifyAnalyzeAsync(VerifyAnalyzeRequest r, CancellationToken ct = default)
+    {
+        var guardian = r.Score.Decision == "GUARDIAN_REQUIRED";
+        return Task.FromResult(new VerifyAnalyzeResponse("UNCERTAIN", "NONE", [], "", guardian ? "GUARDIAN_REQUIRED" : "WARN",
+            false, r.Score.RedWarning, [], new(r.Purpose, "UNKNOWN", false, "NONE"), ["BR-37"], "mock-0.1"));
+    }
+
     // Linear interpolation, like numpy.percentile (Spec 3).
     static double Percentile(List<double> sorted, double p)
     {

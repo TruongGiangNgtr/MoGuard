@@ -271,6 +271,76 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MoGuard.Api.Common.Persistence.ContextMemory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<bool>("IsRecurring")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_recurring");
+
+                    b.Property<bool>("IsSeed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_seed");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("purpose");
+
+                    b.Property<string>("RecipientKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("recipient_key");
+
+                    b.Property<string>("Relation")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("relation");
+
+                    b.Property<string>("ScenarioType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("scenario_type");
+
+                    b.Property<Guid?>("SourceTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_transaction_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_context_memories");
+
+                    b.HasIndex("SourceTransactionId")
+                        .HasDatabaseName("ix_context_memories_source_transaction_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_context_memories_user_id");
+
+                    b.ToTable("context_memories", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_context_memories_purpose", "purpose IN ('GOODS', 'FAMILY', 'DEPOSIT_SERVICE', 'INVESTMENT', 'GOVERNMENT', 'ONLINE_JOB', 'OTHER')");
+
+                            t.HasCheckConstraint("ck_context_memories_relation", "relation IN ('FAMILY', 'FRIEND', 'LANDLORD', 'SUPPLIER', 'SHOP', 'SERVICE', 'AUTHORITY', 'EMPLOYER', 'STRANGER', 'UNKNOWN')");
+
+                            t.HasCheckConstraint("ck_context_memories_scenario_type", "scenario_type IN ('NONE', 'AUTHORITY_IMPERSONATION', 'ONLINE_JOB', 'INVESTMENT', 'FAKE_RELATIVE', 'DEPOSIT_RENTAL', 'FAKE_GOODS', 'LOAN_FEE', 'ROMANCE', 'OTHER_SCAM')");
+                        });
+                });
+
             modelBuilder.Entity("MoGuard.Api.Common.Persistence.GuardianLink", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1008,6 +1078,22 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_chat_checks_users_user_id");
+                });
+
+            modelBuilder.Entity("MoGuard.Api.Common.Persistence.ContextMemory", b =>
+                {
+                    b.HasOne("MoGuard.Api.Common.Persistence.Transaction", null)
+                        .WithMany()
+                        .HasForeignKey("SourceTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_context_memories_transactions_source_transaction_id");
+
+                    b.HasOne("MoGuard.Api.Common.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_context_memories_users_user_id");
                 });
 
             modelBuilder.Entity("MoGuard.Api.Common.Persistence.GuardianLink", b =>
