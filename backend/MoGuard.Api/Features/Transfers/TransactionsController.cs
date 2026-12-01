@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MoGuard.Api.Common.Ai;
 using MoGuard.Api.Common.Audit;
 using MoGuard.Api.Common.Auth;
 using MoGuard.Api.Common.Errors;
@@ -31,10 +32,14 @@ public class TransactionsController(AppDbContext db, IClock clock, TransferServi
         var reasons = await db.Assessments.Where(a => a.TransactionId == id).OrderByDescending(a => a.CreatedAt)
             .Select(a => a.Reasons).FirstOrDefaultAsync(ct);
         var request = await db.LatestRequestAsync(id, ct);
+        var v = await db.Verifications.Where(x => x.TransactionId == id && x.Verdict != null).FirstOrDefaultAsync(ct);
+        var carry = tx.AiHoldSource == "CARRY_OVER" ? await db.ActiveHoldAsync(tx.SenderUserId!.Value, tx.RecipientKey, tx.CreatedAt.AddSeconds(1), ct) : null;
         return Ok(new
         {
-            transactionId = tx.Id, status = tx.Status, decision = tx.FinalDecision, recipient = recipient?.ToView(),
+            transactionId = tx.Id, status = tx.Status, decision = tx.FinalDecision, aiHold = tx.AiHold, recipient = recipient?.ToView(),
             amount = tx.Amount, note = tx.Note,
+            verification = v is null ? null : new { verdict = v.Verdict, scenarioType = v.ScenarioType },
+            aiHoldCarryOver = carry is null ? null : new { carry.DetectedAt, carry.HoldUntil, carry.ScenarioType },
             reasons = JsonSerializer.Deserialize<string[]>(reasons ?? "[]"),
             guardianRequest = request is null ? null : await db.RequestViewAsync(request, ct),
         });
@@ -98,14 +103,16 @@ public class TransactionsController(AppDbContext db, IClock clock, TransferServi
             throw new ApiException("GUARDIAN_PENDING_EXISTS", 409, "Bạn đang có một giao dịch chờ người thân xác nhận.", new { transactionId = other });
 
         tx.Resend();
-        var request = await db.OpenGuardianRequestAsync(tx, last.Round + 1, clock.UtcNow, config.GetValue<bool>("DEMO_MODE"), last.SelfConfirmDeadline, ct);
+        // The AI summary and the hold are copied from the first send (FR-GRD-16, FR-GRD-17).
+        var request = await db.OpenGuardianRequestAsync(tx, last.Round + 1, clock.UtcNow, config.GetValue<bool>("DEMO_MODE"), last.SelfConfirmDeadline, ct,
+            last.ChatSignalsSnapshot, last.AiSummarySnapshot);
         await db.SaveChangesAsync(ct);
         if (dbTx is not null) await dbTx.CommitAsync(ct);
 
         var assessment = await db.Assessments.Where(a => a.TransactionId == id).OrderByDescending(a => a.CreatedAt).FirstAsync(ct);
         return Ok(new
         {
-            transactionId = tx.Id, status = tx.Status, decision = tx.FinalDecision, redWarning = assessment.HasRedWarning,
+            transactionId = tx.Id, status = tx.Status, decision = tx.FinalDecision, aiHold = tx.AiHold, redWarning = assessment.HasRedWarning,
             reasons = JsonSerializer.Deserialize<string[]>(assessment.Reasons), nextAction = "WAIT_GUARDIAN",
             guardianRequest = await db.RequestViewAsync(request, ct),
         });
@@ -118,9 +125,11 @@ public class TransactionsController(AppDbContext db, IClock clock, TransferServi
         var me = User.CurrentUserId();
         var tx = await Find(id, ct);
         if (tx.Status == "COMPLETED") return await Done(tx, ct);
+        if (selfConfirm && tx.AiHold) // BR-39: a held transfer goes only with a guardian's approval
+            throw new ApiException("AI_HOLD_ACTIVE", 409, "Giao dịch đang bị tạm giữ, chỉ đi được khi người thân duyệt.");
         await EnsureReady(tx, selfConfirm, ct);
 
-        var user = await db.Users.FirstAsync(u => u.Id == me, ct);
+        var user =await db.Users.FirstAsync(u => u.Id == me, ct);
         if (!BCrypt.Net.BCrypt.Verify(pin, user.PinHash))
             throw new ApiException("INVALID_PIN", 422, "PIN không đúng.");
 
@@ -138,6 +147,7 @@ public class TransactionsController(AppDbContext db, IClock clock, TransferServi
 
         tx.Complete(clock.UtcNow, selfConfirm);
         await CloseSession(tx);
+        await SaveMemoryAsync(tx, ct);
         if (request is not null && tx.CompletedVia is "GUARDIAN_APPROVAL" or "SELF_CONFIRM")
         {
             // FR-GRD-08, FR-GRD-10: the guardians who were asked are told when the money goes.
@@ -158,6 +168,22 @@ public class TransactionsController(AppDbContext db, IClock clock, TransferServi
             throw new ApiException("APPROVAL_EXPIRED", 409, "Đã quá thời gian hiệu lực của lần duyệt.");
         tx.EnsureConfirmable();
     }
+
+    // BR-40: features from the story are kept only after a PIN transfer following WARN, or a guardian approval; never after
+    // SCAM_LIKELY or a self-confirm.
+    async Task SaveMemoryAsync(Transaction tx, CancellationToken ct)
+    {
+        var v = await db.Verifications.FirstOrDefaultAsync(x => x.TransactionId == tx.Id, ct);
+        if (v?.MemoryFeatures is null || v.Verdict == "SCAM_LIKELY" || tx.CompletedVia == "SELF_CONFIRM") return;
+        var f = JsonSerializer.Deserialize<MemoryFeatureJson>(v.MemoryFeatures, JsonSerializerOptions.Web)!;
+        db.ContextMemories.Add(new ContextMemory
+        {
+            UserId = tx.SenderUserId!.Value, RecipientKey = tx.RecipientKey, SourceTransactionId = tx.Id, Purpose = f.Purpose,
+            Relation = f.Relation, IsRecurring = f.IsRecurring, ScenarioType = f.ScenarioType,
+        });
+    }
+
+    record MemoryFeatureJson(string Purpose, string Relation, bool IsRecurring, string ScenarioType);
 
     async Task<IActionResult> Done(Transaction tx, CancellationToken ct) =>
         Ok(new { status = tx.Status, balance = await db.BalanceAsync(tx.SenderUserId!.Value, ct, tx.CompletedAt) });

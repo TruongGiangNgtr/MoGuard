@@ -10,7 +10,7 @@ using MoGuard.Api.Common.Time;
 
 namespace MoGuard.Api.Features.Protection;
 
-public record EnableInput(long ThresholdUnusual, long ThresholdGuardian, int WaitMinutes, long? UsualAmountAnswer);
+public record EnableInput(long ThresholdUnusual, long ThresholdGuardian, int WaitMinutes, long? UsualAmountAnswer, bool Acknowledged = false);
 public record PatchInput(long? ThresholdUnusual, long? ThresholdGuardian, int? WaitMinutes);
 
 [ApiController]
@@ -42,6 +42,7 @@ public class ProtectionController(AppDbContext db, ProtectionService protection,
         Check(req.ThresholdUnusual > 0 && req.ThresholdUnusual < req.ThresholdGuardian, "thresholdUnusual phải lớn hơn 0 và nhỏ hơn thresholdGuardian.");
         Check(WaitOptions.Contains(req.WaitMinutes), "waitMinutes chỉ nhận 30, 60 hoặc 120.");
         Check(req.UsualAmountAnswer is null or > 0, "usualAmountAnswer phải lớn hơn 0.");
+        Check(req.Acknowledged, "Bạn cần đồng ý với khoảng chờ, tạm giữ và trách nhiệm của mình (acknowledged phải là true)."); // FR-SAFE-01, BR-41
         if (!await db.GuardianLinks.AnyAsync(l => l.ProtectedUserId == me && l.Status == "ACTIVE", ct))
             throw new ApiException("SAFE_MODE_REQUIRES_GUARDIAN", 422, "Bạn cần ít nhất 1 người thân đã chấp nhận trước khi bật Chuyển tiền an toàn.");
 

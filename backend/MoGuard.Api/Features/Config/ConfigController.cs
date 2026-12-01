@@ -24,6 +24,11 @@ public class ConfigController(IConfiguration config) : ControllerBase
             chatMaxImageBytes = 5242880,
             chatDailyLimit = 10,
             chatSubmitWaitSeconds = 8,
+            storyMaxChars = 5000,
+            storyMinChars = 30,
+            storyWaitSeconds = 15,
+            aiHoldCarryOverHours = 24,
+            defaultStoryPrompts = Common.Ai.AiRules.DefaultStoryPrompts,
             previewDebounceMs = 500,
             notificationPollSeconds = 3,
         });

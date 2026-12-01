@@ -52,6 +52,7 @@ public class GuardianRequestsController(AppDbContext db, IClock clock) : Control
             },
             reasons = JsonSerializer.Deserialize<string[]>(assessment?.Reasons ?? "[]"),
             chatSignals = JsonSerializer.Deserialize<JsonElement>(req.ChatSignalsSnapshot ?? "[]"),
+            aiHold = req.AiHold, aiSummary = req.AiSummarySnapshot is null ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(req.AiSummarySnapshot), // FR-GRD-04
             waitUntil = req.WaitUntil, approvalExpiresAt = req.ApprovalExpiresAt, decidedByName,
         });
     }

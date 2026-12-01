@@ -35,7 +35,7 @@ public class TransferService(AppDbContext db, IRiskEngineClient engine, IClock c
     static readonly string[] Decisions = ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"];
     const string SystemErrorReason = "Hệ thống kiểm tra đang bận, bạn hãy cân nhắc kỹ trước khi chuyển";
 
-    public async Task<Verdict> AssessAsync(Guid userId, Recipient to, long amount, string? note, CancellationToken ct)
+    public async Task<Verdict> AssessAsync(Guid userId, Recipient to, long amount, string? note, List<ChatSignal> chatSignals, CancellationToken ct)
     {
         var now = clock.UtcNow;
         var user = await db.Users.FirstAsync(u => u.Id == userId, ct);
@@ -45,7 +45,7 @@ public class TransferService(AppDbContext db, IRiskEngineClient engine, IClock c
         var request = new ScoreRequest(Guid.NewGuid(), mode,
             new ScoreUser(UserRules.AgeYears(user.DateOfBirth, now), (int)(now - user.AccountOpenedAt).TotalDays),
             new ScoreSettings(s.ThresholdUnusual, s.ThresholdGuardian, s.ThresholdSource, s.UsualAmountAnswer),
-            new ScoreTransaction(to.Key, to.Type, amount, note, now), history, []);
+            new ScoreTransaction(to.Key, to.Type, amount, note, now), history, chatSignals);
 
         var timer = Stopwatch.StartNew();
         try
@@ -84,6 +84,9 @@ public class TransferService(AppDbContext db, IRiskEngineClient engine, IClock c
     public async Task CancelAsync(IReadOnlyCollection<Transaction> txs, CancellationToken ct)
     {
         foreach (var t in txs) t.Cancel();
+        var ids = txs.Select(t => t.Id).ToList();
+        foreach (var v in await db.Verifications.Where(v => ids.Contains(v.TransactionId) && (v.Status == "IN_PROGRESS" || v.Status == "PROCESSING")).ToListAsync(ct))
+            v.Status = "CANCELLED"; // FR-VER-09
         await db.WithdrawRequestsAsync(txs, ct);
     }
 }

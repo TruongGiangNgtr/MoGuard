@@ -39,6 +39,32 @@ public class TransferTests : IClassFixture<TestApp>
         return (session, await Json(r));
     }
 
+
+    // Tells a short story (below 30 characters, no images): the BR-38 fallback gives UNCERTAIN, so a GUARDIAN_REQUIRED transfer goes
+    // to the guardians without calling the engine.
+    internal static async Task<(HttpResponseMessage Res, JsonElement Body)> Story(HttpClient c, Guid tx, string text = "ngan", params (string Name, byte[] Data, string Type)[] images)
+    {
+        var form = new MultipartFormDataContent { { new StringContent(text), "text" }, { new StringContent("true"), "consent" } };
+        foreach (var (name, data, type) in images)
+        {
+            var part = new ByteArrayContent(data);
+            part.Headers.ContentType = new MediaTypeHeaderValue(type);
+            form.Add(part, "images", name);
+        }
+        var r = await c.PostAsync($"/v1/transactions/{tx}/verification/story", form);
+        return (r, await Json(r));
+    }
+
+    // Submit, then the fallback story: the transfer ends in GUARDIAN_PENDING.
+    internal static async Task<(Guid Session, Guid Tx, JsonElement Body)> SubmitToGuardians(HttpClient c, string key, long amount, string? note = null)
+    {
+        var (session, body) = await Submit(c, key, amount, note);
+        var tx = body.GetProperty("transactionId").GetGuid();
+        Assert.Equal("VERIFYING", body.GetProperty("status").GetString());
+        var (r, story) = await Story(c, tx);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        return (session, tx, story);
+    }
     static async Task<long> Balance(HttpClient c) => (await Json(await c.GetAsync("/v1/me"))).GetProperty("balance").GetInt64();
 
     static Task<HttpResponseMessage> Confirm(HttpClient c, string txId, string pin = "111111", string? key = null)
@@ -48,7 +74,7 @@ public class TransferTests : IClassFixture<TestApp>
         return c.SendAsync(req);
     }
 
-    static async Task AssertError(HttpResponseMessage r, HttpStatusCode status, string code)
+    internal static async Task AssertError(HttpResponseMessage r, HttpStatusCode status, string code)
     {
         Assert.Equal(status, r.StatusCode);
         Assert.Equal(code, (await Json(r)).GetProperty("error").GetProperty("code").GetString());
@@ -129,8 +155,8 @@ public class TransferTests : IClassFixture<TestApp>
         var lan = await As(_app, "0900000001");
         var (_, body) = await Submit(lan, ScamPolice, 50_000_000, "nop tien tam giu");
         Assert.Equal("GUARDIAN_REQUIRED", body.GetProperty("decision").GetString());
-        Assert.Equal("GUARDIAN_PENDING", body.GetProperty("status").GetString());
-        Assert.Equal("WAIT_GUARDIAN", body.GetProperty("nextAction").GetString());
+        Assert.Equal("VERIFYING", body.GetProperty("status").GetString());
+        Assert.Equal("VERIFY", body.GetProperty("nextAction").GetString());
         var id = body.GetProperty("transactionId").GetString()!;
 
         var detail = await Json(await lan.GetAsync($"/v1/transactions/{id}"));
@@ -180,7 +206,7 @@ public class TransferTests : IClassFixture<TestApp>
     public async Task Second_guardian_transaction_in_another_session_is_409()
     {
         var bao = await As(_app, "0900000004");
-        await Submit(bao, ScamJob, 10_000_000);
+        await SubmitToGuardians(bao, ScamJob, 10_000_000);
         var session = (await Json(await bao.PostAsync("/v1/transfer-sessions", null))).GetProperty("sessionId").GetGuid();
         await AssertError(await bao.PostAsJsonAsync($"/v1/transfer-sessions/{session}/submit", new { recipientKey = ScamPolice, amount = 10_000_000 }),
             HttpStatusCode.Conflict, "GUARDIAN_PENDING_EXISTS");
@@ -235,7 +261,7 @@ public class EngineFallbackTests(FailingEngineApp app) : IClassFixture<FailingEn
         var lan = await TransferTests.As(app, "0900000001");
         var (_, body) = await TransferTests.Submit(lan, "B:VCB:999901236789", 50_000_000);
         Assert.Equal("GUARDIAN_REQUIRED", body.GetProperty("decision").GetString());
-        Assert.Equal("GUARDIAN_PENDING", body.GetProperty("status").GetString());
+        Assert.Equal("VERIFYING", body.GetProperty("status").GetString());
     }
 }
 
@@ -280,9 +306,8 @@ public class TransferReviewFixTests(TestApp app) : IClassFixture<TestApp>
     public async Task Cancel_and_resubmit_withdraw_the_pending_guardian_request()
     {
         var lan = await TransferTests.As(app, "0900000001");
-        var (session, body) = await TransferTests.Submit(lan, "B:VCB:999901236789", 50_000_000);
+        var (session, id, body) = await TransferTests.SubmitToGuardians(lan, "B:VCB:999901236789", 50_000_000);
         Assert.Equal("GUARDIAN_PENDING", body.GetProperty("status").GetString());
-        var id = body.GetProperty("transactionId").GetGuid();
         await app.WithDbAsync(async db => Assert.Equal("PENDING", (await db.GuardianRequests.SingleAsync(r => r.TransactionId == id)).Status));
 
         // Editing and pressing Transfer again in the same session replaces the attempt.

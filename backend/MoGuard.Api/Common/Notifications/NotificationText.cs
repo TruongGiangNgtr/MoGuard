@@ -53,6 +53,8 @@ public static class NotificationText
                     [$"Số tiền: {Vnd(Long(p, "amount"))}",
                      $"Người nhận: {c6?.Recipient}",
                      .. reasons.Length > 0 ? (string[])["Lý do cần xác nhận:", .. reasons.Select(r => "• " + r)] : [],
+                     .. c6?.AiSummary is { Length: > 0 } sum ? (string[])["Tóm tắt từ MoGuard AI:", sum] : [],
+                     .. c6?.AiHold == true ? (string[])["Giao dịch đang được tạm giữ: chỉ đi được khi bạn duyệt."] : [],
                      $"Hãy GỌI cho {who} để hỏi rõ trước khi quyết định.",
                      $"Hết hạn: {Hm(Date(p, "waitUntil"))}"]));
             case "N07":
@@ -116,7 +118,7 @@ public static class NotificationText
         }
     }
 
-    record ReqContext(string Recipient, string[] Reasons, DateTimeOffset? CompletedAt);
+    record ReqContext(string Recipient, string[] Reasons, DateTimeOffset? CompletedAt, string? AiSummary = null, bool AiHold = false);
 
     // Recipient, reasons and completion time of the request's transaction. The account is masked (BR-34).
     static async Task<ReqContext?> Request(AppDbContext db, JsonElement p, CancellationToken ct)
@@ -130,7 +132,9 @@ public static class NotificationText
         var where = rec is null ? "" : rec.Type == "BANK" ? $" · {rec.BankCode} {rec.MaskedAccount}"
             : rec.Phone is { Length: >= 4 } ph ? $" · •••• {ph[^4..]}" : "";
         var line = (rec?.DisplayName ?? "") + where + (a?.Familiarity == "NEW" ? " (lần đầu chuyển)" : "");
-        return new ReqContext(line, JsonSerializer.Deserialize<string[]>(a?.Reasons ?? "[]") ?? [], tx.CompletedAt);
+        var req = await db.GuardianRequests.Where(r => r.Id == id).Select(r => new { r.AiSummarySnapshot, r.AiHold }).FirstAsync(ct);
+        var summary = req.AiSummarySnapshot is null ? null : JsonDocument.Parse(req.AiSummarySnapshot).RootElement.GetProperty("summary").GetString();
+        return new ReqContext(line, JsonSerializer.Deserialize<string[]>(a?.Reasons ?? "[]") ?? [], tx.CompletedAt, summary, req.AiHold);
     }
 
     static Task<Transaction?> Tx(AppDbContext db, JsonElement p, string key, CancellationToken ct) =>

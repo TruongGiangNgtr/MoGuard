@@ -250,6 +250,11 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("status");
 
+                    b.Property<string>("Summary")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("summary");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
@@ -260,8 +265,8 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                     b.HasIndex("SessionId")
                         .HasDatabaseName("ix_chat_checks_session_id");
 
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_chat_checks_user_id");
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_chat_checks_user_id_created_at");
 
                     b.ToTable("chat_checks", null, t =>
                         {
@@ -409,6 +414,14 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<bool>("AiHold")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ai_hold");
+
+                    b.Property<string>("AiSummarySnapshot")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("ai_summary_snapshot");
 
                     b.Property<DateTimeOffset?>("ApprovalExpiresAt")
                         .HasColumnType("timestamp with time zone")
@@ -778,6 +791,14 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AiHold")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ai_hold");
+
+                    b.Property<string>("AiHoldSource")
+                        .HasColumnType("text")
+                        .HasColumnName("ai_hold_source");
+
                     b.Property<long>("Amount")
                         .HasColumnType("bigint")
                         .HasColumnName("amount");
@@ -876,6 +897,8 @@ namespace MoGuard.Api.Common.Persistence.Migrations
 
                     b.ToTable("transactions", null, t =>
                         {
+                            t.HasCheckConstraint("ck_transactions_ai_hold_source", "ai_hold_source IN ('VERDICT', 'CARRY_OVER')");
+
                             t.HasCheckConstraint("ck_transactions_amount_positive", "amount > 0");
 
                             t.HasCheckConstraint("ck_transactions_completed_via", "completed_via IN ('PIN', 'GUARDIAN_APPROVAL', 'SELF_CONFIRM')");
@@ -996,15 +1019,35 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<string>("Answers")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("answers");
+                    b.Property<bool>("AiHold")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ai_hold");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
+
+                    b.Property<string>("GuardianSummary")
+                        .HasColumnType("text")
+                        .HasColumnName("guardian_summary");
+
+                    b.Property<int?>("ImageCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("image_count");
+
+                    b.Property<string>("InputType")
+                        .HasColumnType("text")
+                        .HasColumnName("input_type");
+
+                    b.Property<string>("MemoryFeatures")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("memory_features");
 
                     b.Property<string>("Outcome")
                         .HasColumnType("text")
@@ -1014,18 +1057,47 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("purpose");
 
-                    b.Property<string>("Questions")
+                    b.Property<string>("ScenarioType")
+                        .HasColumnType("text")
+                        .HasColumnName("scenario_type");
+
+                    b.Property<string>("Signals")
                         .HasColumnType("jsonb")
-                        .HasColumnName("questions");
+                        .HasColumnName("signals");
+
+                    b.Property<string>("StartDecision")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("start_decision");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
 
+                    b.Property<int?>("StoryLength")
+                        .HasColumnType("integer")
+                        .HasColumnName("story_length");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
                     b.Property<Guid>("TransactionId")
                         .HasColumnType("uuid")
                         .HasColumnName("transaction_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Verdict")
+                        .HasColumnType("text")
+                        .HasColumnName("verdict");
+
+                    b.Property<string>("VerdictSource")
+                        .HasColumnType("text")
+                        .HasColumnName("verdict_source");
 
                     b.HasKey("Id")
                         .HasName("pk_verifications");
@@ -1034,13 +1106,26 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_verifications_transaction_id");
 
+                    b.HasIndex("UserId", "SubmittedAt")
+                        .HasDatabaseName("ix_verifications_user_id_submitted_at");
+
                     b.ToTable("verifications", null, t =>
                         {
+                            t.HasCheckConstraint("ck_verifications_input_type", "input_type IN ('TEXT', 'IMAGE', 'TEXT_IMAGE')");
+
                             t.HasCheckConstraint("ck_verifications_outcome", "outcome IN ('WARN', 'GUARDIAN_REQUIRED')");
 
                             t.HasCheckConstraint("ck_verifications_purpose", "purpose IN ('GOODS', 'FAMILY', 'DEPOSIT_SERVICE', 'INVESTMENT', 'GOVERNMENT', 'ONLINE_JOB', 'OTHER')");
 
-                            t.HasCheckConstraint("ck_verifications_status", "status IN ('IN_PROGRESS', 'DONE', 'CANCELLED')");
+                            t.HasCheckConstraint("ck_verifications_scenario_type", "scenario_type IN ('NONE', 'AUTHORITY_IMPERSONATION', 'ONLINE_JOB', 'INVESTMENT', 'FAKE_RELATIVE', 'DEPOSIT_RENTAL', 'FAKE_GOODS', 'LOAN_FEE', 'ROMANCE', 'OTHER_SCAM')");
+
+                            t.HasCheckConstraint("ck_verifications_start_decision", "start_decision IN ('AI_VERIFY', 'GUARDIAN_REQUIRED')");
+
+                            t.HasCheckConstraint("ck_verifications_status", "status IN ('IN_PROGRESS', 'PROCESSING', 'DONE', 'CANCELLED')");
+
+                            t.HasCheckConstraint("ck_verifications_verdict", "verdict IN ('PLAUSIBLE', 'UNCERTAIN', 'SCAM_LIKELY')");
+
+                            t.HasCheckConstraint("ck_verifications_verdict_source", "verdict_source IN ('LLM', 'FALLBACK_ERROR', 'FALLBACK_TIMEOUT', 'FALLBACK_TOO_SHORT', 'FALLBACK_LIMIT')");
                         });
                 });
 
@@ -1250,6 +1335,13 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_verifications_transactions_transaction_id");
+
+                    b.HasOne("MoGuard.Api.Common.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_verifications_users_user_id");
                 });
 #pragma warning restore 612, 618
         }

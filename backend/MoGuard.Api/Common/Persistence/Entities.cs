@@ -157,19 +157,39 @@ public class Transaction : IdRow
     public string? CompletedVia { get; set; }
     public Guid? MarkedScamBy { get; set; }
     public DateTimeOffset? MarkedScamAt { get; set; }
+    public bool AiHold { get; set; } // BR-39: only a guardian approval lets it through
+    public string? AiHoldSource { get; set; } // VERDICT or CARRY_OVER
     public bool IsSeed { get; set; }
 
     static readonly string[] Final = ["COMPLETED", "CANCELLED", "EXPIRED"];
 
     public bool IsFinal => Final.Contains(Status);
 
-    // Initial state by final decision (API Contract 3.6).
-    public static Transaction NewTransfer(Guid sessionId, Guid senderId, Recipients.Recipient to, long amount, string? note, string decision) => new()
+    // Initial state by final decision (API Contract 3.6). AI_VERIFY and GUARDIAN_REQUIRED both go through the
+    // story first (FR-VER-02); a hold carried over from an earlier SCAM_LIKELY goes straight to the guardians (BR-39).
+    public static Transaction NewTransfer(Guid sessionId, Guid senderId, Recipients.Recipient to, long amount, string? note, string decision,
+        bool carryOverHold = false) => new()
     {
         SessionId = sessionId, Type = "TRANSFER", SenderUserId = senderId, RecipientType = to.Type, RecipientUserId = to.UserId,
         RecipientBankAccountId = to.BankAccountId, RecipientKey = to.Key, Amount = amount, Note = note, FinalDecision = decision,
-        Status = decision switch { "ALLOW" => "AWAITING_PIN", "WARN" => "DRAFT", "AI_VERIFY" => "VERIFYING", _ => "GUARDIAN_PENDING" },
+        AiHold = carryOverHold, AiHoldSource = carryOverHold ? "CARRY_OVER" : null,
+        Status = decision switch
+        {
+            "ALLOW" => "AWAITING_PIN", "WARN" => "DRAFT",
+            _ => carryOverHold ? "GUARDIAN_PENDING" : "VERIFYING",
+        },
     };
+
+    // The AI verdict is applied (SRS 5.1): WARN lets the user decide, GUARDIAN_REQUIRED goes to the guardians, with a hold if SCAM_LIKELY.
+    public void ApplyVerification(string outcome, bool aiHold)
+    {
+        if (Status != "VERIFYING") throw InvalidState();
+        FinalDecision = outcome;
+        if (outcome == "WARN") { Status = "DRAFT"; return; }
+        Status = "GUARDIAN_PENDING";
+        AiHold = aiHold;
+        AiHoldSource = aiHold ? "VERDICT" : null;
+    }
 
     // "Vẫn chuyển" after a WARN (API Contract 3.6).
     public void Proceed()
@@ -250,17 +270,31 @@ public class ChatCheck : IdRow
     public string Status { get; set; } = "PROCESSING";
     public string? ScamSignals { get; set; } // [{type, quote}] only; never the image or the full chat text (BR-34)
     public bool? HasScamSignals { get; set; }
+    public string? Summary { get; set; } // AI summary, no chat text (BR-34)
     public DateTimeOffset? CompletedAt { get; set; }
 }
 
+// One per transaction that goes through AI verification (FR-VER-02). Never holds the story or images (BR-34).
 public class Verification : IdRow
 {
     public Guid TransactionId { get; set; }
+    public Guid UserId { get; set; }
+    public string StartDecision { get; set; } = ""; // AI_VERIFY or GUARDIAN_REQUIRED, before the story (SRS 5.1)
     public string? Purpose { get; set; }
-    public string? Questions { get; set; }
-    public string? Answers { get; set; }
-    public string? Outcome { get; set; }
+    public string? InputType { get; set; } // TEXT, IMAGE, TEXT_IMAGE
+    public int? ImageCount { get; set; }
+    public int? StoryLength { get; set; }
     public string Status { get; set; } = "IN_PROGRESS";
+    public string? Verdict { get; set; }
+    public string? VerdictSource { get; set; }
+    public string? ScenarioType { get; set; }
+    public string? Signals { get; set; } // [{type, quote}]
+    public string? GuardianSummary { get; set; }
+    public string? MemoryFeatures { get; set; } // {purpose, relation, isRecurring, scenarioType}, saved to context_memories later (BR-40)
+    public string? Outcome { get; set; }
+    public bool AiHold { get; set; }
+    public DateTimeOffset? SubmittedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
 }
 
 // Features the user told about a past transfer (BR-40). No names, phones or story text.
@@ -290,6 +324,8 @@ public class GuardianRequest : IdRow
     public DateTimeOffset? ApprovalExpiresAt { get; set; }
     public DateTimeOffset? SelfConfirmDeadline { get; set; }
     public string? ChatSignalsSnapshot { get; set; }
+    public string? AiSummarySnapshot { get; set; } // {summary, scenarioType, signals}, shown to guardians (FR-GRD-04)
+    public bool AiHold { get; set; } // copied from the transaction, picks the hold variant of the notification
 
     public static readonly TimeSpan ApprovalValidity = TimeSpan.FromMinutes(15); // BR-13
     public static readonly TimeSpan SelfConfirmWindow = TimeSpan.FromHours(24); // BR-15

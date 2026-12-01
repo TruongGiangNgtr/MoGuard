@@ -102,6 +102,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 "AWAITING_PIN", "COMPLETED", "CANCELLED", "EXPIRED");
             In(e, "final_decision", "ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED");
             In(e, "completed_via", "PIN", "GUARDIAN_APPROVAL", "SELF_CONFIRM");
+            In(e, "ai_hold_source", "VERDICT", "CARRY_OVER");
             e.ToTable(t => t.HasCheckConstraint("ck_transactions_amount_positive", "amount > 0"));
             // Daily accumulation (BR-05) and history lookups.
             e.HasIndex(x => new { x.SenderUserId, x.RecipientKey, x.CompletedAt });
@@ -126,6 +127,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne<TransferSession>().WithMany().HasForeignKey(x => x.SessionId);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
             e.Property(x => x.ScamSignals).HasColumnType("jsonb");
+            e.HasIndex(x => new { x.UserId, x.CreatedAt }); // daily limit (BR-08)
+            e.Property(x => x.Summary).HasMaxLength(500);
             In(e, "input_type", "IMAGE", "TEXT");
             In(e, "status", "PROCESSING", "DONE", "FAILED");
         });
@@ -134,12 +137,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.ToTable("verifications");
             e.HasOne<Transaction>().WithMany().HasForeignKey(x => x.TransactionId);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
             e.HasIndex(x => x.TransactionId).IsUnique();
-            e.Property(x => x.Questions).HasColumnType("jsonb");
-            e.Property(x => x.Answers).HasColumnType("jsonb");
+            e.HasIndex(x => new { x.UserId, x.SubmittedAt }); // daily limit (BR-08)
+            e.Property(x => x.Signals).HasColumnType("jsonb");
+            e.Property(x => x.MemoryFeatures).HasColumnType("jsonb");
+            In(e, "start_decision", "AI_VERIFY", "GUARDIAN_REQUIRED");
             In(e, "purpose", "GOODS", "FAMILY", "DEPOSIT_SERVICE", "INVESTMENT", "GOVERNMENT", "ONLINE_JOB", "OTHER");
+            In(e, "input_type", "TEXT", "IMAGE", "TEXT_IMAGE");
+            In(e, "verdict", "PLAUSIBLE", "UNCERTAIN", "SCAM_LIKELY");
+            In(e, "verdict_source", "LLM", "FALLBACK_ERROR", "FALLBACK_TIMEOUT", "FALLBACK_TOO_SHORT", "FALLBACK_LIMIT");
+            In(e, "scenario_type", "NONE", "AUTHORITY_IMPERSONATION", "ONLINE_JOB", "INVESTMENT", "FAKE_RELATIVE", "DEPOSIT_RENTAL", "FAKE_GOODS", "LOAN_FEE", "ROMANCE", "OTHER_SCAM");
             In(e, "outcome", "WARN", "GUARDIAN_REQUIRED");
-            In(e, "status", "IN_PROGRESS", "DONE", "CANCELLED");
+            In(e, "status", "IN_PROGRESS", "PROCESSING", "DONE", "CANCELLED");
         });
 
         b.Entity<ContextMemory>(e =>
@@ -160,6 +170,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne<User>().WithMany().HasForeignKey(x => x.ProtectedUserId);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.DecidedBy);
             e.Property(x => x.ChatSignalsSnapshot).HasColumnType("jsonb");
+            e.Property(x => x.AiSummarySnapshot).HasColumnType("jsonb");
             In(e, "status", "PENDING", "APPROVED", "REJECTED", "WAIT_EXPIRED", "WITHDRAWN");
             e.Property(x => x.Round).HasDefaultValue(1);
             e.HasIndex(x => new { x.TransactionId, x.Round }).IsUnique(); // one row per send (docs 3.11)

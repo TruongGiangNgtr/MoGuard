@@ -9,7 +9,7 @@ namespace MoGuard.Tests;
 public class ProtectionTests(TestApp app) : IClassFixture<TestApp>
 {
     static Task<HttpResponseMessage> Enable(HttpClient c, long unusual, long guardian, int wait = 60, long? usual = null) =>
-        c.PostAsJsonAsync("/v1/protection/enable", new { thresholdUnusual = unusual, thresholdGuardian = guardian, waitMinutes = wait, usualAmountAnswer = usual });
+        c.PostAsJsonAsync("/v1/protection/enable", new { thresholdUnusual = unusual, thresholdGuardian = guardian, waitMinutes = wait, usualAmountAnswer = usual, acknowledged = true });
 
     static Task<HttpResponseMessage> Patch(HttpClient c, object body) =>
         c.SendAsync(new HttpRequestMessage(HttpMethod.Patch, "/v1/protection") { Content = JsonContent.Create(body) });

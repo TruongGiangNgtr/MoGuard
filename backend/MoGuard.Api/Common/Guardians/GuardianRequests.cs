@@ -12,7 +12,7 @@ public static class GuardianRequests
     // One send (first or resend) to every ACTIVE guardian at once (BR-12), starting the wait (BR-11).
     // DEMO_MODE: wait 60 seconds, reminder at second 30.
     public static async Task<GuardianRequest> OpenGuardianRequestAsync(this AppDbContext db, Transaction tx, int round, DateTimeOffset now,
-        bool demoMode, DateTimeOffset? selfConfirmDeadline, CancellationToken ct)
+        bool demoMode, DateTimeOffset? selfConfirmDeadline, CancellationToken ct, string? chatSignalsSnapshot = null, string? aiSummarySnapshot = null)
     {
         var userId = tx.SenderUserId!.Value;
         var guardians = await (from l in db.GuardianLinks join u in db.Users on l.GuardianUserId equals u.Id
@@ -23,13 +23,16 @@ public static class GuardianRequests
 
         var waitMinutes = await db.ProtectionSettings.Where(p => p.UserId == userId).Select(p => p.WaitMinutes).FirstAsync(ct);
         var req = GuardianRequest.Open(tx.Id, round, userId, now, demoMode ? TimeSpan.FromSeconds(60) : TimeSpan.FromMinutes(waitMinutes), selfConfirmDeadline);
+        req.AiHold = tx.AiHold;
+        req.ChatSignalsSnapshot = chatSignalsSnapshot;
+        req.AiSummarySnapshot = aiSummarySnapshot;
         db.GuardianRequests.Add(req);
 
         var protectedName = await db.Users.Where(u => u.Id == userId).Select(u => u.FullName).FirstAsync(ct);
         foreach (var g in guardians)
         {
             db.GuardianRequestTargets.Add(new GuardianRequestTarget { RequestId = req.Id, GuardianUserId = g.Id });
-            db.Notify(g.Id, "N06", new { requestId = req.Id, protectedName, amount = tx.Amount, waitUntil = req.WaitUntil, reminder = false }, "GUARDIAN_REQUEST", req.Id);
+            db.Notify(g.Id, "N06", new { requestId = req.Id, protectedName, amount = tx.Amount, waitUntil = req.WaitUntil, reminder = false, aiHold = tx.AiHold }, "GUARDIAN_REQUEST", req.Id);
         }
         db.Notify(userId, "N05", new { transactionId = tx.Id, requestId = req.Id, waitUntil = req.WaitUntil, guardians = guardians.Select(g => g.FullName) }, "TRANSACTION", tx.Id);
         return req;

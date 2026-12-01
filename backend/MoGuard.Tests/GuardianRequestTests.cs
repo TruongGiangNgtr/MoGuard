@@ -52,16 +52,16 @@ static class Flow
             var link = await Guardians.Invite(user, gp, "Người thân");
             Assert.Equal(HttpStatusCode.OK, (await Guardians.Act(await TransferTests.As(app, gp), link, "accept")).StatusCode);
         }
-        var enabled = await user.PostAsJsonAsync("/v1/protection/enable", new { thresholdUnusual = 5_000_000, thresholdGuardian = 20_000_000, waitMinutes = 60 });
+        var enabled = await user.PostAsJsonAsync("/v1/protection/enable", new { thresholdUnusual = 5_000_000, thresholdGuardian = 20_000_000, waitMinutes = 60, acknowledged = true });
         enabled.EnsureSuccessStatusCode();
         return user;
     }
 
     public static async Task<(Guid Session, Guid Tx, Guid Request, JsonElement Body)> Wait(HttpClient user, long amount = 50_000_000, string key = ScamPolice)
     {
-        var (session, body) = await TransferTests.Submit(user, key, amount, "nop tien tam giu");
+        var (session, tx, body) = await TransferTests.SubmitToGuardians(user, key, amount, "nop tien tam giu");
         Assert.Equal("GUARDIAN_PENDING", body.GetProperty("status").GetString());
-        return (session, body.GetProperty("transactionId").GetGuid(), body.GetProperty("guardianRequest").GetProperty("requestId").GetGuid(), body);
+        return (session, tx, body.GetProperty("guardianRequest").GetProperty("requestId").GetGuid(), body);
     }
 
     public static Task<HttpResponseMessage> Decide(HttpClient guardian, Guid request, string decision) =>
@@ -348,11 +348,13 @@ public class GuardianRequestFlowTests : IClassFixture<DemoClockApp>
         var again = await user.PostAsJsonAsync($"/v1/transfer-sessions/{session}/submit", new { recipientKey = Flow.ScamPolice, amount = 45_000_000 });
         var body = await TransferTests.Json(again);
         Assert.Equal(HttpStatusCode.Created, again.StatusCode);
-        Assert.Equal("GUARDIAN_PENDING", body.GetProperty("status").GetString());
-        Assert.NotEqual(oldRequest, body.GetProperty("guardianRequest").GetProperty("requestId").GetGuid());
+        Assert.Equal("VERIFYING", body.GetProperty("status").GetString()); // the new amount is assessed again and the story is told again
+        var newTx = body.GetProperty("transactionId").GetGuid();
+        var (_, story) = await TransferTests.Story(user, newTx);
+        Assert.Equal("GUARDIAN_PENDING", story.GetProperty("status").GetString());
+        Assert.NotEqual(oldRequest, story.GetProperty("guardianRequest").GetProperty("requestId").GetGuid());
 
         Assert.Equal("CANCELLED", (await Flow.TxState(user, tx)).GetProperty("status").GetString());
-        var newTx = body.GetProperty("transactionId").GetGuid();
         await app.WithDbAsync(async db =>
         {
             Assert.Equal("WITHDRAWN", (await db.GuardianRequests.SingleAsync(r => r.Id == oldRequest)).Status);
@@ -407,7 +409,7 @@ public class GuardianRequestPlainClockTests(TestApp app) : IClassFixture<TestApp
         var user = await Guardians.Fresh(app, "0914000001");
         var link = await Guardians.Invite(user, "0900000002");
         await Guardians.Act(await TransferTests.As(app, "0900000002"), link, "accept");
-        (await user.PostAsJsonAsync("/v1/protection/enable", new { thresholdUnusual = 5_000_000, thresholdGuardian = 20_000_000, waitMinutes = 120 })).EnsureSuccessStatusCode();
+        (await user.PostAsJsonAsync("/v1/protection/enable", new { thresholdUnusual = 5_000_000, thresholdGuardian = 20_000_000, waitMinutes = 120, acknowledged = true })).EnsureSuccessStatusCode();
         var (_, _, request, _) = await Flow.Wait(user);
         await app.WithDbAsync(async db =>
         {
