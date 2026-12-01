@@ -128,7 +128,13 @@ public static class SeedData
         foreach (var a in seed.BankDirectory)
         {
             var key = $"B:{a.BankCode}:{a.AccountNumber}";
-            if (resetting) { banks[key] = await db.BankDirectoryAccounts.FirstAsync(b => b.BankCode == a.BankCode && b.AccountNumber == a.AccountNumber, ct); continue; }
+            // A database loaded from an older seed may lack some accounts: keep the ones it has, add the rest.
+            if (resetting && await db.BankDirectoryAccounts.FirstOrDefaultAsync(b => b.BankCode == a.BankCode && b.AccountNumber == a.AccountNumber, ct) is { } known)
+            {
+                known.HolderName = a.HolderName; known.Category = a.Category; known.ScenarioTag = a.ScenarioTag;
+                banks[key] = known;
+                continue;
+            }
             var bank = new BankDirectoryAccount
             {
                 BankCode = a.BankCode, AccountNumber = a.AccountNumber, HolderName = a.HolderName, Category = a.Category,
