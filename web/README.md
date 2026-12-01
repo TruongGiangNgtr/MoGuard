@@ -30,7 +30,7 @@ Mở địa chỉ Vite in ra. Khi sửa `.env`, khởi động lại Vite.
 - `/register`: SĐT mới bắt đầu bằng 0, đủ 10 chữ số; họ tên; ngày sinh đủ 18 tuổi; PIN 6 số và xác nhận PIN.
 - `/`: dữ liệu ví và giao dịch thật từ API; ẩn số dư, tải thêm, đăng xuất.
 - JWT lưu trong `sessionStorage`. Mở hai tab độc lập và đăng nhập persona tương ứng; đăng xuất ở một tab không xóa phiên tab kia.
-- `/transfer`, `/guardians`, `/settings/protection`, `/notifications`, `/console`, `/transfers/:id/waiting` hiện là route giữ chỗ.
+- `/notifications`, `/console`, `/transfers/:id/waiting` hiện là route giữ chỗ. Chuyển tiền, người thân và cài đặt bảo vệ được triển khai trong Phase 2–3 bên dưới.
 - Không có backend fallback bằng dữ liệu giả. Nếu backend chưa chạy hoặc CORS chưa cho phép origin của Vite, giao diện hiển thị lỗi và nút thử lại.
 
 ## Kiểm chứng
@@ -83,3 +83,24 @@ Cần backend hoạt động và dữ liệu lịch sử/ngưỡng demo đầy �
 3. **TC-DEMO-06:** Tú `0900000007 / 111111` → ngân hàng VPB, tài khoản `999906987150`, số tiền dưới ngưỡng bất thường U thực tế của Tú, cách biên ít nhất 20% theo Test Plan mới (DEC-35). Mong đợi ALLOW; không mặc định 5.000.000đ luôn phù hợp.
 
 Test tự động (`src/phase2.test.tsx`) dùng API mô phỏng, không chuyển tiền trên database chung. Bao gồm StrictMode, submit/confirm lặp, PIN sai, lỗi mạng, hủy thất bại, thiếu số dư, tra cứu lỗi thời, preview lỗi thời và tải lại biên lai. Chưa thay thế kiểm thử trình duyệt/điện thoại với backend thật.
+
+## Phase 3 — người thân và bật/tăng bảo vệ
+
+- `/guardians`: lời mời đến, mời người thân, chấp nhận/từ chối, hủy lời mời, xác nhận tự rời. Giới hạn 3 tính cả ACTIVE và INVITED.
+- `/settings/protection`: thiết lập lần đầu với ngưỡng đề xuất theo câu trả lời (debounce 400ms), bật an toàn, hạ ngưỡng, kéo dài khoảng chờ; PAUSED/OFF đã thiết lập dùng nút bật lại và giữ cài đặt cũ theo backend.
+- Khoảng chờ, demo và thời hạn tự áp dụng thay đổi lấy từ config. Mọi thao tác giảm bảo vệ chỉ hiện thông báo Phase 7, không gửi request.
+- Trang chủ hiển thị trạng thái bảo vệ và badge lời mời. Guardians/protection tự làm mới theo `notificationPollSeconds` và khi quay lại tab; mutation làm mới các query liên quan.
+- `src/lib/guardianApi.ts`, `src/lib/protectionApi.ts` và các hook tương ứng nối 10 endpoint. `src/phase3.test.tsx` kiểm tra luồng với API mô phỏng, không sửa DB chung.
+
+### Test nhanh với hai tab độc lập
+
+Dùng hai tài khoản demo A và B; nếu muốn thử thiết lập lần đầu, chọn A chưa từng bật an toàn. Mở tab mới độc lập (không Duplicate); đăng nhập riêng từng tab vì token lưu trong sessionStorage.
+
+1. Tab A → Người thân → mời B bằng số điện thoại. Lời mời có nhãn Đã gửi lời mời và chiếm một vị trí trong bộ đếm 3.
+2. Tab B → Người thân → thấy lời mời của A trên cùng → Chấp nhận. Quay lại A/chờ chu kỳ polling hoặc tải lại: B trở thành Đang bảo vệ.
+3. A → Bảo vệ → thử nhập/xóa số tiền thường chuyển, chờ đề xuất; chỉnh ngưỡng hợp lệ và chọn khoảng chờ → Bật. Kiểm tra Network: enable có `usualAmountAnswer` là số hoặc null.
+4. Khi ON: hạ một ngưỡng → PATCH chỉ chứa trường đã đổi; kéo dài khoảng chờ → áp dụng ngay. Thử nâng một ngưỡng (kể cả khi ngưỡng kia giảm), rút ngắn khoảng chờ, tắt an toàn, xin xóa người thân → chỉ thông báo Phase 7, không có request giảm bảo vệ.
+5. B → Người tôi đang bảo vệ → Rời vai trò → xác nhận. Nếu B là người thân ACTIVE cuối cùng, A chuyển PAUSED; banner cam chỉ nằm ở Trang chủ, không ở Chuyển tiền. Mời/chấp nhận lại rồi A bấm Bật lại để khôi phục cài đặt cũ.
+6. Kiểm tra thêm từ chối/hủy lời mời, giới hạn 3, số điện thoại chưa đăng ký/tự mời, lỗi mạng và nút thử lại. Thử 360px và 430px, bàn phím điện thoại, reduced motion.
+
+Các bước này cần backend đang hoạt động; kiểm thử tự động không thay thế xác nhận tích hợp trực tiếp giữa hai tài khoản trên Render/Supabase.
