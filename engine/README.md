@@ -1,8 +1,16 @@
 # MoGuard Risk Engine
 
-Dịch vụ Python + FastAPI, stateless, không truy cập database. Chỉ backend gọi được, qua header `X-Internal-Key`. Hợp đồng API: [API Contract mục 5](../docs/03-api-contract.md#5-api-nội-bộ-risk-engine). Thuật toán: [Risk Engine Spec](../docs/06-risk-engine-spec.md).
+Dịch vụ FastAPI không lưu trạng thái, chấm rủi ro cho từng giao dịch trước khi tiền rời ví. Không truy cập database. Chỉ backend gọi được (header `X-Internal-Key`). Hợp đồng API: [API Contract mục 5](../docs/03-api-contract.md#5-api-nội-bộ-risk-engine). Thuật toán: [Risk Engine Spec](../docs/06-risk-engine-spec.md).
 
-> **Trạng thái: v0.2.0.** Cả 7 endpoint chạy theo Spec: `/score` (mục 5, 7), `/thresholds/suggest` (mục 4, công thức `w = min(1, n / 30)` của BR-26), AI xác minh bằng câu chuyện (mục 6) và `/chat/analyze` (mục 8).
+> **Phiên bản 0.3.0.** Cả 7 endpoint chạy theo Spec. LLM: Claude Haiku 5.5 (`claude-haiku-5-5`).
+
+## Cách engine quyết định
+
+1. Xếp người nhận: Quen thuộc (≥ 3 lần, trải dài ≥ 30 ngày, không tính 24 giờ gần nhất), Từng chuyển, Mới.
+2. So số tiền với ngưỡng cá nhân: P90 và 3 × P95 lịch sử 180 ngày; người quen so với max(2 × trung vị, P90) số tiền đã chuyển cho chính người đó; người mới cộng dồn 24 giờ (BR-05).
+3. Tra ma trận quyết định, sau đó chỉ nâng mức khi đoạn chat có dấu hiệu lừa đảo hoặc có ≥ 2 tín hiệu phụ (giờ lạ, tần suất cao, nội dung chuyển khoản rủi ro, tài khoản mới). Người quen tối đa `WARN`.
+4. Lớp nền chỉ trả `ALLOW` hoặc `WARN`.
+5. Chế độ an toàn, mức `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`: LLM đọc câu chuyện user kể cùng hồ sơ hành vi (số thống kê và bộ nhớ đặc trưng), kết luận `PLAUSIBLE` / `UNCERTAIN` / `SCAM_LIKELY`; luật BR-37 áp kết luận thành `WARN`, hỏi người thân, hoặc tạm giữ. LLM chỉ đưa kết luận và dấu hiệu; lý do hiển thị sinh từ mẫu cố định.
 
 ## Endpoint
 
@@ -10,7 +18,7 @@ Tiền tố `/internal/v1`. Mọi endpoint cần `X-Internal-Key`, trừ `/healt
 
 | Method | Path | Timeout phía backend | Gọi LLM |
 | --- | --- | --- | --- |
-| GET | `/health` | 2 giây | Không |
+| GET | `/health` | 2 giây | Không. **Không cần khóa** |
 | POST | `/score` | 2 giây | Không |
 | POST | `/thresholds/suggest` | 2 giây | Không |
 | POST | `/chat/analyze` | 15 giây | Có |
@@ -72,6 +80,8 @@ Chạy từ thư mục `engine`.
 | `.venv\Scripts\python -m scripts.evaluate_ai_verdict --fake` | Chạy thử số đo `aiVerdict` với câu trả lời cố định, ghi `evaluation/ai_verdict_fake_result.json` (không commit) | Không |
 | `.venv\Scripts\python -m scripts.evaluate_ai_verdict --yes` | Số đo `aiVerdict` thật trên tập test (Spec 9.2): mỗi câu chuyện gọi 2 lần, có và không có hồ sơ. Ghi file chạy vào `evaluation/runs/` và gộp vào `evaluation/result.json` | Có, 2 lần gọi mỗi câu chuyện |
 | `.venv\Scripts\python -m scripts.evaluate_ai_verdict --from-run <file>` | Tính lại số đo từ file chạy đã ghi, không gọi LLM | Không |
+| `.venv\Scripts\python -m scripts.evaluate_testset --split dev` | Số đo trên tập dev của 150 kịch bản giao dịch, chỉ in ra | Không |
+| `.venv\Scripts\python -m scripts.evaluate_testset` | Số đo trên tập test, ghi `evaluation/result.json` và các ca sai vào `evaluation/failures.json`. Chạy một lần để báo cáo | Không |
 
 Báo nhóm trước khi chạy bất kỳ lệnh nào tốn phí (Spec 10).
 
@@ -96,9 +106,20 @@ Cả hai cách đều cần đặt `INTERNAL_KEY`. Kết nối LLM làm theo [Sp
 
 Ngưỡng bất thường = P90, ngưỡng người thân = 3 × P95 số tiền trong 180 ngày, pha với mức mặc định theo tuổi bằng `w = min(1, n / 30)`. Từ 30 giao dịch, ngưỡng hoàn toàn học từ lịch sử của chính user; mức mặc định theo tuổi là giá trị giả lập, chỉ dùng cho người mới.
 
-## `/evaluation`
+## Đánh giá
 
-Chưa có `evaluation/result.json` thì `testCases = 0`, `generatedAt` và mọi số đo là `null`. Hai số đo làm phiền báo ngang hàng: `interruptionRate` (khác `ALLOW`, DEC-26) và `strongInterventionRate` (`AI_VERIFY` + `GUARDIAN_REQUIRED`); tương tự với BankSim.
+Tập test ở `data/testset/`: 150 kịch bản giao dịch có nhãn (75 lừa đảo dựng theo vụ thật đã đăng báo, 75 hợp lệ) và 60 câu chuyện có nhãn cho AI xác minh, chia dev / test cố định. Kết quả ghi vào `evaluation/result.json`; `GET /evaluation` chỉ đọc file này. Hai số đo làm phiền báo ngang hàng: `interruptionRate` (khác `ALLOW`, DEC-26) và `strongInterventionRate` (`AI_VERIFY` + `GUARDIAN_REQUIRED`).
+
+| Số đo (tập test, 89 kịch bản, chỉ bước thống kê và luật) | Giá trị |
+| --- | --- |
+| Recall | 61,4% |
+| Recall mở rộng | 68,2% |
+| Precision | 84,4% |
+| Tỉ lệ làm phiền / can thiệp mạnh | 24,4% / 11,1% |
+| Tỉ lệ làm phiền / can thiệp mạnh trên BankSim (2.607 khách hàng) | 12,5% / 4,1% |
+| AI xác minh (`aiVerdict`) | Chưa đo với LLM thật |
+
+Mọi vụ lừa đảo bị bỏ sót đều có số tiền dưới ngưỡng bất thường của người gửi: thống kê không thấy bất thường nên không mở bước AI xác minh. Ca sai cụ thể ở `evaluation/failures.json`.
 
 ## Quyền riêng tư
 
@@ -106,4 +127,8 @@ Chưa có `evaluation/result.json` thì `testCases = 0`, `generatedAt` và mọi
 - Mỗi request ghi một dòng log: `requestId`, endpoint, mã kết quả, thời gian xử lý, và số token nếu có gọi LLM. Chạy uvicorn với `--no-access-log` để log không có IP.
 - Hồ sơ hành vi gửi cho LLM chỉ là số thống kê, không có họ tên, số điện thoại hay số tài khoản (Spec 6.2).
 - Lỗi kiểm tra dữ liệu không lặp lại nội dung đã gửi.
-- Trường thừa như `scenarioTag` bị bỏ qua, không bao giờ được dùng làm input.
+- Trường thừa như `scenarioTag` bị bỏ qua, không bao giờ được dùng làm input. Engine không nhận họ tên, số điện thoại, tên người nhận.
+
+## Dữ liệu
+
+Dữ liệu persona dựng từ bộ mô phỏng BankSim (CC BY-NC-SA 4.0) và phần phủ do nhóm tự đặt; không có thông tin cá nhân thật. Xem `data/README.md`.

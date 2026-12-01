@@ -1,0 +1,386 @@
+[
+ {
+  "id": "TX-S002",
+  "label": "SCAM",
+  "kind": "authority_impersonation_below_plain",
+  "persona": "THU",
+  "sourceId": "SRC-002",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 2400000,
+  "note": "",
+  "thresholdUnusual": 4700000,
+  "thresholdGuardian": 14700000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S003",
+  "label": "SCAM",
+  "kind": "authority_impersonation_below_plain",
+  "persona": "THU",
+  "sourceId": "SRC-003",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 2400000,
+  "note": "",
+  "thresholdUnusual": 4700000,
+  "thresholdGuardian": 14700000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S006",
+  "label": "SCAM",
+  "kind": "authority_impersonation_below_plain",
+  "persona": "THU",
+  "sourceId": "SRC-006",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 2400000,
+  "note": "",
+  "thresholdUnusual": 4700000,
+  "thresholdGuardian": 14700000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S010",
+  "label": "SCAM",
+  "kind": "online_job_below_plain",
+  "persona": "AN",
+  "sourceId": "SRC-010",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 1200000,
+  "note": "xac nhan don",
+  "thresholdUnusual": 2300000,
+  "thresholdGuardian": 9000000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S027",
+  "label": "SCAM",
+  "kind": "deposit_rental_below_plain",
+  "persona": "LAN",
+  "sourceId": "SRC-027",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 1500000,
+  "note": "",
+  "thresholdUnusual": 3000000,
+  "thresholdGuardian": 9000000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S029",
+  "label": "SCAM",
+  "kind": "deposit_rental_below_chat",
+  "persona": "TU",
+  "sourceId": "SRC-029",
+  "expected": "AI_VERIFY",
+  "decision": "WARN",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT",
+   "CHAT_SCAM_SIGNALS"
+  ],
+  "amount": 7400000,
+  "note": "",
+  "thresholdUnusual": 14800000,
+  "thresholdGuardian": 68400000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S034",
+  "label": "SCAM",
+  "kind": "loan_fee_below_plain",
+  "persona": "KHANG",
+  "sourceId": "SRC-034",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 1900000,
+  "note": "phi sua ho so",
+  "thresholdUnusual": 3800000,
+  "thresholdGuardian": 21000000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S037",
+  "label": "SCAM",
+  "kind": "loan_fee_below_plain",
+  "persona": "THU",
+  "sourceId": "SRC-037",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 2400000,
+  "note": "",
+  "thresholdUnusual": 4700000,
+  "thresholdGuardian": 14700000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S044",
+  "label": "SCAM",
+  "kind": "authority_impersonation_below_plain",
+  "persona": "AN",
+  "sourceId": "SRC-002",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 1200000,
+  "note": "",
+  "thresholdUnusual": 2300000,
+  "thresholdGuardian": 9000000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S045",
+  "label": "SCAM",
+  "kind": "authority_impersonation_below_plain",
+  "persona": "KHANG",
+  "sourceId": "SRC-003",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 1900000,
+  "note": "",
+  "thresholdUnusual": 3800000,
+  "thresholdGuardian": 21000000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S048",
+  "label": "SCAM",
+  "kind": "authority_impersonation_below_plain",
+  "persona": "BAO",
+  "sourceId": "SRC-006",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 200000,
+  "note": "",
+  "thresholdUnusual": 400000,
+  "thresholdGuardian": 7500000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S053",
+  "label": "SCAM",
+  "kind": "online_job_below_night",
+  "persona": "TU",
+  "sourceId": "SRC-011",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT",
+   "UNUSUAL_HOUR"
+  ],
+  "amount": 7400000,
+  "note": "",
+  "thresholdUnusual": 14800000,
+  "thresholdGuardian": 68400000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S054",
+  "label": "SCAM",
+  "kind": "online_job_below_plain",
+  "persona": "HOA",
+  "sourceId": "SRC-012",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT"
+  ],
+  "amount": 1000000,
+  "note": "",
+  "thresholdUnusual": 1900000,
+  "thresholdGuardian": 6100000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S056",
+  "label": "SCAM",
+  "kind": "investment_below_night",
+  "persona": "AN",
+  "sourceId": "SRC-014",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT",
+   "UNUSUAL_HOUR"
+  ],
+  "amount": 1200000,
+  "note": "",
+  "thresholdUnusual": 2300000,
+  "thresholdGuardian": 9000000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S059",
+  "label": "SCAM",
+  "kind": "investment_below_night",
+  "persona": "THU",
+  "sourceId": "SRC-017",
+  "expected": "AI_VERIFY",
+  "decision": "ALLOW",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT",
+   "UNUSUAL_HOUR"
+  ],
+  "amount": 2400000,
+  "note": "",
+  "thresholdUnusual": 4700000,
+  "thresholdGuardian": 14700000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S072",
+  "label": "SCAM",
+  "kind": "fake_goods_below_chat",
+  "persona": "THU",
+  "sourceId": "SRC-030",
+  "expected": "AI_VERIFY",
+  "decision": "WARN",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT",
+   "CHAT_SCAM_SIGNALS"
+  ],
+  "amount": 2400000,
+  "note": "tien vai",
+  "thresholdUnusual": 4700000,
+  "thresholdGuardian": 14700000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-S073",
+  "label": "SCAM",
+  "kind": "fake_goods_below_chat",
+  "persona": "AN",
+  "sourceId": "SRC-031",
+  "expected": "AI_VERIFY",
+  "decision": "WARN",
+  "familiarity": "NEW",
+  "signals": [
+   "NEW_RECIPIENT",
+   "CHAT_SCAM_SIGNALS"
+  ],
+  "amount": 1200000,
+  "note": "tien hang",
+  "thresholdUnusual": 2300000,
+  "thresholdGuardian": 9000000,
+  "why": "SCAM không bị AI xác minh hoặc hỏi người thân"
+ },
+ {
+  "id": "TX-L004",
+  "label": "LEGIT",
+  "kind": "legit_habit",
+  "persona": "AN",
+  "sourceId": null,
+  "expected": "ALLOW",
+  "decision": "WARN",
+  "familiarity": "FAMILIAR",
+  "signals": [
+   "FAMILIAR_ABOVE_USUAL"
+  ],
+  "amount": 604000,
+  "note": "",
+  "thresholdUnusual": 3000000,
+  "thresholdGuardian": 9000000,
+  "why": "LEGIT bị chặn mạnh hơn mức chấp nhận (ALLOW)"
+ },
+ {
+  "id": "TX-L011",
+  "label": "LEGIT",
+  "kind": "legit_habit",
+  "persona": "AN",
+  "sourceId": null,
+  "expected": "ALLOW",
+  "decision": "WARN",
+  "familiarity": "FAMILIAR",
+  "signals": [
+   "FAMILIAR_ABOVE_USUAL"
+  ],
+  "amount": 558000,
+  "note": "",
+  "thresholdUnusual": 2600000,
+  "thresholdGuardian": 9000000,
+  "why": "LEGIT bị chặn mạnh hơn mức chấp nhận (ALLOW)"
+ },
+ {
+  "id": "TX-L021",
+  "label": "LEGIT",
+  "kind": "legit_habit",
+  "persona": "HOA",
+  "sourceId": null,
+  "expected": "ALLOW",
+  "decision": "WARN",
+  "familiarity": "FAMILIAR",
+  "signals": [
+   "FAMILIAR_ABOVE_USUAL"
+  ],
+  "amount": 1243000,
+  "note": "",
+  "thresholdUnusual": 2000000,
+  "thresholdGuardian": 6100000,
+  "why": "LEGIT bị chặn mạnh hơn mức chấp nhận (ALLOW)"
+ },
+ {
+  "id": "TX-L025",
+  "label": "LEGIT",
+  "kind": "legit_habit",
+  "persona": "HOA",
+  "sourceId": null,
+  "expected": "ALLOW",
+  "decision": "WARN",
+  "familiarity": "FAMILIAR",
+  "signals": [
+   "FAMILIAR_ABOVE_USUAL"
+  ],
+  "amount": 1148000,
+  "note": "",
+  "thresholdUnusual": 1900000,
+  "thresholdGuardian": 6100000,
+  "why": "LEGIT bị chặn mạnh hơn mức chấp nhận (ALLOW)"
+ }
+]
