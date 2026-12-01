@@ -1,0 +1,11 @@
+{
+  "testCases": 0,
+  "bankSimInterruptionRate": 0.1049,
+  "bankSimRun": {
+    "source": "ealaxi/banksim1 (CC BY-NC-SA 4.0)",
+    "customers": 2617,
+    "scoredPayments": 73986,
+    "method": "days 0-149 history, days 150-179 scored in SAFE mode; amounts scaled to a 300,000 VND median",
+    "runAt": "2026-12-01T10:10:52+00:00"
+  }
+}
