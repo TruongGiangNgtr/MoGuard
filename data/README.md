@@ -35,6 +35,8 @@ Cột `fraud` của BankSim là gian lận thẻ thanh toán, không phải nạ
 | `scripts/build_seed.py` | Sinh file seed từ BankSim và Data Model 8.2, seed ngẫu nhiên cố định; ngưỡng tính bằng hàm của engine | Có |
 | `scripts/run_scenarios.py` | Chạy `/score` cho kịch bản 1–8 trên file seed | Có |
 | `scripts/banksim_interruption.py` | Đo `bankSimInterruptionRate` trên khách hàng hợp lệ ngoài persona, gộp vào `engine/evaluation/result.json` | Có |
+| `testset/story_sources.jsonl`, `testset/stories_source.jsonl` | 42 vụ lừa đảo có nguồn báo chính thống và 60 câu chuyện có nhãn cho AI xác minh | Có |
+| `scripts/check_stories.py` | Kiểm tập câu chuyện theo tiêu chí nghiệm thu | Có |
 | `parity/cases.json`, `scripts/parity.py` | Bộ input đối chiếu Mock của backend với engine (Test Plan 6.3) | Có (kết quả chạy thì không) |
 
 ## Tái tạo

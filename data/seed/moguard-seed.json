@@ -71,7 +71,7 @@
     "newAfterDay30": 9
    }
   },
-  "contentSha256": "28d4cda003d8fe0e44bb4f663c34ab60f391109ea008dfb21614d73f3b8865c4"
+  "contentSha256": "71f51e91c8e470732b896e39ddde8ba1bc1d5c85272853ee6e409d7dcb15951d"
  },
  "personas": [
   {
@@ -83,15 +83,15 @@
    "protection": {
     "safeMode": "ON",
     "waitMinutes": 60,
-    "thresholdUnusual": 2800000,
-    "thresholdGuardian": 9300000,
+    "thresholdUnusual": 3000000,
+    "thresholdGuardian": 9000000,
     "thresholdSource": "AI",
     "usualAmountAnswer": null,
     "initialSetupDone": true
    },
    "thresholdBasis": {
     "basedOnTransactions": 50,
-    "personalWeight": 0.71
+    "personalWeight": 1.0
    }
   },
   {
@@ -103,15 +103,15 @@
    "protection": {
     "safeMode": "OFF",
     "waitMinutes": 60,
-    "thresholdUnusual": 4000000,
-    "thresholdGuardian": 20900000,
+    "thresholdUnusual": 3800000,
+    "thresholdGuardian": 21000000,
     "thresholdSource": "AI",
     "usualAmountAnswer": null,
     "initialSetupDone": false
    },
    "thresholdBasis": {
     "basedOnTransactions": 81,
-    "personalWeight": 0.8
+    "personalWeight": 1.0
    }
   },
   {
@@ -123,15 +123,15 @@
    "protection": {
     "safeMode": "OFF",
     "waitMinutes": 60,
-    "thresholdUnusual": 2700000,
-    "thresholdGuardian": 9800000,
+    "thresholdUnusual": 1900000,
+    "thresholdGuardian": 6100000,
     "thresholdSource": "AI",
     "usualAmountAnswer": null,
     "initialSetupDone": false
    },
    "thresholdBasis": {
     "basedOnTransactions": 56,
-    "personalWeight": 0.74
+    "personalWeight": 1.0
    }
   },
   {
@@ -143,15 +143,15 @@
    "protection": {
     "safeMode": "ON",
     "waitMinutes": 60,
-    "thresholdUnusual": 500000,
-    "thresholdGuardian": 7100000,
+    "thresholdUnusual": 400000,
+    "thresholdGuardian": 7500000,
     "thresholdSource": "AI",
     "usualAmountAnswer": null,
     "initialSetupDone": true
    },
    "thresholdBasis": {
     "basedOnTransactions": 90,
-    "personalWeight": 0.82
+    "personalWeight": 1.0
    }
   },
   {
@@ -163,15 +163,15 @@
    "protection": {
     "safeMode": "ON",
     "waitMinutes": 60,
-    "thresholdUnusual": 4800000,
-    "thresholdGuardian": 16700000,
+    "thresholdUnusual": 4700000,
+    "thresholdGuardian": 14700000,
     "thresholdSource": "AI",
     "usualAmountAnswer": null,
     "initialSetupDone": true
    },
    "thresholdBasis": {
     "basedOnTransactions": 27,
-    "personalWeight": 0.57
+    "personalWeight": 0.9
    }
   },
   {
@@ -183,15 +183,15 @@
    "protection": {
     "safeMode": "ON",
     "waitMinutes": 60,
-    "thresholdUnusual": 2000000,
-    "thresholdGuardian": 8100000,
+    "thresholdUnusual": 2300000,
+    "thresholdGuardian": 9000000,
     "thresholdSource": "AI",
     "usualAmountAnswer": null,
     "initialSetupDone": true
    },
    "thresholdBasis": {
     "basedOnTransactions": 66,
-    "personalWeight": 0.77
+    "personalWeight": 1.0
    }
   },
   {
@@ -203,15 +203,15 @@
    "protection": {
     "safeMode": "OFF",
     "waitMinutes": 60,
-    "thresholdUnusual": 12700000,
-    "thresholdGuardian": 57900000,
+    "thresholdUnusual": 14800000,
+    "thresholdGuardian": 68400000,
     "thresholdSource": "AI",
     "usualAmountAnswer": null,
     "initialSetupDone": false
    },
    "thresholdBasis": {
     "basedOnTransactions": 72,
-    "personalWeight": 0.78
+    "personalWeight": 1.0
    }
   }
  ],
