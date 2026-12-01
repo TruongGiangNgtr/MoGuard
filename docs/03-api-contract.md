@@ -1,6 +1,6 @@
 # 03 · API Contract
 
-> Phiên bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: `verification/story`, `/verify/prompts`, `/verify/analyze`, tạm giữ, `AI_HOLD_ACTIVE`, tóm tắt AI cho người thân) · 01/12/2026 · Bản 1.2: `/internal/v1/health` không cần khóa · Bản 1.1: gửi lại yêu cầu người thân, `REQUEST_EXPIRED`, xem trước theo BR-28 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md) và [02 · Data Model & Persona](02-data-model-persona.md). Đây là "hợp đồng" giữa frontend, backend và Risk Engine: mỗi bên code theo tài liệu này và có thể dùng dữ liệu giả (mock) trong lúc phần kia chưa xong. Thay đổi hợp đồng phải báo cả nhóm và tăng phiên bản.
+> Phiên bản 1.4 (ví dụ đủ 4 câu hỏi gợi ý, `STORY_SCAM_SIGNALS` do backend thêm, `personalWeight` theo BR-26 mới, tỉ lệ can thiệp mạnh, `/evaluation` trả `null`) · 01/12/2026 · Bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: `verification/story`, `/verify/prompts`, `/verify/analyze`, tạm giữ, `AI_HOLD_ACTIVE`, tóm tắt AI cho người thân) · 01/12/2026 · Bản 1.2: `/internal/v1/health` không cần khóa · Bản 1.1: gửi lại yêu cầu người thân, `REQUEST_EXPIRED`, xem trước theo BR-28 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md) và [02 · Data Model & Persona](02-data-model-persona.md). Đây là "hợp đồng" giữa frontend, backend và Risk Engine: mỗi bên code theo tài liệu này và có thể dùng dữ liệu giả (mock) trong lúc phần kia chưa xong. Thay đổi hợp đồng phải báo cả nhóm và tăng phiên bản.
 
 ## 1. Quy ước chung
 
@@ -349,7 +349,9 @@ Hợp lệ khi giao dịch `VERIFYING` (SRS 3.4).
 {
   "prompts": [
     { "id": "OJ1", "text": "Bạn có phải nạp tiền trước để nhận nhiệm vụ hoặc hoa hồng không?" },
-    { "id": "G1", "text": "Có ai đang hướng dẫn bạn chuyển khoản qua điện thoại hoặc tin nhắn không?" }
+    { "id": "OJ2", "text": "Bạn được hứa trả lại tiền gốc kèm tiền thưởng sau khi làm nhiệm vụ phải không?" },
+    { "id": "G1", "text": "Có ai đang hướng dẫn bạn chuyển khoản qua điện thoại hoặc tin nhắn không?" },
+    { "id": "G2", "text": "Người nhận có dặn bạn giữ bí mật, không kể với người thân không?" }
   ],
   "remainingToday": 8
 }
@@ -595,10 +597,10 @@ Risk Engine chứa bộ luật quyết định (ma trận SRS mục 5) và trả
 // Request
 { "user": { "ageYears": 62, "accountAgeDays": 1095 }, "history": [ "…" ], "usualAmountAnswer": null }
 // Response
-{ "thresholdUnusual": 5000000, "thresholdGuardian": 15000000, "source": "AI", "basedOnTransactions": 34, "personalWeight": 0.63 }
+{ "thresholdUnusual": 5000000, "thresholdGuardian": 15000000, "source": "AI", "basedOnTransactions": 34, "personalWeight": 1.0 }
 ```
 
-`source = DEFAULT` khi chưa có lịch sử. Engine trả giá trị thô; backend áp giới hạn 20% khi tính hằng tháng.
+`source = DEFAULT` khi chưa có lịch sử. `personalWeight = min(1, n / 30)` (BR-26): từ 30 giao dịch là 1,0. Engine trả giá trị thô; backend áp giới hạn 20% khi tính hằng tháng. Request không có thời điểm giao dịch nên engine không lọc cửa sổ 180 ngày; backend gửi đúng lịch sử 180 ngày.
 
 ### 5.3 `POST /internal/v1/chat/analyze`
 
@@ -621,10 +623,10 @@ Engine không lưu ảnh, không ghi ảnh vào log. `quote` tối đa 120 ký t
 // Request
 { "purpose": "ONLINE_JOB" }
 // Response
-{ "prompts": [ { "id": "OJ1", "text": "…" }, { "id": "G1", "text": "…" } ] }
+{ "prompts": [ { "id": "OJ1", "text": "…" }, { "id": "OJ2", "text": "…" }, { "id": "G1", "text": "…" }, { "id": "G2", "text": "…" } ] }
 ```
 
-Lấy từ ngân hàng câu hỏi ([Risk Engine Spec mục 6.1](06-risk-engine-spec.md#61-câu-hỏi-gợi-ý)). `purpose` lạ → `400 VALIDATION_ERROR`.
+Lấy từ ngân hàng câu hỏi ([Risk Engine Spec mục 6.1](06-risk-engine-spec.md#61-câu-hỏi-gợi-ý)): câu của mục đích trước, rồi câu chung, tối đa 4 câu. `purpose` lạ → `400 VALIDATION_ERROR`.
 
 ### 5.5 `POST /internal/v1/verify/analyze`
 
@@ -673,6 +675,7 @@ Lấy từ ngân hàng câu hỏi ([Risk Engine Spec mục 6.1](06-risk-engine-s
 {
   "generatedAt": "…", "testCases": 150,
   "recall": 0.0, "recallExtended": 0.0, "precision": 0.0, "interruptionRate": 0.0, "bankSimInterruptionRate": 0.0,
+  "strongInterventionRate": 0.0, "bankSimStrongInterventionRate": 0.0,
   "confusionMatrix": { "labels": ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"], "scam": [0, 0, 0, 0], "legit": [0, 0, 0, 0] },
   "aiVerdict": {
     "storyCases": 0,
@@ -682,7 +685,7 @@ Lấy từ ngân hàng câu hỏi ([Risk Engine Spec mục 6.1](06-risk-engine-s
 }
 ```
 
-Số liệu lấy từ file kết quả do Risk Engine sinh khi chạy tập test; giá trị `0.0` ở trên chỉ là mẫu định dạng. Định nghĩa từng số đo, gồm `aiVerdict` (có và không có hồ sơ hành vi), ở [Risk Engine Spec mục 9.2](06-risk-engine-spec.md#92-số-đo).
+Số liệu lấy từ file kết quả do Risk Engine sinh khi chạy tập test; giá trị `0.0` ở trên chỉ là mẫu định dạng. **Chưa có kết quả** thì `testCases = 0`, còn `generatedAt` và mọi số đo (kể cả `confusionMatrix`, `aiVerdict`) là `null`; frontend hiển thị "chưa có số liệu". Tỉ lệ làm phiền (`interruptionRate`) và tỉ lệ can thiệp mạnh (`strongInterventionRate`) được hiển thị ngang hàng (DEC-56). Định nghĩa từng số đo, gồm `aiVerdict` (có và không có hồ sơ hành vi), ở [Risk Engine Spec mục 9.2](06-risk-engine-spec.md#92-số-đo).
 
 ## 6. Mã tín hiệu
 
@@ -698,7 +701,7 @@ Số liệu lấy từ file kết quả do Risk Engine sinh khi chạy tập tes
 | | `RISKY_NOTE` | Nội dung chuyển khoản chứa từ khóa rủi ro |
 | | `NEW_ACCOUNT` | Tài khoản mới mở |
 | | `CHAT_SCAM_SIGNALS` | Đoạn chat có dấu hiệu lừa đảo |
-| | `STORY_SCAM_SIGNALS` | Câu chuyện hoặc ảnh ở AI xác minh có dấu hiệu lừa đảo |
+| | `STORY_SCAM_SIGNALS` | Câu chuyện hoặc ảnh ở AI xác minh có dấu hiệu lừa đảo. Backend tự thêm vào `assessments.signals` khi `signals` của `/verify/analyze` không rỗng; engine không trả mã này |
 | | `AI_HOLD_CARRY_OVER` | Tạm giữ vì cùng người nhận trong 24 giờ sau kết luận `SCAM_LIKELY` (BR-39) |
 | Đoạn chat và câu chuyện (`type`) | `AUTHORITY_IMPERSONATION` | Giả danh công an, tòa án, ngân hàng, cơ quan nhà nước |
 | | `URGENCY` | Tạo áp lực thời gian |

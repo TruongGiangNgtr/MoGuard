@@ -1,6 +1,6 @@
 # 06 · Risk Engine Spec
 
-> Phiên bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: hồ sơ hành vi, `/verify/analyze`, áp kết luận AI, bộ nhớ đặc trưng, số đo có/không có hồ sơ, hướng dẫn kết nối LLM) · 01/12/2026 · Bản 1.2: LLM Claude Haiku 5.5, ngưỡng seed tính sẵn, vòng cập nhật ngưỡng, BankSim · Bản 1.1: số đo theo Tổng quan mục 13, thêm từ khóa · Bản 1.0: 29/11/2026 · Chủ sở hữu: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md) và [03 · API Contract mục 5–6](03-api-contract.md#5-api-nội-bộ-risk-engine). Tài liệu này đặc tả **cách** engine tính toán. Con số nghiệp vụ (N, D, phân vị, `k`) được ghi trong SRS mục 4; ở đây chỉ tham chiếu và mô tả thuật toán. Chốt SRS OPEN-01, OPEN-02, OPEN-03 và DM-OPEN-02.
+> Phiên bản 1.4 (BR-26 mới `w = min(1, n/30)`, tỉ lệ can thiệp mạnh, bảng lý do, `/evaluation` trả `null`, nguồn BankSim `ealaxi/banksim1`; DEC-55 – DEC-60) · 01/12/2026 · Bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: hồ sơ hành vi, `/verify/analyze`, áp kết luận AI, bộ nhớ đặc trưng, số đo có/không có hồ sơ, hướng dẫn kết nối LLM) · 01/12/2026 · Bản 1.2: LLM Claude Haiku 5.5, ngưỡng seed tính sẵn, vòng cập nhật ngưỡng, BankSim · Bản 1.1: số đo theo Tổng quan mục 13, thêm từ khóa · Bản 1.0: 29/11/2026 · Chủ sở hữu: Triển. Dựa trên [01 · SRS](01-srs.md), [02 · Data Model](02-data-model-persona.md) và [03 · API Contract mục 5–6](03-api-contract.md#5-api-nội-bộ-risk-engine). Tài liệu này đặc tả **cách** engine tính toán. Con số nghiệp vụ (N, D, phân vị, `k`) được ghi trong SRS mục 4; ở đây chỉ tham chiếu và mô tả thuật toán. Chốt SRS OPEN-01, OPEN-02, OPEN-03 và DM-OPEN-02.
 
 ## 1. Phạm vi và nguyên tắc
 
@@ -25,7 +25,7 @@ Thứ tự mức rủi ro dùng trong toàn tài liệu: `ALLOW` < `WARN` < `AI_
 | P-03 | Ngưỡng bất thường cá nhân | P90 số tiền lịch sử | BR-23 |
 | P-04 | Ngưỡng người thân cá nhân | 3 × P95 số tiền lịch sử | BR-23 |
 | P-05 | Ngưỡng riêng cho người nhận Quen thuộc | max(2 × trung vị, P90) số tiền đã chuyển cho chính người đó | BR-23 |
-| P-06 | Hệ số chuyển dần sang baseline cá nhân | `k = 20`, `w = n / (n + k)` | BR-26 |
+| P-06 | Hệ số chuyển dần sang baseline cá nhân | `w = min(1, n / 30)`; từ 30 giao dịch ngưỡng hoàn toàn cá nhân | BR-26 |
 | P-07 | Mức mặc định theo nhóm tuổi | Bảng mục 4.3 | BR-26 |
 | P-08 | Làm tròn ngưỡng | Làm tròn **lên** bội số 100.000đ | – |
 | P-09 | Tài khoản mới (`NEW_ACCOUNT`) | `accountAgeDays` < 30 | – |
@@ -44,7 +44,7 @@ Mọi tham số nằm trong một file cấu hình của engine (`engine/app/con
 Áp dụng trước mọi phép tính trên `history`:
 
 1. Bỏ giao dịch có `markedScam = true` (BR-24). Giao dịch bị đánh dấu lừa đảo cũng không được tính khi xét mức quen thuộc.
-2. Chỉ giữ giao dịch có `completedAt` trong 180 ngày trước `transaction.createdAt` (backend đã lọc; engine lọc lại để an toàn).
+2. Chỉ giữ giao dịch có `completedAt` trong 180 ngày trước `transaction.createdAt` (backend đã lọc; engine lọc lại để an toàn). Riêng `/thresholds/suggest` không có thời điểm giao dịch nên engine không lọc lại; backend chịu trách nhiệm gửi đúng lịch sử 180 ngày (Data Model mục 5).
 3. Đổi thời gian sang giờ Việt Nam (UTC+7) khi xét giờ trong ngày.
 4. `history` rỗng là hợp lệ (tài khoản mới, user vừa đăng ký).
 
@@ -64,7 +64,7 @@ Với `n` = số giao dịch sau bước chuẩn bị:
 ### 4.2 Kết hợp với mức mặc định
 
 ```
-w = n / (n + 20)
+w = min(1, n / 30)
 thresholdUnusual  = roundUp100k( w × personalUnusual  + (1 − w) × defaultUnusual  )
 thresholdGuardian = roundUp100k( w × personalGuardian + (1 − w) × defaultGuardian )
 nếu thresholdGuardian ≤ thresholdUnusual → thresholdGuardian = thresholdUnusual + 100.000
@@ -73,7 +73,8 @@ nếu thresholdGuardian ≤ thresholdUnusual → thresholdGuardian = thresholdUn
 | `n` | `source` trả về | `personalWeight` |
 | --- | --- | --- |
 | 0 | `DEFAULT` (chỉ dùng mức mặc định) | 0 |
-| ≥ 1 | `AI` | `w`, làm tròn 2 chữ số |
+| 1 – 29 | `AI` | `w`, làm tròn 2 chữ số |
+| ≥ 30 | `AI` | 1,0 (mức mặc định không còn ảnh hưởng) |
 
 `basedOnTransactions = n`. Engine trả giá trị thô; backend áp giới hạn tăng 20% khi tính hằng tháng (BR-24) và quyết định có ghi đè ngưỡng `USER` hay không.
 
@@ -85,18 +86,23 @@ nếu thresholdGuardian ≤ thresholdUnusual → thresholdGuardian = thresholdUn
 | 25–54 | 5.000.000đ | 20.000.000đ |
 | 55 trở lên | 2.000.000đ | 10.000.000đ |
 
-Nếu có `usualAmountAnswer` (câu trả lời FR-SAFE-03) thì thay bảng trên bằng: `defaultUnusual = 2 × usualAmountAnswer`, `defaultGuardian = 6 × usualAmountAnswer`. Mức mặc định là hằng số cố định, không học từ dữ liệu user khác (BR-26).
+Nếu có `usualAmountAnswer` (câu trả lời FR-SAFE-03) thì thay bảng trên bằng: `defaultUnusual = 2 × usualAmountAnswer`, `defaultGuardian = 6 × usualAmountAnswer`. Mức mặc định là hằng số cố định, **giá trị giả lập** do nhóm đặt (không dựa trên khảo sát chi tiêu), không học từ dữ liệu user khác, và chỉ ảnh hưởng khi user chưa đủ 30 giao dịch (BR-26).
 
-### 4.4 Kết quả mô phỏng trên persona
+**Giới hạn của mốc 30:** với khoảng 30 giao dịch, 3 × P95 phụ thuộc vào 1–2 giao dịch lớn nhất, nên một khoản mua lớn có thể đẩy ngưỡng người thân lên cao. Giới hạn tăng 20% mỗi tháng (BR-24) chỉ làm dịu điều này cho user đang dùng, không áp cho ngưỡng tính lần đầu.
 
-Mô phỏng lịch sử 6 tháng theo [Data Model mục 8.2](02-data-model-persona.md#82-lịch-sử-giao-dịch-theo-persona) (seed cố định, chưa phải dữ liệu seed chính thức). Số liệu chính thức sẽ cập nhật khi script `data/` chạy xong.
+### 4.4 Ngưỡng của persona
 
-| Persona | `n` | `w` | Bất thường | Người thân |
-| --- | --- | --- | --- | --- |
-| LAN (62) | ~52 | 0,72 | ~2,3 triệu | ~8,9 triệu |
-| BAO (20) | ~92 | 0,82 | ~0,4 triệu | ~6,0 triệu |
-| AN (21) | ~69 | 0,78 | ~0,6 triệu | ~8,0 triệu |
-| TU (27) | ~73 | 0,79 | ~11,9 triệu | ~35 triệu |
+Tính bằng công thức mục 4.2 trên lịch sử của file seed `data/seed/moguard-seed.json` (giá trị chính thức nằm trong file seed sau khi sinh lại theo DEC-55):
+
+| Persona | `n` | Bất thường | Người thân |
+| --- | --- | --- | --- |
+| LAN | 50 | 3,0 triệu | 9,0 triệu |
+| KHANG | 81 | 3,8 triệu | 21,0 triệu |
+| HOA | 56 | 1,9 triệu | 6,1 triệu |
+| BAO | 90 | 0,4 triệu | 7,5 triệu |
+| THU | 27 | 4,7 triệu | 14,7 triệu |
+| AN | 66 | 2,3 triệu | 9,0 triệu |
+| TU | 72 | 14,8 triệu | 68,4 triệu |
 
 ### 4.5 Ngưỡng ban đầu của persona và vòng cập nhật theo thói quen
 
@@ -297,7 +303,7 @@ Engine tính `outcome`, `aiHold`, `redWarning` theo SRS mục 5.1:
 | `score.decision = AI_VERIFY`, `verdict = PLAUSIBLE`, `chatSignals` rỗng, `signals` của câu chuyện rỗng, `score.signals` không có tín hiệu **Phụ** nào (mục 5.5), `familiarity ≠ FAMILIAR` (BR-06) | `WARN` | `false` |
 | Còn lại | `GUARDIAN_REQUIRED` | `false` |
 
-`redWarning = score.redWarning` hoặc `verdict = SCAM_LIKELY`. `rulesApplied` gồm `BR-37`, thêm `BR-06` khi hạ về `WARN`, `BR-39` khi `aiHold = true`. Khi câu chuyện có dấu hiệu, `signals` của response có thêm mã hành vi `STORY_SCAM_SIGNALS` để backend lưu vào `assessments`.
+`redWarning = score.redWarning` hoặc `verdict = SCAM_LIKELY`. `rulesApplied` gồm `BR-37`, thêm `BR-06` khi hạ về `WARN`, `BR-39` khi `aiHold = true`. `signals` của response chỉ gồm các dấu hiệu `{type, quote}` của câu chuyện (API Contract 5.5); khi danh sách này không rỗng, **backend** tự thêm mã hành vi `STORY_SCAM_SIGNALS` vào `assessments.signals`.
 
 ### 6.5 Đặc trưng cho bộ nhớ
 
@@ -310,11 +316,65 @@ LLM lỗi, trả sai schema sau hậu kiểm, hoặc quá thời gian nội bộ
 ## 7. Lý do hiển thị (`reasons`)
 
 - Tối đa 2 câu, mỗi câu tối đa 80 ký tự, văn phong trung lập, không kết tội người nhận, không link, không nhắc OTP hay mật khẩu (BR-35).
-- Sinh từ mẫu cố định theo mã tín hiệu, không dùng LLM, để luôn đúng giới hạn và chạy được khi LLM lỗi.
-- Thứ tự ưu tiên chọn: `STORY_SCAM_SIGNALS` (theo `scenarioType`) → `CHAT_SCAM_SIGNALS` → `AMOUNT_ABOVE_GUARDIAN` → `CUMULATIVE_24H` → `RISKY_NOTE` → `AMOUNT_ABOVE_UNUSUAL` / `FAMILIAR_ABOVE_USUAL` → `NEW_RECIPIENT` → tín hiệu phụ còn lại.
+- **Không dùng chữ "bạn"**: cùng một `reasons` hiển thị cho cả user lẫn người thân (FR-GRD-04).
+- Sinh từ mẫu cố định, không dùng LLM, để luôn đúng giới hạn và chạy được khi LLM lỗi.
 - `decision = ALLOW` → `reasons = []`.
 
-Ví dụ mẫu: `STORY_SCAM_SIGNALS` với `scenarioType = ONLINE_JOB` → "Câu chuyện khớp kịch bản lừa đảo việc làm online"; `verdict = UNCERTAIN` → "Thông tin chưa đủ để chắc chắn giao dịch an toàn"; `AMOUNT_ABOVE_GUARDIAN` → "Số tiền gấp {x} lần mức bạn thường chuyển", với `x` = `comparedAmount` / trung vị lịch sử, làm tròn số nguyên (bỏ phần "gấp x lần" nếu lịch sử rỗng).
+**Cách ghép.** Với `/score`: lấy 2 câu đầu tiên theo bảng tín hiệu hành vi, đúng thứ tự ưu tiên. Với `/verify/analyze`: dòng 1 theo kết luận AI; dòng 2 là câu đầu tiên chưa trùng, xét lần lượt dấu hiệu trong câu chuyện → đoạn chat → tín hiệu `/score`. Khi chọn dòng 2, bỏ qua dấu hiệu trùng ý với loại kịch bản: `AUTHORITY_IMPERSONATION` ↔ `AUTHORITY_IMPERSONATION`, `INVESTMENT` ↔ `INVESTMENT_PROMISE`, `FAKE_RELATIVE` ↔ `IMPERSONATED_RELATIVE`.
+
+**Dòng 1 theo kết luận AI**
+
+| Khi nào | Câu |
+| --- | --- |
+| `PLAUSIBLE`, `outcome = WARN` | Câu chuyện hợp lý, chưa thấy dấu hiệu lừa đảo |
+| `PLAUSIBLE`, `outcome = GUARDIAN_REQUIRED` | Câu chuyện hợp lý, nhưng giao dịch vẫn cần người thân xác nhận |
+| `UNCERTAIN` | Thông tin chưa đủ để chắc chắn giao dịch an toàn |
+| `SCAM_LIKELY` | Câu theo `scenarioType` ở bảng dưới |
+
+**`scenarioType` (khi `SCAM_LIKELY`)**
+
+| Mã | Câu |
+| --- | --- |
+| `AUTHORITY_IMPERSONATION` | Câu chuyện có dấu hiệu giống kịch bản giả danh cơ quan nhà nước |
+| `ONLINE_JOB` | Câu chuyện có dấu hiệu giống kịch bản lừa đảo việc làm online |
+| `INVESTMENT` | Câu chuyện có dấu hiệu giống kịch bản lừa đảo đầu tư |
+| `FAKE_RELATIVE` | Câu chuyện có dấu hiệu giống kịch bản giả người thân nhờ chuyển tiền |
+| `DEPOSIT_RENTAL` | Câu chuyện có dấu hiệu giống kịch bản lừa đảo đặt cọc thuê nhà |
+| `FAKE_GOODS` | Câu chuyện có dấu hiệu giống kịch bản lừa đảo mua bán, giao hàng |
+| `LOAN_FEE` | Câu chuyện có dấu hiệu giống kịch bản vay tiền phải đóng phí trước |
+| `ROMANCE` | Câu chuyện có dấu hiệu giống kịch bản lừa đảo tình cảm, nhận quà |
+| `OTHER_SCAM`, `NONE` | Câu chuyện có dấu hiệu giống một kịch bản lừa đảo |
+
+**Dấu hiệu trong câu chuyện và đoạn chat (`type`)**
+
+| Mã | Câu |
+| --- | --- |
+| `AUTHORITY_IMPERSONATION` | Người yêu cầu chuyển tiền tự giới thiệu là cơ quan nhà nước |
+| `URGENCY` | Bị hối thúc phải chuyển gấp |
+| `SECRECY` | Được dặn giữ bí mật, không kể với người thân |
+| `SAFE_ACCOUNT` | Tiền được yêu cầu chuyển vào tài khoản để tạm giữ hoặc xác minh |
+| `UPFRONT_PAYMENT` | Phải nạp tiền trước để nhận nhiệm vụ, hoa hồng hoặc khoản vay |
+| `INVESTMENT_PROMISE` | Có lời hứa lợi nhuận cao hoặc chắc chắn |
+| `CREDENTIAL_REQUEST` | Có yêu cầu cung cấp thông tin đăng nhập hoặc cài ứng dụng lạ |
+| `REMOTE_GUIDANCE` | Có người hướng dẫn chuyển khoản từ xa |
+| `IMPERSONATED_RELATIVE` | Người nhắn tự nhận là người thân nhưng dùng tài khoản hoặc số mới |
+| `UNSEEN_GOODS_SERVICE` | Khoản tiền trả cho hàng, phòng hoặc dịch vụ chưa được xem tận nơi |
+| `OTHER` | Không có câu riêng, chuyển sang lý do kế tiếp |
+
+**Tín hiệu hành vi, theo thứ tự ưu tiên**
+
+| Mã | Câu |
+| --- | --- |
+| `CHAT_SCAM_SIGNALS` | Đoạn chat có dấu hiệu giống kịch bản lừa đảo |
+| `AMOUNT_ABOVE_GUARDIAN` | Số tiền gấp {x} lần mức thường chuyển (`x` = `comparedAmount` / trung vị lịch sử, làm tròn số nguyên). Lịch sử rỗng hoặc `x` < 2: "Số tiền vượt mức cần người thân xác nhận" |
+| `CUMULATIVE_24H` | Tổng tiền chuyển cho tài khoản này trong 24 giờ vượt ngưỡng |
+| `RISKY_NOTE` | Nội dung chuyển khoản có cụm từ thường gặp trong lừa đảo |
+| `AMOUNT_ABOVE_UNUSUAL` | Số tiền cao hơn mức thường chuyển |
+| `FAMILIAR_ABOVE_USUAL` | Số tiền cao hơn mức thường chuyển cho người nhận này |
+| `NEW_RECIPIENT` | Chưa từng chuyển tiền cho tài khoản này |
+| `UNUSUAL_HOUR` | Giao dịch vào giờ ít khi chuyển tiền |
+| `HIGH_FREQUENCY` | Nhiều giao dịch liên tiếp tới người nhận chưa quen |
+| `NEW_ACCOUNT` | Tài khoản ví mới mở chưa lâu |
 
 ## 8. Đọc đoạn chat – `POST /internal/v1/chat/analyze`
 
@@ -337,7 +397,7 @@ Ví dụ mẫu: `STORY_SCAM_SIGNALS` với `scenarioType = ONLINE_JOB` → "Câu
 | Quy mô | Khoảng 150 kịch bản có nhãn `SCAM` / `LEGIT`, khoảng một nửa mỗi loại; phần `LEGIT` gồm cả giao dịch hợp lệ nhưng bất thường ([Tổng quan mục 13](00-overview.md#13-dữ-liệu-và-đánh-giá)) |
 | Nguồn kịch bản lừa đảo | Các dạng phổ biến đã được cơ quan chức năng và ngân hàng cảnh báo công khai: giả danh công an, việc làm online, đầu tư, giả người thân, đặt cọc thuê nhà, hàng giả. Không dùng dữ liệu người thật (BR-31) |
 | Kịch bản hợp lệ | Sinh từ thói quen persona: chuyển cho người quen, người nhận mới số tiền nhỏ, nhà cung cấp mới của TU, các khoản lớn hợp lệ hiếm gặp |
-| Dữ liệu tham chiếu ngoài | **BankSim** (Kaggle `ntnu-testimon/banksim1`, giao dịch thanh toán mô phỏng, không có thông tin cá nhân thật). Dùng để (1) hiệu chỉnh cách sinh dữ liệu persona: hình dạng phân phối số tiền (tỉ lệ so với trung vị), tần suất, tỉ lệ lặp lại cùng người nhận; (2) kiểm chứng ngoài: chạy luật ngưỡng và luật quen thuộc trên khách hàng hợp lệ của BankSim để đo tỉ lệ làm phiền. Không commit file dữ liệu gốc, chỉ commit script và tham số rút ra; kiểm tra giấy phép trên Kaggle trước khi dùng (DEC-34) |
+| Dữ liệu tham chiếu ngoài | **BankSim** (Kaggle `ealaxi/banksim1`, tác giả Edgar Lopez-Rojas, giấy phép CC BY-NC-SA 4.0; giao dịch thanh toán mô phỏng, không có thông tin cá nhân thật). Dùng để (1) hiệu chỉnh cách sinh dữ liệu persona: hình dạng phân phối số tiền (tỉ lệ so với trung vị), tần suất, tỉ lệ lặp lại cùng người nhận; (2) kiểm chứng ngoài: chạy luật ngưỡng và luật quen thuộc trên khách hàng hợp lệ của BankSim để đo tỉ lệ làm phiền. Không commit file dữ liệu gốc, chỉ commit script và tham số rút ra; kiểm tra giấy phép trên Kaggle trước khi dùng (DEC-34) |
 | Tách tập | Tập phát triển (dùng chỉnh tham số) và tập test (chỉ chạy để báo cáo) tách riêng, chia cố định theo seed. Không chỉnh tham số sau khi đã xem kết quả tập test |
 | Câu chuyện | Khoảng 60 câu chuyện có nhãn (một nửa `SCAM`, một nửa `LEGIT`), gắn với giao dịch có `/score` ra `AI_VERIFY` hoặc `GUARDIAN_REQUIRED`. Gồm ít nhất 10 **cặp**: cùng câu chuyện, hai hồ sơ khác nhau, nhãn khác nhau (như kịch bản 8: hợp lý với người hay nhập hàng, đáng ngờ với sinh viên). Viết theo cách người lớn tuổi kể, có cả bản không dấu và lỗi chính tả như khi nói thành chữ |
 | Định dạng | `data/testset/*.jsonl`, mỗi dòng gồm request `/score` (mode `SAFE`), câu chuyện nếu có, nhãn, mức kỳ vọng |
@@ -353,9 +413,13 @@ Ví dụ mẫu: `STORY_SCAM_SIGNALS` với `scenarioType = ONLINE_JOB` → "Câu
 | Precision | Số `SCAM` trong các kịch bản có kết quả `AI_VERIFY` hoặc `GUARDIAN_REQUIRED` / tổng các kịch bản đó |
 | Tỷ lệ làm phiền (`interruptionRate`) | Số kịch bản `LEGIT` có kết quả khác `ALLOW` / tổng `LEGIT` |
 | Confusion matrix | Đếm theo 4 mức cho từng nhãn, đúng schema API Contract 5.6 |
+| Tỉ lệ can thiệp mạnh (`strongInterventionRate`) | Số kịch bản `LEGIT` có kết quả `AI_VERIFY` hoặc `GUARDIAN_REQUIRED` / tổng `LEGIT`. Báo ngang hàng với tỉ lệ làm phiền, không thay thế (DEC-56) |
+| Tỉ lệ can thiệp mạnh trên BankSim (`bankSimStrongInterventionRate`) | Như trên, tính trên khách hàng hợp lệ của BankSim |
 | Tỉ lệ làm phiền trên BankSim | Như tỉ lệ làm phiền, tính trên khách hàng hợp lệ của BankSim; báo riêng, ghi rõ nguồn. BankSim không có ca lừa đảo kiểu nạn nhân tự chuyển tiền, nên **recall chỉ đo trên tập kịch bản của nhóm** |
 
-Script đánh giá ghi file `engine/evaluation/result.json`; endpoint chỉ đọc file này. Kịch bản đoạn chat trong tập test dùng `chatSignals` có sẵn (không gọi LLM), để kết quả tất định và lặp lại được.
+Script đánh giá ghi file `engine/evaluation/result.json`; endpoint chỉ đọc file này. Chưa có file kết quả thì `/evaluation` trả `testCases = 0`, `generatedAt` và mọi số đo là `null` (không trả 0 như số thật). File kết quả còn có `aiVerdictRun` `{model, runAt, runFile}` để ghi model và ngày chạy; endpoint bỏ qua trường này.
+
+Trên BankSim, tập đo chỉ gồm khách hàng hợp lệ, nên mọi lần can thiệp đều là làm phiền nhầm: số đo trên BankSim cho biết **chi phí** làm phiền, không đo được lợi ích bắt lừa đảo. Đổi công thức BR-26 (DEC-55) làm tỉ lệ can thiệp mạnh trên BankSim tăng từ 3,32% lên 4,09% với lịch sử 150 ngày; đây là chi phí nhóm chấp nhận để ngưỡng đúng thói quen của từng người. Kịch bản đoạn chat trong tập test dùng `chatSignals` có sẵn (không gọi LLM), để kết quả tất định và lặp lại được.
 
 **Số đo phần AI (`aiVerdict`)**, đo trên các kịch bản có câu chuyện. Script gọi `/verify/analyze` thật **hai lần** cho mỗi câu chuyện: một lần với hồ sơ đầy đủ, một lần với hồ sơ rỗng (bỏ `history` và `memories`, giữ số tiền và mức quen thuộc). Kết quả LLM của lần chạy được ghi vào file cùng tên model và ngày chạy; số đo tính từ file đó, không gọi lại LLM mỗi lần mở Console.
 
@@ -377,7 +441,7 @@ Báo cả `withProfile` và `withoutProfile`; chênh lệch giữa hai cột là
 | Phiên bản | `engineVersion` theo dạng `MAJOR.MINOR.PATCH`; tăng `MINOR` khi đổi tham số mục 2 |
 | Lỗi đầu vào | `400` với `error.code = VALIDATION_ERROR`, dạng lỗi theo API Contract 1.1 |
 | Chi phí LLM | Báo nhóm trước khi phát sinh bất kỳ khoản phí nào; tài khoản API phải đặt hạn mức chi tiêu (mục 10.1). Giá Haiku 5.5: $0,10 / 1 triệu token vào, $0,50 / 1 triệu token ra (prompt dưới 100 nghìn token). Ước tính (chưa đo thực tế): một lần `/verify/analyze` có 3 ảnh khoảng 8 nghìn token vào và 1 nghìn token ra (gồm thinking), tức khoảng $0,0013; 2.000 lần gọi đến 11/12 khoảng $3, cộng một lần chạy tập test (khoảng 120 lần gọi) |
-| Health check | `GET /internal/v1/health` không cần `X-Internal-Key`; chỉ trả `status`, `engineVersion`, `llmProvider` (DEC-36) |
+| Health check | `GET /internal/v1/health` không cần `X-Internal-Key`; chỉ trả `status`, `engineVersion`, `llmProvider` (DEC-36). Chưa có `LLM_API_KEY` thì `llmProvider = "none"` |
 
 ### 10.1 Kết nối LLM và đặt hạn mức
 

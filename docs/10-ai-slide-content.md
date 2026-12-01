@@ -50,7 +50,7 @@ Bộ nhớ chỉ giữ loại mục đích, quan hệ, có lặp lại không; k
 | Bảo, 20 tuổi | Nhiều khoản nhỏ | ~0,4 triệu | ~6,0 triệu | 2 triệu cho tài khoản lạ: kể lại cho AI |
 | Tú, 27 tuổi | Hay trả nhà cung cấp mới, 2–15 triệu | ~11,9 triệu | ~35 triệu | 5 triệu cho nhà cung cấp mới: không làm phiền |
 
-Cold start: tài khoản mới dùng mức mặc định theo nhóm tuổi, rồi chuyển dần sang thói quen cá nhân theo `w = n / (n + 20)`. Ví dụ sau 20 giao dịch, ngưỡng dựa một nửa vào thói quen cá nhân.
+Cold start: tài khoản mới dùng mức mặc định theo nhóm tuổi (giá trị giả lập), rồi chuyển dần sang thói quen cá nhân theo `w = min(1, n / 30)`. Từ 30 giao dịch, ngưỡng hoàn toàn theo thói quen của chính người đó (DEC-55).
 
 **Ngưỡng đi theo thói quen** (DEC-33, [Spec 4.5](06-risk-engine-spec.md#45-ngưỡng-ban-đầu-của-persona-và-vòng-cập-nhật-theo-thói-quen)): ngưỡng ban đầu tính từ 6 tháng lịch sử → mỗi giao dịch mới làm lịch sử dài thêm → mỗi tháng tính lại P90 và 3 × P95 trên 180 ngày gần nhất → tăng tối đa 20%, giảm không giới hạn. Mức quen thuộc, ngưỡng riêng người quen và cộng dồn 24 giờ thì tính lại ngay mỗi lần chấm. Không demo riêng; trên slide trích 2 đoạn code: hàm tính ngưỡng của engine và bước tính lại hằng tháng trong `TimerJob` của backend.
 
@@ -64,7 +64,9 @@ Cold start: tài khoản mới dùng mức mặc định theo nhóm tuổi, rồ
 | Precision | Khi can thiệp mạnh, bao nhiêu phần trăm là lừa đảo thật | **[Điền sau]** |
 | Recall mở rộng | Tỉ lệ vụ lừa đảo có kết quả khác ALLOW (gồm cả WARN) | **[Điền sau]** |
 | Tỉ lệ làm phiền | Tỉ lệ giao dịch hợp lệ bị đưa lên trên ALLOW | **[Điền sau]** |
-| Tỉ lệ làm phiền trên BankSim | Như trên, tính trên khách hàng hợp lệ của BankSim (nguồn: Kaggle `ntnu-testimon/banksim1`) | **[Điền sau]** |
+| Tỉ lệ can thiệp mạnh | Tỉ lệ giao dịch hợp lệ phải AI xác minh hoặc hỏi người thân (báo ngang hàng với tỉ lệ làm phiền) | **[Điền sau]** |
+| Tỉ lệ làm phiền trên BankSim | Như trên, tính trên khách hàng hợp lệ của BankSim (nguồn: Kaggle `ealaxi/banksim1`) | **[Điền sau]** |
+| Tỉ lệ can thiệp mạnh trên BankSim | Như trên | **[Điền sau]** |
 
 **Số đo riêng cho AI** (khoảng 60 câu chuyện có nhãn, gồm ít nhất 10 cặp cùng câu chuyện khác hồ sơ; DEC-50, [Spec 9.2](06-risk-engine-spec.md#92-số-đo)). Đây là bảng quan trọng nhất cho yêu cầu "AI là cốt lõi":
 
@@ -87,7 +89,7 @@ Kèm confusion matrix 4 trạng thái × 2 nhãn (ảnh chụp từ Developer Co
 | --- | --- | --- | --- |
 | **[Điền sau]** | | | |
 
-**Giới hạn cần nói trên slide:** dữ liệu giao dịch là giả lập, hiệu chỉnh từ BankSim; recall đo trên kịch bản do nhóm viết, vì không có bộ dữ liệu công khai về lừa đảo nạn nhân tự chuyển tiền.
+**Giới hạn cần nói trên slide:** dữ liệu giao dịch là giả lập, lịch sử persona dựng từ khách hàng BankSim (thanh toán thẻ ở Tây Ban Nha, không phải chuyển tiền cá nhân ở Việt Nam); recall đo trên kịch bản do nhóm viết, vì không có bộ dữ liệu công khai về lừa đảo nạn nhân tự chuyển tiền. Số đo trên BankSim chỉ cho biết chi phí làm phiền (tập này toàn giao dịch hợp lệ): đổi công thức ngưỡng (DEC-55) làm tỉ lệ can thiệp mạnh tăng từ 3,32% lên 4,09%, nhóm chấp nhận để ngưỡng đúng thói quen từng người. Mua hàng lớn ở cửa hàng mới vẫn có thể bị hỏi lại; bản thật sẽ dùng danh sách merchant đã xác minh từ đối tác (DEC-60).
 
 Gợi ý loại ca thường gặp để soi: lừa đảo số tiền nhỏ dưới ngưỡng (không tới bước kể chuyện); câu chuyện quá ngắn hoặc mơ hồ; giao dịch hợp lệ lớn bất thường tới người nhận mới (mua xe, đóng học phí).
 
@@ -101,7 +103,8 @@ Thể lệ yêu cầu khai báo nguồn dữ liệu, thư viện mã nguồn m�
 | --- | --- |
 | Dữ liệu giao dịch, persona, danh bạ ngân hàng | Giả lập hoàn toàn do đội sinh bằng script trong `data/` (seed cố định); không dùng dữ liệu người thật (BR-31) |
 | Kịch bản lừa đảo, ảnh chat mẫu | Đội tự dựng lại từ cảnh báo công khai; mỗi kịch bản trong tập test ghi nguồn tham khảo |
-| Dữ liệu tham chiếu ngoài | BankSim (Kaggle `ntnu-testimon/banksim1`): hiệu chỉnh phân phối số tiền, tần suất, tỉ lệ lặp người nhận cho persona và đo tỉ lệ làm phiền. Không chứa thông tin cá nhân thật; không commit dữ liệu gốc. **[Ghi giấy phép sau khi kiểm tra trên Kaggle]** |
+| Dữ liệu tham chiếu ngoài | BankSim (Kaggle `ealaxi/banksim1`, tác giả Edgar Lopez-Rojas, trích dẫn bài EMSS 2014 như `data/README.md`), giấy phép CC BY-NC-SA 4.0: lịch sử giao dịch của persona dựng từ khách hàng BankSim (DEC-58) và đo tỉ lệ làm phiền. Không chứa thông tin cá nhân thật; không commit dữ liệu gốc; file seed phái sinh dùng cùng giấy phép. Bài dự thi có giải thưởng có được coi là phi thương mại hay không: nhóm tự kiểm tra |
+| Tập test câu chuyện | Câu chuyện lừa đảo viết lại từ các vụ đã đăng trên báo chí chính thống và cổng thông tin công an; danh sách nguồn (tiêu đề, đơn vị đăng, đường dẫn, ngày đăng) ở `data/testset/story_sources.jsonl` |
 | AI trong sản phẩm | Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic API): đọc câu chuyện user kể và ảnh đoạn chat cùng hồ sơ hành vi, đưa ra kết luận kèm câu trích, viết tóm tắt cho người thân. Kết luận được áp bằng luật công khai trong code (SRS 5.1) |
 | Thư viện chính của engine | FastAPI, Pydantic, NumPy, pytest (cập nhật theo `engine/requirements.txt`) |
 | AI hỗ trợ làm bài | Claude Code: hỗ trợ viết code và tài liệu. **[Cả nhóm bổ sung nếu dùng công cụ khác]** |

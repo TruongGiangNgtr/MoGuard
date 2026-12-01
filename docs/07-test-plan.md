@@ -60,7 +60,7 @@ Ca kịch bản mô tả theo **vùng so với ngưỡng** của persona, không
 4. Ca biên (số tiền đúng bằng ngưỡng) chỉ nằm trong unit test của engine (mục 6.1), không nằm trong kịch bản demo.
 5. Ghi số tiền đã chọn vào [Hướng dẫn giám khảo](09-judge-guide.md) và ghi vào Decision Log (PEND-05).
 
-Mô phỏng ở [Risk Engine Spec mục 4.4](06-risk-engine-spec.md#44-kết-quả-mô-phỏng-trên-persona) cho thấy 8.000.000đ của kịch bản 5 rơi vào vùng `GUARDIAN_REQUIRED`; vì vậy không dùng số tiền cố định.
+Mô phỏng cũ (trước khi có file seed) từng cho thấy 8.000.000đ của kịch bản 5 rơi vào vùng `GUARDIAN_REQUIRED`; vì vậy không dùng số tiền cố định. Ngưỡng hiện tại của persona ở [Risk Engine Spec mục 4.4](06-risk-engine-spec.md#44-ngưỡng-của-persona).
 
 ## 5. Ca kiểm thử tích hợp
 
@@ -216,7 +216,7 @@ Lặp lại kịch bản tới cùng người nhận sau một kết luận `SCA
 | Cộng dồn | Người nhận Mới: tổng 24 giờ vượt ngưỡng trong khi từng lần không vượt |
 | Nâng mức | R1 chat nâng một bậc và bật `redWarning`; R2 cần ≥ 2 tín hiệu phụ; R3 người quen tối đa `WARN`; không vượt `GUARDIAN_REQUIRED` |
 | Lớp nền | `mode = BASE` không bao giờ trả trên `WARN`, `redWarning` giữ nguyên |
-| Ngưỡng | `n = 0` trả `DEFAULT`; `w = n / (n + 20)`; 3 nhóm tuổi và biên 24/25, 54/55; câu trả lời FR-SAFE-03; làm tròn lên 100.000; ngưỡng người thân luôn lớn hơn ngưỡng bất thường |
+| Ngưỡng | `n = 0` trả `DEFAULT`; `w = min(1, n / 30)` ở các mốc 1, 15, 29, 30, 180; từ 30 giao dịch ba nhóm tuổi cho cùng ngưỡng; 3 nhóm tuổi và biên 24/25, 54/55; câu trả lời FR-SAFE-03; làm tròn lên 100.000; ngưỡng người thân luôn lớn hơn ngưỡng bất thường |
 | Câu hỏi gợi ý | `/verify/prompts` đủ 7 mục đích, đúng thứ tự Spec 6.1, `purpose` lạ → `400` |
 | AI xác minh (LLM giả lập) | Mọi nhánh bảng Spec 6.4: `PLAUSIBLE` từ `AI_VERIFY` có và không có tín hiệu phụ / dấu hiệu chat; `PLAUSIBLE`, `UNCERTAIN`, `SCAM_LIKELY` từ `GUARDIAN_REQUIRED`; hậu kiểm (`SCAM_LIKELY` không có `signals` → `UNCERTAIN`, `PLAUSIBLE` có `signals` → `UNCERTAIN`, `type` lạ bị bỏ, `quote` cắt 120); `score.decision` sai → `400`; LLM lỗi → `502 LLM_UNAVAILABLE` |
 | Hồ sơ hành vi | Đủ trường Spec 6.2; hồ sơ rỗng hợp lệ; không chứa họ tên, số điện thoại, số tài khoản |
@@ -249,7 +249,7 @@ Backend đang dùng Mock viết bằng C# theo Spec 4 và 5, nên có hai bản 
 
 ## 7. Đánh giá tập test
 
-Quy trình chi tiết ở [Risk Engine Spec mục 9](06-risk-engine-spec.md#9-tập-test-và-đánh-giá--get-internalv1evaluation). Trong Test Plan chỉ kiểm tra: file `engine/evaluation/result.json` được sinh từ tập test (không phải tập phát triển), số liệu ở Console khớp file, và slide dùng đúng số liệu này kèm 3–5 ca engine sai. Riêng `aiVerdict`: có đủ hai cột có và không có hồ sơ hành vi, ghi model và ngày chạy, có ít nhất 10 cặp cùng câu chuyện khác hồ sơ, và slide nêu ít nhất một ca AI cho qua vụ lừa nếu có. Tỉ lệ làm phiền trên BankSim (DEC-34) báo riêng, ghi rõ nguồn; recall chỉ đo trên tập kịch bản của nhóm.
+Quy trình chi tiết ở [Risk Engine Spec mục 9](06-risk-engine-spec.md#9-tập-test-và-đánh-giá--get-internalv1evaluation). Trong Test Plan chỉ kiểm tra: file `engine/evaluation/result.json` được sinh từ tập test (không phải tập phát triển), số liệu ở Console khớp file, và slide dùng đúng số liệu này kèm 3–5 ca engine sai. Console hiện tỉ lệ làm phiền và tỉ lệ can thiệp mạnh ngang hàng; chưa có kết quả thì hiện "chưa có số liệu". Riêng `aiVerdict`: có đủ hai cột có và không có hồ sơ hành vi, ghi model và ngày chạy, có ít nhất 10 cặp cùng câu chuyện khác hồ sơ, và slide nêu ít nhất một ca AI cho qua vụ lừa nếu có. Tỉ lệ làm phiền trên BankSim (DEC-34) báo riêng, ghi rõ nguồn; recall chỉ đo trên tập kịch bản của nhóm.
 
 ## 8. Ghi lỗi
 
