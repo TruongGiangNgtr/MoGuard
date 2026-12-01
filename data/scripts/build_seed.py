@@ -177,8 +177,10 @@ class Builder:
 
     def offset(self, days_ago: float) -> int:
         # Whole days back from load time plus up to 2 hours, so history keeps the load time of day.
-        days_ago = min(max(days_ago, 1.5), WINDOW_DAYS - 0.5)
-        return int(days_ago * DAY) + self.rng.randint(0, 2 * 3600)
+        # Round to a whole day first: a fractional day would land at a random hour, including the
+        # night, and the unusual-hour signal (P-10) could then never fire for that persona.
+        whole_days = min(max(round(days_ago), 2), WINDOW_DAYS - 1)
+        return whole_days * DAY + self.rng.randint(0, 2 * 3600)
 
     def add(self, tx_type, sender, recipient_key, amount, note, days_ago) -> None:
         self.transactions.append(
