@@ -22,7 +22,12 @@ export interface ChatCheckDrawerProps {
   onUseDemoSample?: () => Promise<File[]> | void;
 }
 export function ChatCheckDrawer(props: ChatCheckDrawerProps) {
-  return <ChatSession key={String(props.open)} {...props} />;
+  return (
+    <ChatSession
+      key={`${props.open}:${props.status === "DONE" || props.status === "FAILED" ? props.status : "active"}`}
+      {...props}
+    />
+  );
 }
 function Thumbnail({ file }: { file: File }) {
   const image = useRef<HTMLImageElement>(null);

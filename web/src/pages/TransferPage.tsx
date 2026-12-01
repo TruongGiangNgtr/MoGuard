@@ -12,6 +12,9 @@ import {
   RiskPreviewCard,
   PinDrawer,
 } from "@/components";
+import { SessionChat } from "@/components/transfer/SessionChat";
+import { AiStoryVerifyDrawer } from "@/components/transfer/AiStoryVerifyDrawer";
+import { SafeModePrompt } from "@/components/transfer/SafeModePrompt";
 import { DrawerFrame } from "@/components/transfer/DrawerFrame";
 import { useConfig } from "@/hooks/useConfig";
 import { useMe } from "@/hooks/useMe";
@@ -30,6 +33,9 @@ export default function TransferPage() {
   const config = useConfig();
   const me = useMe();
   const banks = useBanks();
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatProcessing, setChatProcessing] = useState(false);
+  const [chatUploading, setChatUploading] = useState(false);
   const flow = useTransfer((receipt) =>
     navigate(`/transfers/${receipt.transactionId}/success`, {
       replace: true,
@@ -117,6 +123,7 @@ export default function TransferPage() {
   }
   async function submit() {
     if (
+      chatUploading ||
       !input ||
       !recipient ||
       locked ||
@@ -131,8 +138,6 @@ export default function TransferPage() {
         navigate(`/transfers/${encodeURIComponent(tx.transactionId)}/waiting`, {
           replace: true,
         });
-      if (tx?.nextAction === "VERIFY")
-        toast.info("Giao dịch cần AI xác minh (sẽ kích hoạt ở Phase 6)");
     } catch (e) {
       report(e);
     }
@@ -172,8 +177,13 @@ export default function TransferPage() {
       setQrBusy(false);
     }
   }
-  const chat = () =>
-    toast.info("Tính năng AI kiểm tra đoạn chat sẽ được nối ở Phase 6");
+  const chat = () => {
+    if (!flow.sessionId || !config.data) {
+      toast.error("Chưa tải được phiên chuyển tiền hoặc cấu hình.");
+      return;
+    }
+    setChatOpen(true);
+  };
   return (
     <MobileShell
       header={
@@ -207,6 +217,7 @@ export default function TransferPage() {
             type="button"
             disabled={
               locked ||
+              chatUploading ||
               !input ||
               !flow.sessionId ||
               !me.data ||
@@ -216,7 +227,11 @@ export default function TransferPage() {
             onClick={() => void submit()}
             className="mg-button mg-primary pressable"
           >
-            {flow.busy ? "Đang xử lý…" : "Tiếp tục"}
+            {flow.busy
+              ? chatProcessing
+                ? `Đang hoàn tất kiểm tra đoạn chat (tối đa ${config.data?.chatSubmitWaitSeconds}s)…`
+                : "Đang xử lý…"
+              : "Tiếp tục"}
           </button>
         </div>
       }
@@ -450,6 +465,22 @@ export default function TransferPage() {
           <MessageSquare size={20} />
           Nhờ AI kiểm tra đoạn chat (tùy chọn)
         </button>
+        {flow.sessionId && config.data && (
+          <SessionChat
+            key={flow.sessionId}
+            sessionId={flow.sessionId}
+            config={config.data}
+            open={chatOpen}
+            onOpenChange={setChatOpen}
+            onProcessing={setChatProcessing}
+            onUploading={setChatUploading}
+          />
+        )}
+        {!flow.active &&
+          me.data?.safeMode === "OFF" &&
+          preview.data?.redWarning && (
+            <SafeModePrompt key={me.data.id} userId={me.data.id} />
+          )}
         {flow.active &&
           !flow.pinOpen &&
           flow.active.nextAction !== "CONFIRM_WARNING" && (
@@ -460,7 +491,7 @@ export default function TransferPage() {
               />
               <p className="text-sm">
                 {flow.active.nextAction === "VERIFY"
-                  ? "Giao dịch cần AI xác minh (sẽ kích hoạt ở Phase 6)."
+                  ? "Hãy kể rõ tình huống để AI xác minh giao dịch."
                   : "Hãy hủy giao dịch hiện tại để sửa thông tin hoặc thử lại."}
               </p>
               <button
@@ -475,7 +506,11 @@ export default function TransferPage() {
           )}
       </div>
       <DrawerFrame
-        open={!!flow.active && flow.active.nextAction === "CONFIRM_WARNING"}
+        open={
+          !chatOpen &&
+          !!flow.active &&
+          flow.active.nextAction === "CONFIRM_WARNING"
+        }
         onOpenChange={(open) => {
           if (!open) void cancel();
         }}
@@ -511,6 +546,9 @@ export default function TransferPage() {
             <MoneyAmount amount={flow.active.input.amount} size="lg" />
             <p className="break-words text-sm">{flow.active.input.note}</p>
             <RiskPreviewCard {...flow.active} />
+            {me.data?.safeMode === "OFF" && flow.active.redWarning && (
+              <SafeModePrompt key={me.data.id} userId={me.data.id} />
+            )}
             <p className="text-sm">
               Nếu có ai đang hối thúc bạn chuyển tiền, hãy dừng lại và kiểm tra.
             </p>
@@ -524,6 +562,28 @@ export default function TransferPage() {
           </div>
         )}
       </DrawerFrame>
+      {flow.active?.nextAction === "VERIFY" && config.data && (
+        <AiStoryVerifyDrawer
+          key={flow.active.transactionId}
+          id={flow.active.transactionId}
+          config={config.data}
+          open={!chatOpen}
+          onOpenChat={chat}
+          onCancel={async () => {
+            await flow.cancel();
+            setChatOpen(false);
+            toast.success("Đã hủy giao dịch");
+          }}
+          onResult={(result) => {
+            flow.applyVerification(result);
+            if (result.nextAction === "WAIT_GUARDIAN")
+              navigate(
+                `/transfers/${encodeURIComponent(flow.active!.transactionId)}/waiting`,
+                { replace: true },
+              );
+          }}
+        />
+      )}
       <PinDrawer
         key={flow.pinRevision}
         open={flow.pinOpen}

@@ -54,6 +54,7 @@ export async function apiFetch<T>(
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (idempotencyKey) headers.set("Idempotency-Key", idempotencyKey);
   const isForm = body instanceof FormData;
+  if (isForm) headers.delete("Content-Type");
   if (body !== undefined && !isForm)
     headers.set("Content-Type", "application/json");
   let response: Response;

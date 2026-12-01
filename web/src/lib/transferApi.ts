@@ -1,5 +1,10 @@
 import { apiFetch } from "./api";
-import type { RiskDecision } from "@/types/moguard";
+import type {
+  ChatSignal,
+  VerifyPurpose,
+  VerifyQuestion,
+  RiskDecision,
+} from "@/types/moguard";
 export interface Bank {
   code: string;
   name: string;
@@ -47,6 +52,9 @@ export interface GuardianRound {
   }[];
 }
 export interface Receipt {
+  decision?: RiskDecision;
+  redWarning?: boolean;
+  verification?: { verdict: string; scenarioType: string } | null;
   aiHold?: boolean;
   reasons?: string[];
   guardianRequest?: GuardianRound | null;
@@ -112,3 +120,57 @@ export const transferApi = {
   detail: (id: string, signal?: AbortSignal) =>
     apiFetch<Receipt>(tx(id), { signal }),
 };
+
+export interface ChatPayload {
+  images?: File[];
+  text?: string;
+  consent: true;
+}
+export interface ChatResult {
+  chatCheckId: string;
+  status: "PROCESSING" | "DONE" | "FAILED";
+  hasScamSignals: boolean;
+  signals: ChatSignal[];
+  summary?: string;
+}
+export interface StoryResult {
+  verdict: "PLAUSIBLE" | "UNCERTAIN" | "SCAM_LIKELY";
+  verdictSource: string;
+  scenarioType: string;
+  signals: ChatSignal[];
+  outcome: "WARN" | "GUARDIAN_REQUIRED";
+  aiHold: boolean;
+  redWarning: boolean;
+  status: string;
+  reasons: string[];
+  nextAction: "CONFIRM_WARNING" | "WAIT_GUARDIAN";
+  guardianRequest?: unknown;
+}
+export function contentForm(payload: ChatPayload) {
+  const body = new FormData();
+  payload.images?.forEach((file) => body.append("images", file));
+  if (payload.text?.trim()) body.append("text", payload.text.trim());
+  body.append("consent", "true");
+  return body;
+}
+export const submitChatCheck = (id: string, payload: ChatPayload) =>
+  apiFetch<{
+    chatCheckId: string;
+    status: "PROCESSING";
+    remainingToday: number;
+  }>(`${session(id)}/chat-checks`, {
+    method: "POST",
+    body: contentForm(payload),
+  });
+export const chatCheckResult = (id: string, signal?: AbortSignal) =>
+  apiFetch<ChatResult>(`/v1/chat-checks/${encodeURIComponent(id)}`, { signal });
+export const startVerification = (id: string, purpose: VerifyPurpose) =>
+  apiFetch<{ prompts: VerifyQuestion[]; remainingToday: number }>(
+    `${tx(id)}/verification/start`,
+    { method: "POST", body: { purpose } },
+  );
+export const submitVerificationStory = (id: string, payload: ChatPayload) =>
+  apiFetch<StoryResult>(`${tx(id)}/verification/story`, {
+    method: "POST",
+    body: contentForm(payload),
+  });

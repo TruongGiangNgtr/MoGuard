@@ -1,20 +1,24 @@
-import { api } from "./client"
+import { api } from "./client";
 
 export interface AppConfig {
-  demoMode: boolean
-  guardianWaitOptionsMinutes: number[]
-  effectiveGuardianWaitSeconds: number
-  effectiveReminderSeconds: number
-  approvalValidityMinutes: number
-  selfConfirmValidityHours: number
-  changeRequestAutoApplyHours: number
-  chatMaxImages: number
-  chatMaxImageBytes: number
-  chatDailyLimit: number
-  chatSubmitWaitSeconds: number
-  previewDebounceMs: number
-  notificationPollSeconds: number
+  storyMaxChars?: number;
+  storyMinChars?: number;
+  storyWaitSeconds?: number;
+  defaultStoryPrompts?: string[];
+  demoMode: boolean;
+  guardianWaitOptionsMinutes: number[];
+  effectiveGuardianWaitSeconds: number;
+  effectiveReminderSeconds: number;
+  approvalValidityMinutes: number;
+  selfConfirmValidityHours: number;
+  changeRequestAutoApplyHours: number;
+  chatMaxImages: number;
+  chatMaxImageBytes: number;
+  chatDailyLimit: number;
+  chatSubmitWaitSeconds: number;
+  previewDebounceMs: number;
+  notificationPollSeconds: number;
 }
 
-export const getConfig = () => api.get<AppConfig>("/v1/config")
-export const getHealth = () => api.get<unknown>("/health")
+export const getConfig = () => api.get<AppConfig>("/v1/config");
+export const getHealth = () => api.get<unknown>("/health");

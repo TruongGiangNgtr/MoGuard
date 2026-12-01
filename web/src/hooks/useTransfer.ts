@@ -217,7 +217,19 @@ export function useTransfer(onCompleted: (receipt: Receipt) => void) {
       }
     });
   }
+  function applyVerification(result: {
+    status: string;
+    reasons: string[];
+    nextAction: "CONFIRM_WARNING" | "WAIT_GUARDIAN";
+    outcome: "WARN" | "GUARDIAN_REQUIRED";
+    redWarning: boolean;
+  }) {
+    setActive((current) =>
+      current ? { ...current, ...result, decision: result.outcome } : null,
+    );
+  }
   return {
+    applyVerification,
     sessionId,
     sessionError,
     retrySession,
@@ -238,3 +250,5 @@ export {
   useSelfConfirmTransaction,
   useResendGuardianRequest,
 } from "./useGuardianFlow";
+
+export { useChatCheckResult } from "./useAiTransfer";

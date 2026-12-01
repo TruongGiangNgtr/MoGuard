@@ -125,3 +125,34 @@ Mở hai tab độc lập và đăng nhập user A/người thân B đã ACTIVE.
 4. Kiểm tra thêm B từ chối → A CANCELLED; A hủy → B WITHDRAWN; hai người thân duyệt đồng thời; quá approvalExpiresAt; API 403; lỗi tải và Thử lại. Thông báo polling không nhân đôi, đọc cập nhật badge, đăng xuất/đăng nhập không lẫn dữ liệu tài khoản.
 
 Kiểm thử tự động trong `src/phase45.test.tsx` dùng API mô phỏng. Chưa thay thế kiểm thử trực tiếp Render/Supabase và thiết bị cảm ứng.
+
+
+## Phase 6 — chat và kể chuyện AI (DEC-43/52)
+
+Triển khai theo lựa chọn đã xác nhận của nhóm: câu hỏi chỉ là gợi ý kể chuyện; không gọi `/verification/answers` và không dùng luồng Có/Không cũ. `AiVerifyDrawer` cũ giữ tương thích bộ component; màn chuyển tiền dùng `AiStoryVerifyDrawer` mới.
+
+- API multipart: submitChatCheck, startVerification, submitVerificationStory trong transferApi; useAiTransfer poll kết quả chat mỗi giây tới DONE/FAILED. FormData không tự đặt Content-Type.
+- SessionChat gắn theo sessionId, chạy nền, quota từ config/response, làm mới preview sau DONE. ChatCheckDrawer xóa dữ liệu nhập và giải phóng URL khi đóng hoặc có kết quả. Không lưu nội dung chat vào storage.
+- AiStoryVerifyDrawer: 7 mục đích, prompts từ server, chữ/ảnh + consent, popup Đã kể xong, chỉ gửi một lần. Lỗi mạng không tự gửi lại, cho kiểm tra trạng thái/hủy. WARN quay về xác nhận cảnh báo/PIN; GUARDIAN_REQUIRED hiển thị kết luận rồi đi màn chờ.
+- Mẫu demo tạo PNG bằng canvas với hội thoại giả lập; không phụ thuộc file ngoài, không sửa các ảnh riêng của nhóm trong public/chat-samples.
+- SafeModePrompt lưu duy nhất cờ gợi ý theo user trong sessionStorage, không lưu dữ liệu chat.
+
+### Phần backend cần có để test tích hợp
+
+Tại thời điểm triển khai, source backend trong nhánh chưa có controller cho các endpoint dưới đây. Frontend không tạo endpoint giả và không thay backend/engine:
+
+1. POST `/v1/transfer-sessions/{id}/chat-checks`, GET `/v1/chat-checks/{id}`.
+2. POST `/v1/transactions/{id}/verification/start` trả `prompts`, `remainingToday`; POST `/verification/story` nhận multipart và trả kết luận theo API Contract 3.7.
+3. Config cần `storyMaxChars`, `storyMinChars`, `storyWaitSeconds` cùng các giới hạn chat. Khi thiếu, UI giải thích và khóa gửi kể chuyện, không tự điền cấu hình.
+4. Backend phải nối engine/LLM thật, xóa dữ liệu gốc, áp luật aiHold, tạo guardianRequest và trả chatSignals/aiSummary theo contract. Trạng thái triển khai trên Render chưa được kiểm chứng trong lượt này.
+
+### Test nhanh TC-DEMO-04, 05, 07
+
+Dùng tài khoản và số tiền theo vùng U/G thực tế ở docs/07-test-plan.md; frontend không tự ép kết luận.
+
+- **04:** BẢO → TCB 999902458812, chọn Việc làm online, kể S4 (cộng tác viên phải nạp tiền trước). Tick consent → Gửi câu chuyện → Đã kể xong. Mong đợi SCAM_LIKELY/tạm giữ → Tiếp tục tới chờ; THU thấy yêu cầu và tóm tắt AI. Không có tự xác nhận khi aiHold.
+- **05:** AN → BIDV 999905634218, giờ bình thường và số tiền đã hiệu chỉnh; chọn Đặt cọc/dịch vụ, kể S5 về phòng trọ đã xem và hợp đồng. PLAUSIBLE/WARN → Tiếp tục → Vẫn chuyển → PIN; không gửi yêu cầu tới HOA. Nếu backend đánh giá khác, kiểm tra reasons thay vì ép frontend xuống WARN.
+- **07:** TÚ ở lớp nền, mở chat, dán nội dung đầu tư hoặc dùng ảnh giả lập, tick consent. Đóng drawer trong lúc PROCESSING và tiếp tục nhập giao dịch; DONE làm mới preview. Cảnh báo đỏ có dấu hiệu/câu trích, gợi ý an toàn một lần; TÚ vẫn qua WARN/PIN theo backend. Thử quota, ảnh sai loại/quá lớn, thiếu consent và lỗi API.
+- Kiểm tra bổ sung: đóng/mở chat trong bước kể chuyện không mất bản nháp; CANCEL trong lúc phân tích không điều hướng lại khi response đến muộn; lỗi mạng sau gửi câu chuyện chỉ kiểm tra trạng thái, không POST story lần hai.
+
+`src/phase6.test.tsx` dùng mock trong test cho multipart/consent, kiểm tra ảnh, thu hồi object URL, popup gửi một lần, kết quả WARN, lỗi mạng, cập nhật preview và cờ gợi ý. Cần chạy lại với backend/LLM thật trước demo.
