@@ -26,6 +26,9 @@ public class HttpRiskEngineClient(HttpClient http) : IRiskEngineClient
         await PostAsync<VerifyAnalyzeResponse>("/internal/v1/verify/analyze", request, RiskEngineTimeouts.VerifyAnalyze, ct)
         ?? throw new InvalidOperationException("Risk Engine returned an empty body.");
 
+    public async Task<System.Text.Json.JsonElement> EvaluationAsync(CancellationToken ct = default) =>
+        await GetAsync<System.Text.Json.JsonElement>("/internal/v1/evaluation", RiskEngineTimeouts.Evaluation, ct);
+
     internal Task<T?> PostAsync<T>(string path, object body, TimeSpan timeout, CancellationToken ct = default) =>
         SendAsync<T>(t => http.PostAsJsonAsync(path, body, t), timeout, ct);
 

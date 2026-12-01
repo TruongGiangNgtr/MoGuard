@@ -35,7 +35,7 @@ public class NotificationsController(AppDbContext db, IClock clock) : Controller
             var (title, body) = await NotificationText.RenderAsync(db, n, ct);
             items.Add(new
             {
-                notificationId = n.Id, templateCode = n.TemplateCode, createdAt = n.CreatedAt, read = n.ReadAt != null, title, body,
+                notificationId = n.Id, templateCode = n.TemplateCode, variant = n.Variant, createdAt = n.CreatedAt, read = n.ReadAt != null, title, body,
                 action = n.ActionType is null ? null : new { type = n.ActionType, refId = n.ActionRefId },
             });
         }

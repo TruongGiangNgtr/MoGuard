@@ -37,3 +37,6 @@ data/parity/*_results.json
 
 # Python bytecode
 __pycache__/
+
+# Handoff gap list, kept local
+docs/BACKEND_ENGINE_GAPS.md

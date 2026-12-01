@@ -64,6 +64,10 @@ public static class NotificationText
                     : ($"{by} đã từ chối giao dịch này", "Giao dịch đã được hủy. Nếu vẫn muốn chuyển, bạn có thể tạo giao dịch mới.");
             case "N08":
                 var tx8 = await Tx(db, p, "transactionId", ct);
+                if (Bool(p, "aiHold")) // BR-39: no self-confirm for a held transfer
+                    return ("Chưa có người thân phản hồi", Lines(
+                        $"Không ai phản hồi trong thời gian chờ. Giao dịch {Vnd(tx8?.Amount)} đang bị tạm giữ nên chỉ đi được khi người thân duyệt.",
+                        $"Bạn có thể gửi lại yêu cầu cho người thân hoặc hủy giao dịch. Giao dịch hết hạn lúc {HmDay(Date(p, "selfConfirmDeadline"))}."));
                 return ("Chưa có người thân phản hồi", Lines(
                     $"Không ai phản hồi trong thời gian chờ. Nếu vẫn muốn chuyển {Vnd(tx8?.Amount)}, bạn có thể tự xác nhận hoặc gửi lại yêu cầu cho người thân.",
                     $"Người thân sẽ được thông báo nếu bạn tự xác nhận. Giao dịch hết hạn lúc {HmDay(Date(p, "selfConfirmDeadline"))}."));
@@ -85,7 +89,7 @@ public static class NotificationText
                     $"Bạn không thể tự chuyển tiền hay xem số dư của {u11}."));
             case "N12":
                 return ("Mức bảo vệ tháng này đã được cập nhật", Lines(
-                    $"Dựa trên thói quen tháng qua, AI điều chỉnh mức cần người thân xác nhận từ {Vnd(Long(p, "from"))} lên {Vnd(Long(p, "to"))}.",
+                    $"Dựa trên thói quen tháng qua, AI điều chỉnh mức cần người thân xác nhận từ {Vnd(Long(p, "from"))} {(Long(p, "to") >= Long(p, "from") ? "lên" : "xuống")} {Vnd(Long(p, "to"))}.",
                     "Bạn có thể xem lại trong Cài đặt > Chuyển tiền an toàn."));
             case "N13":
                 return ("Chưa kiểm tra được đầy đủ giao dịch này",

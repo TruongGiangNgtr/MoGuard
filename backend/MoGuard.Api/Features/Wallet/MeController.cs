@@ -32,15 +32,17 @@ public class MeController(AppDbContext db) : ControllerBase
     }
 
     // The contract lists this endpoint but not its response; shape below is an assumption to confirm.
+    // Cursor: (before, beforeId) of the last row, so rows sharing one timestamp are neither skipped nor repeated.
     [HttpGet("/v1/me/transactions")]
-    public async Task<IActionResult> Transactions(DateTimeOffset? before, int limit = 20, CancellationToken ct = default)
+    public async Task<IActionResult> Transactions(DateTimeOffset? before, Guid? beforeId, int limit = 20, CancellationToken ct = default)
     {
         var id = User.CurrentUserId();
         limit = Math.Clamp(limit, 1, 100);
         var rows = await db.Transactions
             .Where(t => t.Status == "COMPLETED" && (t.SenderUserId == id || t.RecipientUserId == id)
-                        && (before == null || t.CompletedAt < before))
-            .OrderByDescending(t => t.CompletedAt).Take(limit + 1)
+                        && (before == null || t.CompletedAt < before
+                            || (beforeId != null && t.CompletedAt == before && t.Id.CompareTo(beforeId.Value) < 0)))
+            .OrderByDescending(t => t.CompletedAt).ThenByDescending(t => t.Id).Take(limit + 1)
             .Select(t => new
             {
                 t.Id, t.Type, Direction = t.SenderUserId == id ? "OUT" : "IN", t.Amount, t.Note, t.CompletedAt,
@@ -51,6 +53,6 @@ public class MeController(AppDbContext db) : ControllerBase
                     : db.Users.Where(u => u.Id == t.SenderUserId).Select(u => u.FullName).FirstOrDefault(),
             }).ToListAsync(ct);
         var page = rows.Take(limit).ToList();
-        return Ok(new { items = page, nextBefore = rows.Count > limit ? page[^1].CompletedAt : null });
+        return Ok(new { items = page, nextBefore = rows.Count > limit ? page[^1].CompletedAt : null, nextBeforeId = rows.Count > limit ? page[^1].Id : (Guid?)null });
     }
 }

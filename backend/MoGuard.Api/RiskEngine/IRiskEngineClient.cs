@@ -13,4 +13,7 @@ public interface IRiskEngineClient
     Task<VerifyPromptsResponse> VerifyPromptsAsync(VerifyPromptsRequest request, CancellationToken ct = default);
 
     Task<VerifyAnalyzeResponse> VerifyAnalyzeAsync(VerifyAnalyzeRequest request, CancellationToken ct = default);
+
+    // API Contract 5.6: the engine result as it is, nulls included, for the Console. Never recomputed here.
+    Task<System.Text.Json.JsonElement> EvaluationAsync(CancellationToken ct = default);
 }

@@ -205,6 +205,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.ToTable("notifications");
             e.HasOne<User>().WithMany().HasForeignKey(x => x.RecipientUserId);
             e.Property(x => x.TemplateCode).HasMaxLength(10);
+            e.Property(x => x.Variant).HasMaxLength(20);
             e.Property(x => x.Payload).HasColumnType("jsonb");
             In(e, "action_type", "GUARDIAN_REQUEST", "CHANGE_REQUEST", "INVITATION", "TRANSACTION");
             e.HasIndex(x => new { x.RecipientUserId, x.CreatedAt });

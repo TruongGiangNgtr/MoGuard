@@ -45,6 +45,7 @@ public class GuardianRequestsController(AppDbContext db, IClock clock) : Control
         return Ok(new
         {
             requestId = req.Id, status = req.Status, protectedUser = owner, amount = tx.Amount,
+            transactionId = tx.Id, transactionStatus = tx.Status, isScam = tx.MarkedScamAt != null,
             recipient = new
             {
                 displayName = recipient?.DisplayName, bankCode = recipient?.BankCode, maskedAccount = recipient?.MaskedAccount ?? Mask(recipient?.Phone),

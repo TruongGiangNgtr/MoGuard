@@ -235,6 +235,7 @@ public class FailingEngineApp : TestApp
         public Task<ChatAnalyzeResponse> AnalyzeChatAsync(ChatAnalyzeRequest request, CancellationToken ct = default) => throw new TimeoutException();
         public Task<VerifyPromptsResponse> VerifyPromptsAsync(VerifyPromptsRequest request, CancellationToken ct = default) => throw new TimeoutException();
         public Task<VerifyAnalyzeResponse> VerifyAnalyzeAsync(VerifyAnalyzeRequest request, CancellationToken ct = default) => throw new TimeoutException();
+        public Task<System.Text.Json.JsonElement> EvaluationAsync(CancellationToken ct = default) => throw new TimeoutException();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

@@ -32,9 +32,9 @@ public static class GuardianRequests
         foreach (var g in guardians)
         {
             db.GuardianRequestTargets.Add(new GuardianRequestTarget { RequestId = req.Id, GuardianUserId = g.Id });
-            db.Notify(g.Id, "N06", new { requestId = req.Id, protectedName, amount = tx.Amount, waitUntil = req.WaitUntil, reminder = false, aiHold = tx.AiHold }, "GUARDIAN_REQUEST", req.Id);
+            db.Notify(g.Id, "N06", new { requestId = req.Id, protectedName, amount = tx.Amount, waitUntil = req.WaitUntil, reminder = false, aiHold = tx.AiHold }, "GUARDIAN_REQUEST", req.Id, tx.AiHold ? "AI_HOLD" : null);
         }
-        db.Notify(userId, "N05", new { transactionId = tx.Id, requestId = req.Id, waitUntil = req.WaitUntil, guardians = guardians.Select(g => g.FullName) }, "TRANSACTION", tx.Id);
+        db.Notify(userId, "N05", new { transactionId = tx.Id, requestId = req.Id, waitUntil = req.WaitUntil, guardians = guardians.Select(g => g.FullName), aiHold = tx.AiHold }, "TRANSACTION", tx.Id, tx.AiHold ? "AI_HOLD" : null);
         return req;
     }
 
@@ -53,10 +53,10 @@ public static class GuardianRequests
         }
     }
 
-    public static async Task NotifyRequestTargetsAsync(this AppDbContext db, Guid requestId, string templateCode, object payload, CancellationToken ct)
+    public static async Task NotifyRequestTargetsAsync(this AppDbContext db, Guid requestId, string templateCode, object payload, CancellationToken ct, string? variant = null)
     {
         var guardianIds = await db.GuardianRequestTargets.Where(t => t.RequestId == requestId).Select(t => t.GuardianUserId).ToListAsync(ct);
-        foreach (var id in guardianIds) db.Notify(id, templateCode, payload);
+        foreach (var id in guardianIds) db.Notify(id, templateCode, payload, "GUARDIAN_REQUEST", requestId, variant); // the action opens the request (N09, N14, N15 too)
     }
 
     // The sender's view of one request: who it went to and whether they have seen it (API Contract 3.6, 3.8).

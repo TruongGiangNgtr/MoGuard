@@ -7,6 +7,7 @@ using MoGuard.Api.Common.Auth;
 using MoGuard.Api.Common.Errors;
 using MoGuard.Api.Common.Notifications;
 using MoGuard.Api.Common.Persistence;
+using MoGuard.Api.Common.Protection;
 using MoGuard.Api.Common.Time;
 
 namespace MoGuard.Api.Features.Guardians;
@@ -96,6 +97,34 @@ public class GuardiansController(AppDbContext db, IClock clock) : ControllerBase
         db.Log(link.GuardianUserId, "GUARDIAN_LEFT", "GUARDIAN_LINK", link.Id, new { protectedUserId = link.ProtectedUserId, safeModePaused = paused });
         await db.SaveChangesAsync(ct);
         return Ok(new { linkId = link.Id, status = link.Status, safeMode = settings.SafeMode });
+    }
+
+    // BR-20: with the safe mode on, removing a guardian is a request the other guardians answer (the one removed cannot). Removing the last
+    // one is a request to turn the safe mode off, answered by that guardian. With the safe mode off there is nothing to lower: removed at once.
+    [HttpPost("/v1/guardians/links/{linkId:guid}/removal-request")]
+    public async Task<IActionResult> RemovalRequest(Guid linkId, CancellationToken ct)
+    {
+        var me = User.CurrentUserId();
+        await using var dbTx = await db.LockUserAsync(me, ct);
+        var link = await Find(linkId, asGuardian: false, ct);
+        if (link.Status != "ACTIVE")
+            throw new ApiException("INVALID_STATE", 409, "Chỉ xóa được người thân đang hoạt động.", new { currentStatus = link.Status });
+        var settings = await db.ProtectionSettings.FirstAsync(p => p.UserId == me, ct);
+        if (settings.SafeMode != "ON")
+        {
+            link.Remove(clock.UtcNow);
+            db.Log(me, "GUARDIAN_REMOVED", "GUARDIAN_LINK", link.Id);
+            await db.SaveChangesAsync(ct);
+            if (dbTx is not null) await dbTx.CommitAsync(ct);
+            return Ok(new { applied = new { linkId = link.Id }, changeRequest = (object?)null });
+        }
+        var name = await db.Users.Where(u => u.Id == link.GuardianUserId).Select(u => u.FullName).FirstAsync(ct);
+        var others = await db.GuardianLinks.CountAsync(l => l.ProtectedUserId == me && l.Status == "ACTIVE" && l.Id != link.Id, ct);
+        var change = await db.OpenChangeRequestAsync(me, others == 0 ? "DISABLE_SAFE_MODE" : "REMOVE_GUARDIAN",
+            new ChangeRequests.Payload(GuardianName: name, LinkId: link.Id), clock.UtcNow, ct);
+        await db.SaveChangesAsync(ct);
+        if (dbTx is not null) await dbTx.CommitAsync(ct);
+        return Ok(new { changeRequest = ChangeRequests.CreatedView(change) });
     }
 
     async Task<IActionResult> Respond(Guid linkId, bool asGuardian, string auditAction, Action<GuardianLink> apply, CancellationToken ct)

@@ -88,6 +88,10 @@ public class MockRiskEngineClient : IRiskEngineClient
             false, r.Score.RedWarning, [], new(r.Purpose, "UNKNOWN", false, "NONE"), ["BR-37"], "mock-0.1"));
     }
 
+    // No measurement without the real engine: every number is null, never a fake 0 (API Contract 5.6).
+    public Task<System.Text.Json.JsonElement> EvaluationAsync(CancellationToken ct = default) =>
+        Task.FromResult(System.Text.Json.JsonDocument.Parse("{\"generatedAt\":null,\"testCases\":0,\"recall\":null,\"recallExtended\":null,\"precision\":null,\"interruptionRate\":null,\"bankSimInterruptionRate\":null,\"confusionMatrix\":null,\"aiVerdict\":null}").RootElement);
+
     // Linear interpolation, like numpy.percentile (Spec 3).
     static double Percentile(List<double> sorted, double p)
     {

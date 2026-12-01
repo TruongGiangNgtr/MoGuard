@@ -8,10 +8,10 @@ namespace MoGuard.Api.Common.Notifications;
 public static class Notifier
 {
     public static void Notify(this AppDbContext db, Guid recipientUserId, string templateCode, object payload,
-        string? actionType = null, Guid? actionRefId = null) =>
+        string? actionType = null, Guid? actionRefId = null, string? variant = null) =>
         db.Notifications.Add(new Notification
         {
-            RecipientUserId = recipientUserId, TemplateCode = templateCode, ActionType = actionType, ActionRefId = actionRefId,
+            RecipientUserId = recipientUserId, TemplateCode = templateCode, Variant = variant, ActionType = actionType, ActionRefId = actionRefId,
             Payload = JsonSerializer.Serialize(payload, JsonSerializerOptions.Web),
         });
 }

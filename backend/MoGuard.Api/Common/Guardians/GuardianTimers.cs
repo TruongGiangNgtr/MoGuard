@@ -52,13 +52,13 @@ public static class GuardianTimers
                     {
                         req.WaitExpire();
                         tx.WaitExpired();
-                        db.Notify(userId, "N08", new { transactionId = tx.Id, selfConfirmDeadline = req.SelfConfirmDeadline }, "TRANSACTION", tx.Id);
+                        db.Notify(userId, "N08", new { transactionId = tx.Id, selfConfirmDeadline = req.SelfConfirmDeadline, aiHold = tx.AiHold }, "TRANSACTION", tx.Id, tx.AiHold ? "AI_HOLD" : null);
                     }
                     else if (!req.Reminded && now >= req.RemindAt)
                     {
                         req.Reminded = true; // nobody has answered yet while it is PENDING, so every guardian is reminded once (BR-11)
                         var name = await db.Users.Where(u => u.Id == userId).Select(u => u.FullName).FirstAsync(ct);
-                        await db.NotifyRequestTargetsAsync(req.Id, "N06", new { requestId = req.Id, protectedName = name, amount = tx.Amount, waitUntil = req.WaitUntil, reminder = true }, ct);
+                        await db.NotifyRequestTargetsAsync(req.Id, "N06", new { requestId = req.Id, protectedName = name, amount = tx.Amount, waitUntil = req.WaitUntil, reminder = true, aiHold = tx.AiHold }, ct, tx.AiHold ? "AI_HOLD" : null);
                     }
                     break;
                 case "APPROVED" when req.ApprovalExpiresAt <= now: // BR-13

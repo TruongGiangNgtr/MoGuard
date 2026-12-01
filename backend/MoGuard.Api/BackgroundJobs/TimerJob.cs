@@ -1,5 +1,6 @@
 using MoGuard.Api.Common.Guardians;
 using MoGuard.Api.Common.Persistence;
+using MoGuard.Api.Common.Protection;
 using MoGuard.Api.Common.Time;
 
 namespace MoGuard.Api.BackgroundJobs;
@@ -11,12 +12,20 @@ public class TimerJob(IServiceScopeFactory scopes, IClock clock, ILogger<TimerJo
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        var nextRecalc = clock.UtcNow.AddMinutes(1); // the monthly thresholds are checked every 10 minutes, not every tick
         while (await timer.WaitForNextTickAsync(ct))
         {
             try
             {
                 using var scope = scopes.CreateScope();
-                await GuardianTimers.SweepAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), clock, null, ct);
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                await GuardianTimers.SweepAsync(db, clock, null, ct);
+                await ChangeRequests.SweepChangeRequestsAsync(db, clock.UtcNow, null, ct); // BR-19: 48 hours
+                if (clock.UtcNow >= nextRecalc)
+                {
+                    nextRecalc = clock.UtcNow.AddMinutes(10);
+                    await scope.ServiceProvider.GetRequiredService<MoGuard.Api.Features.Protection.ProtectionService>().RecalculateDueAsync(ct);
+                }
             }
             catch (Exception e) when (!ct.IsCancellationRequested)
             {

@@ -29,14 +29,15 @@ public class TransactionsController(AppDbContext db, IClock clock, TransferServi
         db.ChangeTracker.Clear();
         var tx = await Find(id, ct);
         var recipient = await db.FindByKeyAsync(tx.RecipientKey, ct);
-        var reasons = await db.Assessments.Where(a => a.TransactionId == id).OrderByDescending(a => a.CreatedAt)
-            .Select(a => a.Reasons).FirstOrDefaultAsync(ct);
+        var assessment = await db.Assessments.Where(a => a.TransactionId == id).OrderByDescending(a => a.CreatedAt).FirstOrDefaultAsync(ct);
+        var reasons = assessment?.Reasons;
         var request = await db.LatestRequestAsync(id, ct);
         var v = await db.Verifications.Where(x => x.TransactionId == id && x.Verdict != null).FirstOrDefaultAsync(ct);
         var carry = tx.AiHoldSource == "CARRY_OVER" ? await db.ActiveHoldAsync(tx.SenderUserId!.Value, tx.RecipientKey, tx.CreatedAt.AddSeconds(1), ct) : null;
         return Ok(new
         {
             transactionId = tx.Id, status = tx.Status, decision = tx.FinalDecision, aiHold = tx.AiHold, recipient = recipient?.ToView(),
+            redWarning = assessment?.HasRedWarning ?? false, completedAt = tx.CompletedAt, isScam = tx.MarkedScamAt != null,
             amount = tx.Amount, note = tx.Note,
             verification = v is null ? null : new { verdict = v.Verdict, scenarioType = v.ScenarioType },
             aiHoldCarryOver = carry is null ? null : new { carry.DetectedAt, carry.HoldUntil, carry.ScenarioType },
@@ -167,6 +168,31 @@ public class TransactionsController(AppDbContext db, IClock clock, TransferServi
         if (tx.Status == "EXPIRED" && (await db.LatestRequestAsync(tx.Id, ct))?.Status == "APPROVED")
             throw new ApiException("APPROVAL_EXPIRED", 409, "Đã quá thời gian hiệu lực của lần duyệt.");
         tx.EnsureConfirmable();
+    }
+
+    // BR-27: the sender may mark any of their completed transfers; a guardian only one they were asked to confirm. Repeating it changes nothing.
+    // The mark does not touch any balance. It drops the transfer from learning (history sent to the engine) and from the memories (BR-40).
+    [HttpPost("/v1/transactions/{id:guid}/mark-scam")]
+    public async Task<IActionResult> MarkScam(Guid id, CancellationToken ct)
+    {
+        var me = User.CurrentUserId();
+        var tx = await db.Transactions.FirstOrDefaultAsync(t => t.Id == id && t.Type == "TRANSFER", ct)
+            ?? throw new ApiException("NOT_FOUND", 404, "Không tìm thấy giao dịch.");
+        var allowed = tx.SenderUserId == me || await (from r in db.GuardianRequests join g in db.GuardianRequestTargets on r.Id equals g.RequestId
+                                                      where r.TransactionId == id && g.GuardianUserId == me select r.Id).AnyAsync(ct);
+        if (!allowed) throw new ApiException("FORBIDDEN", 403, "Bạn không có quyền đánh dấu giao dịch này.");
+        if (tx.Status != "COMPLETED")
+            throw new ApiException("INVALID_STATE", 409, "Chỉ đánh dấu được giao dịch đã hoàn tất.", new { currentStatus = tx.Status });
+
+        if (tx.MarkedScamAt is null)
+        {
+            tx.MarkedScamBy = me;
+            tx.MarkedScamAt = clock.UtcNow;
+            db.ContextMemories.RemoveRange(await db.ContextMemories.Where(m => m.SourceTransactionId == id).ToListAsync(ct));
+            db.Log(me, "MARKED_SCAM", "TRANSACTION", id, new { tx.Amount });
+            await db.SaveChangesAsync(ct);
+        }
+        return Ok(new { transactionId = tx.Id, isScam = true, markedAt = tx.MarkedScamAt });
     }
 
     // BR-40: features from the story are kept only after a PIN transfer following WARN, or a guardian approval; never after

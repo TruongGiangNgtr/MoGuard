@@ -583,6 +583,11 @@ namespace MoGuard.Api.Common.Persistence.Migrations
                         .HasColumnType("character varying(10)")
                         .HasColumnName("template_code");
 
+                    b.Property<string>("Variant")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("variant");
+
                     b.HasKey("Id")
                         .HasName("pk_notifications");
 

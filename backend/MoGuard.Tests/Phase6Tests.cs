@@ -35,6 +35,8 @@ public class ScriptedEngine : IRiskEngineClient
             : new ChatAnalyzeResponse(false, [], "Chua thay dau hieu ro rang."));
     }
 
+    public Task<System.Text.Json.JsonElement> EvaluationAsync(CancellationToken ct = default) => _mock.EvaluationAsync(ct);
+
     public Task<VerifyPromptsResponse> VerifyPromptsAsync(VerifyPromptsRequest r, CancellationToken ct = default) =>
         r.Purpose == "OTHER" ? throw new TimeoutException() : _mock.VerifyPromptsAsync(r, ct);
 

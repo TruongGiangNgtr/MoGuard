@@ -66,6 +66,23 @@ public class ProtectionSetting : Row
         SafeMode = "ON"; UpdatedAt = now;
     }
 
+    // BR-19, BR-20: a guardian-approved or timed-out request turns the safe mode off; it can be turned on again with the settings kept.
+    public void Disable(DateTimeOffset now)
+    {
+        if (SafeMode != "ON") throw InvalidState();
+        SafeMode = "OFF"; UpdatedAt = now;
+    }
+
+    // BR-19: a raise of thresholds or a shorter wait, once approved or timed out.
+    public void Loosen(long? unusual, long? guardian, int? waitMinutes, DateTimeOffset now)
+    {
+        if (unusual is { } u) ThresholdUnusual = u;
+        if (guardian is { } g) ThresholdGuardian = g;
+        if (unusual is not null || guardian is not null) ThresholdSource = "USER";
+        if (waitMinutes is { } w) WaitMinutes = w;
+        UpdatedAt = now;
+    }
+
     // BR-21: no guardian left, so the base layer applies until the user adds one.
     public void Pause(DateTimeOffset now)
     {
@@ -115,6 +132,7 @@ public class GuardianLink : IdRow
     public void Decline(DateTimeOffset now) => Move("INVITED", "DECLINED", now, responded: true);
     public void Revoke(DateTimeOffset now) => Move("INVITED", "REVOKED", now, responded: false);
     public void Leave(DateTimeOffset now) => Move("ACTIVE", "LEFT", now, responded: false);
+    public void Remove(DateTimeOffset now) => Move("ACTIVE", "REMOVED", now, responded: false); // BR-20
 
     void Move(string from, string to, DateTimeOffset now, bool responded)
     {
@@ -380,6 +398,25 @@ public class ProtectionChangeRequest : IdRow
     public Guid? DecidedBy { get; set; }
     public DateTimeOffset? DecidedAt { get; set; }
     public string? AppliedVia { get; set; }
+
+    // SRS 6.2. Only a PENDING request can move; a decided one reports REQUEST_ALREADY_DECIDED, a withdrawn one REQUEST_EXPIRED.
+    public void Apply(string via, Guid? decidedBy, DateTimeOffset now) { Leave("APPLIED"); AppliedVia = via; DecidedBy = decidedBy; DecidedAt = now; }
+    public void Reject(Guid decidedBy, DateTimeOffset now) { Leave("REJECTED"); DecidedBy = decidedBy; DecidedAt = now; }
+    public void Withdraw() => Leave("WITHDRAWN");
+
+    void Leave(string to)
+    {
+        EnsurePending();
+        Status = to;
+    }
+
+    public void EnsurePending()
+    {
+        if (Status is "APPLIED" or "REJECTED")
+            throw new ApiException("REQUEST_ALREADY_DECIDED", 409, "Yêu cầu này đã được xử lý.", new { currentStatus = Status });
+        if (Status != "PENDING")
+            throw new ApiException("REQUEST_EXPIRED", 409, "Yêu cầu này đã hết hạn.", new { currentStatus = Status });
+    }
 }
 
 public class Notification : IdRow
@@ -387,6 +424,7 @@ public class Notification : IdRow
     public Guid RecipientUserId { get; set; }
     public string TemplateCode { get; set; } = "";
     public string Payload { get; set; } = "{}";
+    public string? Variant { get; set; } // e.g. AI_HOLD for N05, N06, N08
     public string? ActionType { get; set; }
     public Guid? ActionRefId { get; set; }
     public DateTimeOffset? ReadAt { get; set; }

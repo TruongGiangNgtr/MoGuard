@@ -70,6 +70,7 @@ public class TransfersController(AppDbContext db, TransferService transfers, ICl
 
         // BR-39: a SCAM_LIKELY verdict on this recipient in the last 24 hours holds the transfer without a new story.
         var hold = v.Mode == "SAFE" && v.Decision is "AI_VERIFY" or "GUARDIAN_REQUIRED" ? await db.ActiveHoldAsync(me, recipient.Key, clock.UtcNow, ct) : null;
+        if (hold is not null) v = v with { Reasons = ["Tài khoản này vừa được AI nhận ra dấu hiệu lừa đảo, giao dịch được tạm giữ chờ người thân duyệt", .. v.Reasons.Take(1)] }; // shown to guardians (API Contract 3.9)
         if (v.Decision == "GUARDIAN_REQUIRED" || hold is not null)
         {
             var pending = await db.Transactions.Where(t => t.SenderUserId == me && t.Status == "GUARDIAN_PENDING" && t.SessionId != sessionId)
@@ -92,7 +93,7 @@ public class TransfersController(AppDbContext db, TransferService transfers, ICl
             db.Verifications.Add(new Common.Persistence.Verification { TransactionId = tx.Id, UserId = me, StartDecision = v.Decision }); // FR-VER-02
         var request = tx.Status == "GUARDIAN_PENDING"
             ? await db.OpenGuardianRequestAsync(tx, 1, clock.UtcNow, config.GetValue<bool>("DEMO_MODE"), null, ct,
-                chatSignals.Count > 0 ? JsonSerializer.Serialize(chatSignals, JsonSerializerOptions.Web) : null, hold?.SummarySnapshot)
+                chatSignals.Count > 0 ? JsonSerializer.Serialize(chatSignals, JsonSerializerOptions.Web) : null, null) // no new story, so no AI summary
             : null;
         await db.SaveChangesAsync(ct);
         if (dbTx is not null) await dbTx.CommitAsync(ct);

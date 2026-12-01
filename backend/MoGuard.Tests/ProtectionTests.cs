@@ -79,7 +79,7 @@ public class ProtectionTests(TestApp app) : IClassFixture<TestApp>
     }
 
     [Fact] // TC-SAFE-03, BR-22
-    public async Task Raising_protection_applies_at_once_and_lowering_it_is_refused_whole()
+    public async Task Raising_protection_applies_at_once_and_lowering_it_becomes_one_request()
     {
         var user = await Guardians.WithGuardian(app, "0912000005");
         Assert.Equal(HttpStatusCode.Conflict, (await Patch(user, new { waitMinutes = 120 })).StatusCode); // not set up yet
@@ -93,18 +93,18 @@ public class ProtectionTests(TestApp app) : IClassFixture<TestApp>
         Assert.Equal((3_000_000, 20_000_000, 120, "USER"), (p.GetProperty("thresholdUnusual").GetInt32(), p.GetProperty("thresholdGuardian").GetInt32(),
             p.GetProperty("waitMinutes").GetInt32(), p.GetProperty("thresholdSource").GetString()));
 
-        // Raising a threshold or shortening the wait lowers protection: refused, and nothing in the same request is applied.
-        var mixed = await Patch(user, new { thresholdGuardian = 10_000_000, thresholdUnusual = 6_000_000 });
-        Assert.Equal(HttpStatusCode.BadRequest, mixed.StatusCode);
-        Assert.Equal("thresholdUnusual", (await TransferTests.Json(mixed)).GetProperty("error").GetProperty("details").GetProperty("reducingFields")[0].GetString());
-        Assert.Equal(HttpStatusCode.BadRequest, (await Patch(user, new { waitMinutes = 30 })).StatusCode);
+        // Raising a threshold lowers protection: it becomes a request (BR-19) while the tightening in the same call applies at once (BR-22).
+        var mixed = await TransferTests.Json(await Patch(user, new { thresholdGuardian = 10_000_000, thresholdUnusual = 6_000_000 }));
+        Assert.Equal(10_000_000, mixed.GetProperty("applied").GetProperty("thresholdGuardian").GetInt64());
+        Assert.Equal(("RAISE_THRESHOLD", "PENDING"), (mixed.GetProperty("changeRequest").GetProperty("changeType").GetString(), mixed.GetProperty("changeRequest").GetProperty("status").GetString()));
+        Assert.Equal("CHANGE_REQUEST_PENDING_EXISTS", await Guardians.ErrorCode(await Patch(user, new { waitMinutes = 30 }))); // BR-19
         Assert.Equal(HttpStatusCode.BadRequest, (await Patch(user, new { })).StatusCode);
-        Assert.Equal(20_000_000, (await Get(user)).GetProperty("thresholdGuardian").GetInt64());
+        Assert.Equal(3_000_000, (await Get(user)).GetProperty("thresholdUnusual").GetInt64()); // the old value stays while the request waits
 
         var id = (await TransferTests.Json(await user.GetAsync("/v1/me"))).GetProperty("id").GetGuid();
         await app.WithDbAsync(async db =>
         {
-            Assert.Equal(1, await db.ThresholdHistory.CountAsync(x => x.UserId == id && x.Source == "USER_DECREASE"));
+            Assert.Equal(2, await db.ThresholdHistory.CountAsync(x => x.UserId == id && x.Source == "USER_DECREASE"));
             Assert.True(await db.AuditLogs.AnyAsync(a => a.Action == "PROTECTION_TIGHTENED" && a.EntityId == id));
         });
     }
