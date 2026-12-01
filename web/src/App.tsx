@@ -8,6 +8,10 @@ import HomePage from "@/pages/HomePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 const TransferPage = lazy(() => import("@/pages/TransferPage"));
 const TransferSuccessPage = lazy(() => import("@/pages/TransferSuccessPage"));
+const GuardiansPage = lazy(() => import("@/pages/GuardiansPage"));
+const ProtectionSettingsPage = lazy(
+  () => import("@/pages/ProtectionSettingsPage"),
+);
 function RequireAuth() {
   const { token } = useAuth();
   return token ? <Outlet /> : <Navigate to="/login" replace />;
@@ -51,13 +55,16 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route index element={<HomePage />} />
             <Route path="/transfer" element={<TransferPage />} />
+            <Route path="/guardians" element={<GuardiansPage />} />
+            <Route
+              path="/settings/protection"
+              element={<ProtectionSettingsPage />}
+            />
             <Route
               path="/transfers/:id/success"
               element={<TransferSuccessPage />}
             />
             {[
-              { path: "/guardians", title: "Người thân" },
-              { path: "/settings/protection", title: "Cài đặt bảo vệ" },
               { path: "/notifications", title: "Thông báo" },
               { path: "/transfers/:id/waiting", title: "Chờ người thân" },
             ].map((r) => (

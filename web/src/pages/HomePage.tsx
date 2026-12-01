@@ -22,6 +22,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useMe } from "@/hooks/useMe";
 import { useTransactions } from "@/hooks/useTransactions";
+import { useGuardians } from "@/hooks/useGuardians";
 import { errorMessage } from "@/lib/api";
 const tabs = {
   home: "/",
@@ -38,6 +39,8 @@ export default function HomePage() {
   const auth = useAuth();
   const me = useMe();
   const transactions = useTransactions();
+  const guardians = useGuardians();
+  const invitations = guardians.data?.invitationsReceived.length ?? 0;
   const navigate = useNavigate();
   const [hidden, setHidden] = useState(false);
   const user = me.data;
@@ -47,6 +50,7 @@ export default function HomePage() {
       footer={
         <BottomNavigation
           activeTab="home"
+          guardianBadgeCount={invitations}
           onSelect={(tab) => navigate(tabs[tab])}
         />
       }
@@ -139,6 +143,40 @@ export default function HomePage() {
             </div>
           )}
         </section>
+        {user?.safeMode === "PAUSED" && (
+          <Link
+            to="/guardians"
+            className="pressable block rounded-2xl border border-orange-300 bg-orange-100 p-4 text-sm font-semibold text-orange-900"
+          >
+            Chế độ an toàn đang tạm dừng vì chưa có người thân. Thêm người thân
+            mới →
+          </Link>
+        )}
+        {user && (
+          <Link
+            to="/settings/protection"
+            className="pressable transfer-card flex items-center gap-3"
+          >
+            <ShieldCheck className="shrink-0 text-blue-800" />
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">Bảo vệ giao dịch</p>
+              <p className="text-sm text-slate-600">
+                {modes[user.safeMode].label}
+              </p>
+              {guardians.data && (
+                <p className="text-sm text-slate-600 tnum">
+                  {
+                    guardians.data.myGuardians.filter(
+                      (g) => g.status === "ACTIVE",
+                    ).length
+                  }{" "}
+                  người thân đang bảo vệ
+                </p>
+              )}
+            </div>
+            <ChevronRight className="shrink-0" />
+          </Link>
+        )}
         {user?.pendingGuardianTransactionId && (
           <Link
             to={`/transfers/${encodeURIComponent(user.pendingGuardianTransactionId)}/waiting`}
@@ -165,6 +203,11 @@ export default function HomePage() {
                 <Icon strokeWidth={1.8} />
               </span>
               {label}
+              {to === "/guardians" && invitations > 0 && (
+                <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-900 tnum">
+                  {invitations} lời mời
+                </span>
+              )}
             </Link>
           ))}
         </section>

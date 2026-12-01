@@ -7,6 +7,7 @@ export interface GuardianCardProps {
   status:
     "ACTIVE" | "WAITING" | "NO_RESPONSE" | "INVITED" | "APPROVED" | "REJECTED";
   rightSlot?: ReactNode;
+  statusLabel?: string;
 }
 const states: Record<GuardianCardProps["status"], [BadgeVariant, string]> = {
   ACTIVE: ["guardian-active", "Đang bảo vệ"],
@@ -22,6 +23,7 @@ export function GuardianCard({
   relationshipLabel,
   status,
   rightSlot,
+  statusLabel,
 }: GuardianCardProps) {
   const [variant, label] = states[status];
   return (
@@ -44,7 +46,7 @@ export function GuardianCard({
             {phone}
           </p>
         )}
-        <StatusBadge variant={variant} label={label} dot />
+        <StatusBadge variant={variant} label={statusLabel ?? label} dot />
       </div>
       {rightSlot}
     </article>
