@@ -1,6 +1,6 @@
 # 02 · Data Model & Persona
 
-> Phiên bản 1.4 (lịch sử persona lấy từ BankSim, file seed `data/seed/moguard-seed.json`, số dư đầu kỳ; DEC-58) · 01/12/2026 · Bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: bảng `verifications` mới, cờ tạm giữ, bảng `context_memories`, THU bật chế độ an toàn, kịch bản 8) · 01/12/2026 · Bản 1.2: định dạng file seed, ngưỡng persona tính sẵn, hiệu chỉnh từ BankSim, kịch bản theo vùng ngưỡng · Bản 1.1: gửi lại yêu cầu người thân, mẫu N14–N17 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
+> Phiên bản 1.5 (mục 8.2, 9 khớp với code `build_seed.py`: số tài khoản `SHOP`, nhà cung cấp của TU, danh bạ 45 tài khoản, cách tính trung vị neo và thời điểm; số tiền demo đã chốt, DEC-61) · 01/12/2026 · Bản 1.4: lịch sử persona lấy từ BankSim, file seed `data/seed/moguard-seed.json`, số dư đầu kỳ; DEC-58 · Bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: bảng `verifications` mới, cờ tạm giữ, bảng `context_memories`, THU bật chế độ an toàn, kịch bản 8) · 01/12/2026 · Bản 1.2: định dạng file seed, ngưỡng persona tính sẵn, hiệu chỉnh từ BankSim, kịch bản theo vùng ngưỡng · Bản 1.1: gửi lại yêu cầu người thân, mẫu N14–N17 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
 
 ## 1. Nguyên tắc thiết kế
 
@@ -393,11 +393,11 @@ Mọi dòng có `scenario_type = NONE`. Bảo không có đặc trưng nào về
 
 | Phần lịch sử | Lấy từ đâu |
 | --- | --- |
-| Dòng mua sắm, ăn uống, đi chợ (`SHOP`) của mọi persona | BankSim, lấy mẫu con theo nhịp khách hàng gốc (giữ thứ tự, khoảng cách tương đối, tỉ lệ lặp, hình dạng phân phối số tiền), giảm số giao dịch xuống tần suất ở bảng dưới. Merchant xếp theo số lần xuất hiện → tài khoản `SHOP` thứ 1, 2, 3… của persona |
-| Dòng nhập hàng (`SUPPLIER`) của TU | BankSim của khách hàng nguồn của TU; merchant xuất hiện lần đầu sau ngày 30 là nhà cung cấp mới (diễn giải lại dữ liệu) |
+| Dòng mua sắm, ăn uống, đi chợ (`SHOP`) của LAN, KHANG, HOA, BAO, AN | BankSim, lấy mẫu con theo nhịp khách hàng gốc (giữ thứ tự, khoảng cách tương đối, tỉ lệ lặp, hình dạng phân phối số tiền), giảm số giao dịch xuống tần suất ở bảng dưới. Merchant của khách hàng nguồn xếp theo số lần xuất hiện → các tài khoản trong 12 tài khoản `SHOP` dùng chung của danh bạ, nên số tài khoản `SHOP` mỗi persona đi theo số merchant thật của khách hàng nguồn (bảng dưới). THU không có dòng này |
+| Dòng nhập hàng (`SUPPLIER`) của TU | BankSim của khách hàng nguồn của TU: 10 tài khoản nhập hàng, trong đó 9 xuất hiện lần đầu sau ngày 30 là nhà cung cấp mới (diễn giải lại dữ liệu); thêm 2 tài khoản phí vận chuyển |
 | Tiền điện, nước, tiền nhà, chuyển ví cho người thân, nhập hàng của THU, góp tiền bạn bè, tiền vào | Phần phủ theo các bảng dưới, vì BankSim không có loại giao dịch này |
 
-Số tiền phần BankSim = (số tiền / trung vị của khách hàng gốc) × trung vị neo ở bảng dưới, làm tròn nghìn đồng. Khách hàng nguồn: LAN `C1898673978`, KHANG `C2056015074`, HOA `C947315968`, BAO `C1761368684`, THU `C137986193`, AN `C718589253`, TU `C115986226` (chọn theo nhóm tuổi và kiểu chi tiêu; nghĩa của mã tuổi trong BankSim chưa xác minh). Mỗi persona có thêm một dòng `INCOME` "số dư đầu kỳ" ở mốc 180 ngày để số dư cuối không dưới 200.000.000đ (đủ cho kịch bản demo chạy nhiều lần); dòng `INCOME` không nằm trong lịch sử gửi Risk Engine nên không ảnh hưởng ngưỡng.
+Số tiền phần BankSim = (số tiền / trung vị của khách hàng gốc) × trung vị neo ở bảng dưới, làm tròn nghìn đồng; dòng có số tiền bằng 0 trong BankSim bị bỏ. Dòng nào ghi một khoảng tiền (ví dụ 100.000đ – 400.000đ) thì trung vị neo là điểm giữa khoảng. Khách hàng nguồn: LAN `C1898673978`, KHANG `C2056015074`, HOA `C947315968`, BAO `C1761368684`, AN `C718589253`, TU `C115986226`, chọn theo nhóm tuổi và kiểu chi tiêu; nghĩa của mã tuổi lấy theo Bảng 2 của bài báo gốc (`data/README.md`). Các khoản phủ cố định (lương, tiền nhà, điện nước, chuyển cho người thân) dùng đúng số tiền ở bảng, không dao động, ngày lệch ±2 ngày. Mỗi giao dịch lùi một số ngày nguyên so với lúc nạp, cộng thêm tối đa 2 giờ, nên giờ trong ngày của lịch sử gần với giờ nạp. Mỗi persona có thêm một dòng `INCOME` "số dư đầu kỳ" ở mốc 180 ngày để số dư cuối không dưới 200.000.000đ (đủ cho kịch bản demo chạy nhiều lần); dòng `INCOME` không nằm trong lịch sử gửi Risk Engine nên không ảnh hưởng ngưỡng.
 
 Mức tiền trong các bảng dưới là **trung vị neo** theo bối cảnh Việt Nam.
 
@@ -410,7 +410,7 @@ Mức tiền trong các bảng dưới là **trung vị neo** theo bối cảnh 
 | Chuyển cho con trai | Ví KHANG | Ngày 10 hằng tháng | 3.000.000đ |
 | Tiền điện | Danh bạ: điện lực (`UTILITY`) | Hằng tháng | 600.000đ |
 | Tiền nước | Danh bạ: cấp nước (`UTILITY`) | Hằng tháng | 200.000đ |
-| Đi chợ, tạp hóa | 3 tài khoản `SHOP` quen | 4–6 lần/tháng | 100.000đ – 400.000đ |
+| Đi chợ, tạp hóa | 6 tài khoản `SHOP` | 4–6 lần/tháng | 100.000đ – 400.000đ |
 | Mừng cháu | Ví HOA | 2 lần trong 6 tháng | 1.000.000đ |
 
 </details>
@@ -422,7 +422,7 @@ Mức tiền trong các bảng dưới là **trung vị neo** theo bối cảnh 
 | --- | --- | --- | --- |
 | Tiền vào: lương | Bên ngoài | Ngày 1 hằng tháng | 25.000.000đ |
 | Tiền nhà | 1 tài khoản `LANDLORD` | Hằng tháng | 7.000.000đ |
-| Mua sắm, ăn uống | 5 tài khoản `SHOP` | 8–12 lần/tháng | 100.000đ – 1.500.000đ |
+| Mua sắm, ăn uống | 12 tài khoản `SHOP` | 8–12 lần/tháng | 100.000đ – 1.500.000đ |
 | Chuyển bạn bè | 3 tài khoản `INDIVIDUAL` | 2–3 lần/tháng | 200.000đ – 2.000.000đ |
 
 </details>
@@ -433,7 +433,7 @@ Mức tiền trong các bảng dưới là **trung vị neo** theo bối cảnh 
 | Mẫu | Người nhận / nguồn | Tần suất | Số tiền |
 | --- | --- | --- | --- |
 | Tiền vào: lương | Bên ngoài | Ngày 5 hằng tháng | 18.000.000đ |
-| Mua sắm, ăn uống | 4 tài khoản `SHOP` | 6–10 lần/tháng | 100.000đ – 1.000.000đ |
+| Mua sắm, ăn uống | 8 tài khoản `SHOP` | 6–10 lần/tháng | 100.000đ – 1.000.000đ |
 | Tiền điện | Danh bạ: điện lực | Hằng tháng | 900.000đ |
 | Gửi mẹ | Ví LAN | 2 lần trong 6 tháng | 2.000.000đ |
 
@@ -446,7 +446,7 @@ Mức tiền trong các bảng dưới là **trung vị neo** theo bối cảnh 
 | --- | --- | --- | --- |
 | Tiền vào: mẹ gửi | Ví THU → BAO (nằm trong lịch sử của THU) | Ngày 1 hằng tháng | 4.000.000đ |
 | Tiền trọ | 1 tài khoản `LANDLORD` | Hằng tháng | 2.500.000đ |
-| Ăn uống | 4 tài khoản `SHOP` | 10–15 lần/tháng | 30.000đ – 150.000đ |
+| Ăn uống | 12 tài khoản `SHOP` | 10–15 lần/tháng | 30.000đ – 150.000đ |
 | Góp tiền bạn bè | 3 tài khoản `INDIVIDUAL` | 1–2 lần/tháng | 50.000đ – 300.000đ |
 
 </details>
@@ -469,7 +469,7 @@ Mức tiền trong các bảng dưới là **trung vị neo** theo bối cảnh 
 | --- | --- | --- | --- |
 | Tiền vào: lương làm thêm | Bên ngoài | Ngày 10 hằng tháng | 7.000.000đ |
 | Tiền phòng hiện tại | 1 tài khoản `LANDLORD` | Hằng tháng | 3.000.000đ |
-| Ăn uống, mua sắm | 4 tài khoản `SHOP` | 8–12 lần/tháng | 50.000đ – 500.000đ |
+| Ăn uống, mua sắm | 10 tài khoản `SHOP` | 8–12 lần/tháng | 50.000đ – 500.000đ |
 
 </details>
 
@@ -479,7 +479,7 @@ Mức tiền trong các bảng dưới là **trung vị neo** theo bối cảnh 
 | Mẫu | Người nhận / nguồn | Tần suất | Số tiền |
 | --- | --- | --- | --- |
 | Tiền vào: khách thanh toán | Bên ngoài | 15–25 lần/tháng | 200.000đ – 3.000.000đ |
-| Nhập hàng | 8 tài khoản `SUPPLIER`, lần lượt xuất hiện lần đầu rải trong 6 tháng (khoảng 1–2 nhà cung cấp mới mỗi tháng) | 6–10 lần/tháng | 2.000.000đ – 15.000.000đ |
+| Nhập hàng | 10 tài khoản `SUPPLIER`, 9 tài khoản xuất hiện lần đầu sau ngày 30 (khoảng 1–2 nhà cung cấp mới mỗi tháng) | 6–10 lần/tháng | 2.000.000đ – 15.000.000đ |
 | Phí vận chuyển | 2 tài khoản `SUPPLIER` | 4 lần/tháng | 500.000đ – 1.500.000đ |
 
 </details>
@@ -505,10 +505,10 @@ Kịch bản 5 và THU ở kịch bản 8 chỉ ra `WARN` khi không có tín hi
 
 **Quy tắc chung:**
 
-- Khoảng 40 tài khoản (trong giới hạn 30–50 của BR-30), dùng các mã ngân hàng ở mục 4.
+- 45 tài khoản (trong giới hạn 30–50 của BR-30), dùng các mã ngân hàng ở mục 4.
 - Số tài khoản gồm 12 chữ số, luôn bắt đầu bằng `9999`, để khó trùng tài khoản thật và dễ nhận ra là dữ liệu demo (BR-31).
 - Tên chủ tài khoản viết hoa không dấu; tên doanh nghiệp là tên bịa, không trùng doanh nghiệp có thật.
-- Phân bổ: 2 `UTILITY`, 5 `LANDLORD` (gồm `LANDLORD-NEW`), 12 `SHOP`, 13 `SUPPLIER` (gồm `SUPPLIER-NEW`, `SUPPLIER-NEW2`), 9 `INDIVIDUAL` (gồm 4 tài khoản lừa đảo).
+- Phân bổ: 2 `UTILITY`, 5 `LANDLORD` (gồm `LANDLORD-NEW`), 12 `SHOP` (dùng chung giữa các persona), 16 `SUPPLIER` (gồm `SUPPLIER-NEW`, `SUPPLIER-NEW2`), 10 `INDIVIDUAL` (gồm 4 tài khoản lừa đảo). Số liệu theo file seed hiện tại.
 - **Mã QR** mã hóa chuỗi: `GQR|1|B|<bank_code>|<account_number>|<amount>|<note>` cho tài khoản ngân hàng, `GQR|1|W|<phone>|<amount>|<note>` cho ví; `amount` và `note` có thể để trống (FR-ACC-06).
 
 **Tài khoản dùng trong kịch bản demo** (các tài khoản còn lại do script sinh theo quy tắc trên):
@@ -531,6 +531,6 @@ Các tài khoản trong kịch bản demo **không được xuất hiện** tron
 
 | Mã | Nội dung | Chốt ở đâu |
 | --- | --- | --- |
-| DM-OPEN-01 | Số tiền chính xác của kịch bản 4, 5, 6 sau khi có ngưỡng thật | Đã chốt cách chọn theo vùng (Test Plan mục 4, DEC-35); điền số demo sau khi có ngưỡng thật |
+| DM-OPEN-01 | Số tiền chính xác của kịch bản 4, 5, 6 sau khi có ngưỡng thật | Đã chốt: bảng số tiền ở Test Plan mục 4 (DEC-61). Trước đó: chốt cách chọn theo vùng (DEC-35); điền số demo sau khi có ngưỡng thật |
 | DM-OPEN-02 | Cách chia nhóm tuổi và mức mặc định từng nhóm (OPEN-03 của SRS) | Đã chốt: SRS BR-26 |
 | DM-OPEN-03 | Schema JSON chi tiết của `signals`, `scam_signals`, `payload` | API Contract |

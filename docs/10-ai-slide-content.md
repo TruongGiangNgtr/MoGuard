@@ -42,13 +42,13 @@ Ví dụ thật trên demo: bà Lan kể *"bên công an bảo chuyển vào tà
 
 Bộ nhớ chỉ giữ loại mục đích, quan hệ, có lặp lại không; không giữ nguyên văn. Chỉ ghi từ giao dịch bình thường hoặc được người thân duyệt, nên kẻ gian không "dạy" được bộ nhớ.
 
-**Tầng thống kê: ngưỡng theo từng người.** Dùng 3 persona để minh họa cùng một quy tắc cho ra ngưỡng khác nhau. Số liệu dưới đây là **mô phỏng**; thay bằng số từ seed chính thức trước khi in.
+**Tầng thống kê: ngưỡng theo từng người.** Dùng 3 persona để minh họa cùng một quy tắc cho ra ngưỡng khác nhau. Số liệu lấy từ file seed chính thức (BR-26 mới).
 
 | Persona | Thói quen | Ngưỡng bất thường | Ngưỡng người thân | Hệ quả |
 | --- | --- | --- | --- | --- |
-| Bà Lan, 62 tuổi | Ít, đều; 3 triệu/tháng cho con | ~2,3 triệu | ~8,9 triệu | 30 triệu cho con: chỉ lưu ý. 50 triệu cho tài khoản lạ: hỏi người thân |
-| Bảo, 20 tuổi | Nhiều khoản nhỏ | ~0,4 triệu | ~6,0 triệu | 2 triệu cho tài khoản lạ: kể lại cho AI |
-| Tú, 27 tuổi | Hay trả nhà cung cấp mới, 2–15 triệu | ~11,9 triệu | ~35 triệu | 5 triệu cho nhà cung cấp mới: không làm phiền |
+| Bà Lan, 62 tuổi | Ít, đều; 3 triệu/tháng cho con | 3,0 triệu | 9,0 triệu | 30 triệu cho con: chỉ lưu ý. 50 triệu cho tài khoản lạ: hỏi người thân |
+| Bảo, 20 tuổi | Nhiều khoản nhỏ | 0,4 triệu | 7,5 triệu | 1,7 triệu cho tài khoản lạ: kể lại cho AI |
+| Tú, 27 tuổi | Hay trả nhà cung cấp mới, 2–15 triệu | 14,8 triệu | 68,4 triệu | 7,4 triệu cho nhà cung cấp mới: không làm phiền |
 
 Cold start: tài khoản mới dùng mức mặc định theo nhóm tuổi (giá trị giả lập), rồi chuyển dần sang thói quen cá nhân theo `w = min(1, n / 30)`. Từ 30 giao dịch, ngưỡng hoàn toàn theo thói quen của chính người đó (DEC-55).
 
@@ -65,8 +65,8 @@ Cold start: tài khoản mới dùng mức mặc định theo nhóm tuổi (giá
 | Recall mở rộng | Tỉ lệ vụ lừa đảo có kết quả khác ALLOW (gồm cả WARN) | **[Điền sau]** |
 | Tỉ lệ làm phiền | Tỉ lệ giao dịch hợp lệ bị đưa lên trên ALLOW | **[Điền sau]** |
 | Tỉ lệ can thiệp mạnh | Tỉ lệ giao dịch hợp lệ phải AI xác minh hoặc hỏi người thân (báo ngang hàng với tỉ lệ làm phiền) | **[Điền sau]** |
-| Tỉ lệ làm phiền trên BankSim | Như trên, tính trên khách hàng hợp lệ của BankSim (nguồn: Kaggle `ealaxi/banksim1`) | **[Điền sau]** |
-| Tỉ lệ can thiệp mạnh trên BankSim | Như trên | **[Điền sau]** |
+| Tỉ lệ làm phiền trên BankSim | Như trên, tính trên khách hàng hợp lệ của BankSim (nguồn: Kaggle `ealaxi/banksim1`; 2.607 khách hàng, 73.736 giao dịch, lịch sử 150 ngày, chấm 30 ngày cuối ở chế độ an toàn) | **12,52%** |
+| Tỉ lệ can thiệp mạnh trên BankSim | Như trên | **4,09%** |
 
 **Số đo riêng cho AI** (khoảng 60 câu chuyện có nhãn, gồm ít nhất 10 cặp cùng câu chuyện khác hồ sơ; DEC-50, [Spec 9.2](06-risk-engine-spec.md#92-số-đo)). Đây là bảng quan trọng nhất cho yêu cầu "AI là cốt lõi":
 

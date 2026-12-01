@@ -1,6 +1,6 @@
 # 09 · Hướng dẫn cho giám khảo
 
-> Phiên bản 1.2 · 01/12/2026 (AI đọc câu chuyện lên đầu, tạm giữ, kịch bản Thu và Bảo, câu chuyện mẫu) · Bản 1.1: số tiền theo ngưỡng thật, không ghi URL hay khóa engine · Nội dung gốc cho bản PDF 1 trang A4 (Frontend dàn trang ở M4). Mọi số tiền, tài khoản và persona lấy từ [Data Model](02-data-model-persona.md); khi Data Model đổi thì cập nhật file này trước rồi mới xuất PDF. Các mục **[Chưa có]** điền khi deploy xong.
+> Phiên bản 1.3 · 01/12/2026 (điền số tiền demo theo seed BR-26, DEC-61) · Bản 1.2: AI đọc câu chuyện lên đầu, tạm giữ, kịch bản Thu và Bảo, câu chuyện mẫu · Bản 1.1: số tiền theo ngưỡng thật, không ghi URL hay khóa engine · Nội dung gốc cho bản PDF 1 trang A4 (Frontend dàn trang ở M4). Mọi số tiền, tài khoản và persona lấy từ [Data Model](02-data-model-persona.md); khi Data Model đổi thì cập nhật file này trước rồi mới xuất PDF. Các mục **[Chưa có]** điền khi deploy xong.
 
 ---
 
@@ -47,14 +47,14 @@ Muốn xem phía người thân: mở **cửa sổ ẩn danh** hoặc trình duy
 
 | # | Đăng nhập | Làm gì | Bạn sẽ thấy |
 | --- | --- | --- | --- |
-| 1 | Bà Lan + Khang | Chuyển **[số tiền demo]** tới VCB 999901236789, nội dung "nop tien tam giu". Kể: *"Có người tự xưng công an quận bảo tài khoản tôi dính đường dây rửa tiền, phải chuyển vào tài khoản tạm giữ để điều tra, dặn không được nói với con cháu."* | AI nhận ra giả danh công an kèm câu trích → **tạm giữ**. Đăng nhập Khang ở cửa sổ khác: yêu cầu có tóm tắt AI; bấm Từ chối → giao dịch bị hủy. Không ai phản hồi trong 1 phút → bà Lan chỉ được gửi lại hoặc hủy, không tự chuyển được |
-| 2 | Bảo | Chuyển **[số tiền demo]** tới TCB 999902458812, chọn "Việc làm online". Kể: *"Một chị trên Facebook nhận em làm cộng tác viên, giờ bảo nạp 2 triệu để nhận nhiệm vụ lớn, làm xong trả cả gốc lẫn thưởng."* | AI nhận ra lừa đảo việc làm online → tạm giữ, hỏi mẹ (Thu) |
-| 3 | An | Chuyển **[số tiền demo]** tới BIDV 999905634218, chọn "Đặt cọc / dịch vụ". Kể: *"Em cọc phòng trọ mới, đã đến xem phòng, gặp chủ nhà và ký hợp đồng 6 tháng."* | AI thấy hợp lý → chỉ lưu ý, An tự quyết |
-| 4 | Thu, rồi Bảo | Mỗi người chuyển **[số tiền demo]** tới TPB 999908451326, chọn "Trả tiền hàng", kể cùng một câu: *"Chuyển tiền nhập một lô vải cho xưởng mới quen qua nhóm Zalo buôn bán, họ báo giá rẻ hơn chỗ cũ."* | **Cùng câu chuyện, khác kết luận:** với chị Thu (hay nhập hàng) AI thấy hợp lý; với Bảo (sinh viên) AI chưa chắc → hỏi mẹ |
+| 1 | Bà Lan + Khang | Chuyển **50.000.000đ** tới VCB 999901236789, nội dung "nop tien tam giu". Kể: *"Có người tự xưng công an quận bảo tài khoản tôi dính đường dây rửa tiền, phải chuyển vào tài khoản tạm giữ để điều tra, dặn không được nói với con cháu."* | AI nhận ra giả danh công an kèm câu trích → **tạm giữ**. Đăng nhập Khang ở cửa sổ khác: yêu cầu có tóm tắt AI; bấm Từ chối → giao dịch bị hủy. Không ai phản hồi trong 1 phút → bà Lan chỉ được gửi lại hoặc hủy, không tự chuyển được |
+| 2 | Bảo | Chuyển **1.700.000đ** tới TCB 999902458812, chọn "Việc làm online". Kể: *"Một chị trên Facebook nhận em làm cộng tác viên, giờ bảo nạp 2 triệu để nhận nhiệm vụ lớn, làm xong trả cả gốc lẫn thưởng."* | AI nhận ra lừa đảo việc làm online → tạm giữ, hỏi mẹ (Thu) |
+| 3 | An | Chuyển **4.500.000đ** tới BIDV 999905634218, chọn "Đặt cọc / dịch vụ". Kể: *"Em cọc phòng trọ mới, đã đến xem phòng, gặp chủ nhà và ký hợp đồng 6 tháng."* | AI thấy hợp lý → chỉ lưu ý, An tự quyết |
+| 4 | Thu, rồi Bảo | Thu chuyển **8.300.000đ**, Bảo chuyển **1.700.000đ** tới TPB 999908451326, chọn "Trả tiền hàng", kể cùng một câu: *"Chuyển tiền nhập một lô vải cho xưởng mới quen qua nhóm Zalo buôn bán, họ báo giá rẻ hơn chỗ cũ."* | **Cùng câu chuyện, khác kết luận:** với chị Thu (hay nhập hàng) AI thấy hợp lý; với Bảo (sinh viên) AI chưa chắc → hỏi mẹ |
 | 5 | Bà Lan | Chuyển 3.000.000đ cho ví Khang (0900000002) | Chuyển bình thường, không bị làm phiền |
 | 6 | Bà Lan | Chuyển 30.000.000đ cho ví Khang | Chỉ một thẻ lưu ý, không hỏi người thân |
-| 7 | Tú | Bấm "Nhờ AI kiểm tra đoạn chat", gửi ảnh chat mẫu **[link ảnh mẫu]**, rồi chuyển **[số tiền demo]** tới MB 999903771045 | Tú chưa bật chế độ an toàn: cảnh báo đỏ kèm câu trích, Tú vẫn tự quyết |
-| 8 | Tú | Chuyển **[số tiền demo]** tới VPB 999906987150 (nhà cung cấp mới) | Không bị làm phiền, vì Tú vốn hay chuyển cho tài khoản mới |
+| 7 | Tú | Bấm "Nhờ AI kiểm tra đoạn chat", gửi ảnh chat mẫu **[link ảnh mẫu]**, rồi chuyển **7.400.000đ** tới MB 999903771045 | Tú chưa bật chế độ an toàn: cảnh báo đỏ kèm câu trích, Tú vẫn tự quyết |
+| 8 | Tú | Chuyển **7.400.000đ** tới VPB 999906987150 (nhà cung cấp mới) | Không bị làm phiền, vì Tú vốn hay chuyển cho tài khoản mới |
 
 **AI nằm ở đâu?** Thống kê thói quen của từng user quyết định khi nào cần hỏi. Khi cần, AI (Claude Haiku 5.5) đọc câu chuyện bạn kể cùng hồ sơ thói quen của chính bạn và kết luận hợp lý / chưa rõ / có dấu hiệu lừa đảo; luật công khai áp kết luận đó. Developer Console có số đo của AI khi có và khi không có hồ sơ thói quen. Bạn luôn là người quyết định và chịu trách nhiệm với giao dịch của mình.
 
@@ -69,9 +69,9 @@ Muốn xem phía người thân: mở **cửa sổ ẩn danh** hoặc trình duy
 - Thứ tự kịch bản trong PDF đã đổi so với Data Model 8.3 để giám khảo gặp phần AI trước: PDF 1 = DM 3, PDF 2 = DM 4, PDF 3 = DM 5, PDF 4 = DM 8, PDF 5 = DM 1, PDF 6 = DM 2, PDF 7 = DM 7, PDF 8 = DM 6.
 - Sau một lần kết luận lừa đảo, giao dịch mới tới **cùng tài khoản** trong 24 giờ bị tạm giữ ngay, không có bước kể chuyện (BR-39). Nhiều giám khảo cùng thử kịch bản 1, 2 hoặc phần của Bảo ở kịch bản 4 sẽ gặp điều này. Đã chốt giữ 24 giờ (DEC-53): app hiện thông báo FR-GRD-18 và phần PDF ở trên giải thích cho giám khảo; không khôi phục dữ liệu định kỳ chỉ vì lý do này.
 - Chạy mỗi kịch bản có câu chuyện ít nhất 3 lần trước khi in (Test Plan 5.1).
-- Số tiền kịch bản chờ hiệu chỉnh ([Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản)); không in PDF khi còn **[Chưa có]**.
+- Số tiền kịch bản đã chốt theo bảng ở [Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản) (DEC-61); không in PDF khi còn **[Chưa có]** ở link và liên hệ.
 - Ảnh chat mẫu kịch bản 7 (Data Model kịch bản 7) nằm trong `data/chat-samples/`; repo private nên giám khảo không mở được: cần link tải công khai hoặc nút "dùng ảnh mẫu" trong app.
-- **[số tiền demo]** tính theo [Test Plan mục 4](07-test-plan.md#4-hiệu-chỉnh-số-tiền-kịch-bản) từ ngưỡng thật trong file seed (DEC-35).
+- Số tiền demo tính theo ngưỡng của file seed; sau khi sinh lại seed (đổi tham số engine) phải tính lại theo Test Plan mục 4 và sửa bảng trên.
 - Mọi chức năng của engine đến tay giám khảo qua web (web → backend → engine). **Không ghi URL hay khóa của Risk Engine** vào hướng dẫn: mở URL engine bằng trình duyệt chỉ thấy `401` (DEC-38). Bảng đối chiếu: đánh giá giao dịch, ngưỡng cá nhân, mức quen thuộc → màn hình chuyển tiền; đọc đoạn chat bằng LLM → nút "Nhờ AI kiểm tra đoạn chat"; AI đọc câu chuyện cùng hồ sơ → bottom sheet "Kể cho MoGuard nghe"; tóm tắt AI → màn hình người thân; ngưỡng đề xuất → bật chế độ an toàn; số đo tập test → Developer Console; API → Swagger của backend.
 - Trước khi in: backend phải gọi engine thật (TC-OPS-06), nếu không giám khảo chỉ thấy kết quả Mock, không có LLM và số đo thật.
 - Hướng dẫn tối đa 1 trang A4 ([Giao việc mục 5](05-assignments.md#5-frontend)); nếu tràn, bỏ bảng ngân hàng (đã có trong từng dòng kịch bản) trước, rồi rút gọn kịch bản 5, 6, 8 thành một dòng. Không cắt kịch bản 1–4.
