@@ -57,6 +57,11 @@ let client: QueryClient;
 let protection: Protection;
 let guardians: Guardians;
 beforeEach(() => {
+  // jsdom has no stylesheet/animation lifecycle; let Radix unmount closed portals.
+  const style = document.createElement("style");
+  style.textContent = "* { animation-name: none !important; }";
+  style.id = "test-no-animation";
+  document.head.appendChild(style);
   // jsdom does not implement the pointer capture API used by Vaul.
   Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
     configurable: true,
@@ -101,6 +106,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  document.getElementById("test-no-animation")?.remove();
   client.clear();
   sessionStorage.clear();
   vi.restoreAllMocks();
@@ -116,15 +122,15 @@ function mount(node: ReactNode) {
 const amount = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 describe("protection business boundaries", () => {
-  it("sends only lowered fields and rejects mixed increase/decrease", () => {
+  it("sends changed fields for both protection directions", () => {
     const base = { thresholdUnusual: 100, thresholdGuardian: 500 };
     expect(thresholdPatch(base, { ...base, thresholdUnusual: 90 })).toEqual({
       thresholdUnusual: 90,
     });
     expect(thresholdPatch(base, base)).toEqual({});
-    expect(() =>
+    expect(
       thresholdPatch(base, { thresholdUnusual: 90, thresholdGuardian: 600 }),
-    ).toThrow("Phase 7");
+    ).toEqual({ thresholdUnusual: 90, thresholdGuardian: 600 });
     for (const v of [
       { thresholdUnusual: 0, thresholdGuardian: 500 },
       { thresholdUnusual: 600, thresholdGuardian: 500 },
@@ -132,14 +138,19 @@ describe("protection business boundaries", () => {
     ])
       expect(() => thresholdPatch(base, v)).toThrow();
   });
-  it("uses config wait options, blocks shorter waits and applies only the longer wait", async () => {
+  it("uses config wait options, requires confirmation for shorter waits and applies longer waits immediately", async () => {
     mount(<ProtectionSettingsPage />);
     await screen.findByText("Chế độ an toàn đang BẬT");
     expect(screen.getByText(/42 giây/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "1 giờ" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "15 phút" }));
     expect(protectionApi.patch).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "90 phút" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Giữ cài đặt hiện tại" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "90 phút" }),
+    );
     await waitFor(() =>
       expect(protectionApi.patch).toHaveBeenCalledWith({ waitMinutes: 90 }),
     );
@@ -155,7 +166,7 @@ describe("protection business boundaries", () => {
     );
     expect(protectionApi.patch).toHaveBeenCalledTimes(1);
   });
-  it("blocks any raised threshold and saves only a changed lower field", async () => {
+  it("warns about raised thresholds and saves only a changed lower field", async () => {
     mount(<ProtectionSettingsPage />);
     await userEvent.click(
       await screen.findByRole("button", { name: "Điều chỉnh ngưỡng" }),
@@ -168,7 +179,7 @@ describe("protection business boundaries", () => {
           name: "Lưu ngưỡng bảo vệ",
         }) as HTMLButtonElement
       ).disabled,
-    ).toBe(true);
+    ).toBe(false);
     expect(screen.getByRole("alert").textContent).toContain("36 giờ");
     expect(protectionApi.patch).not.toHaveBeenCalled();
     amount("Ngưỡng người thân", "5000000");

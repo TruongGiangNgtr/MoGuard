@@ -8,6 +8,9 @@ import {
   BottomNavigation,
   GuardianCard,
 } from "@/components";
+import { ReductionConfirm } from "@/components/transfer/ReductionConfirm";
+import { useChangeActions } from "@/hooks/usePhase7";
+import { changeError } from "@/lib/changeError";
 import { DrawerFrame } from "@/components/transfer/DrawerFrame";
 import { useGuardians, useGuardianActions } from "@/hooks/useGuardians";
 import { useConfig } from "@/hooks/useConfig";
@@ -24,6 +27,10 @@ export default function GuardiansPage() {
   const mutation = useGuardianActions();
   const config = useConfig();
   const lock = useRef(false);
+  const removal = useChangeActions();
+  const [remove, setRemove] = useState<{ id: string; name: string } | null>(
+    null,
+  );
   const [invite, setInvite] = useState(false);
   const [leave, setLeave] = useState<{ id: string; name: string } | null>(null);
   const [phone, setPhone] = useState("");
@@ -34,7 +41,7 @@ export default function GuardiansPage() {
     data?.myGuardians.filter(
       (g) => g.status === "ACTIVE" || g.status === "INVITED",
     ) ?? [];
-  const future = `Cần người thân đồng ý hoặc chờ ${config.data?.changeRequestAutoApplyHours ?? "…"} giờ (hoàn thiện ở Phase 7)`;
+  const future = `Cần người thân đồng ý hoặc chờ ${config.data?.changeRequestAutoApplyHours ?? "…"} giờ nếu không có phản hồi`;
   async function run(
     input: Parameters<typeof mutation.mutateAsync>[0],
     message: string,
@@ -175,9 +182,12 @@ export default function GuardiansPage() {
                       ) : (
                         <button
                           className="mg-button mg-secondary pressable"
-                          onClick={() => toast.info(future)}
+                          onClick={() => {
+                            setError("");
+                            setRemove({ id: g.linkId, name: g.name });
+                          }}
                         >
-                          Xin xóa người thân
+                          Xóa
                         </button>
                       )
                     }
@@ -362,6 +372,37 @@ export default function GuardiansPage() {
           </button>
         </div>
       </DrawerFrame>
+      <ReductionConfirm
+        open={!!remove}
+        title={`Xóa người thân ${remove?.name ?? ""}`}
+        hours={config.data?.changeRequestAutoApplyHours}
+        pending={removal.isPending}
+        error={error}
+        onClose={() => setRemove(null)}
+        onConfirm={() => {
+          if (!remove || lock.current) return;
+          lock.current = true;
+          void removal
+            .mutateAsync({ action: "remove", id: remove.id })
+            .then(() => {
+              setRemove(null);
+              toast.success("Đã gửi yêu cầu xóa người thân");
+            })
+            .catch((e) => {
+              setError(changeError(e));
+              toast.error(changeError(e));
+            })
+            .finally(() => {
+              lock.current = false;
+            });
+        }}
+      >
+        <p>
+          {mine.filter((g) => g.status === "ACTIVE").length === 1
+            ? "Đây là người thân cuối cùng, xóa sẽ tạo yêu cầu tắt Chế độ an toàn gửi tới chính người thân này."
+            : "Yêu cầu xóa sẽ được gửi tới các người thân bảo vệ còn lại. Người bị xin xóa không được duyệt yêu cầu này."}
+        </p>
+      </ReductionConfirm>
     </MobileShell>
   );
 }

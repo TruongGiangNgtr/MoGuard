@@ -34,6 +34,9 @@ export const guardianApi = {
 };
 
 export interface GuardianRequestDetail {
+  transactionId?: string;
+  transactionStatus?: string;
+  isScam?: boolean;
   requestId: string;
   status: string;
   protectedUser: { name: string; phone: string };
@@ -67,3 +70,9 @@ export const guardianRequestApi = {
       { method: "POST", body: { decision } },
     ),
 };
+
+export const requestRemoveGuardian = (id: string) =>
+  apiFetch<{ changeRequest: import("./protectionApi").ChangeRequest }>(
+    `/v1/guardians/links/${encodeURIComponent(id)}/removal-request`,
+    { method: "POST", body: {} },
+  );

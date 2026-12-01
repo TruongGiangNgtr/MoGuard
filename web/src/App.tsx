@@ -6,7 +6,12 @@ import { errorMessage } from "@/lib/api";
 import { NotificationPolling } from "@/hooks/useNotifications";
 import AuthPage from "@/pages/AuthPage";
 import HomePage from "@/pages/HomePage";
-import PlaceholderPage from "@/pages/PlaceholderPage";
+const MoGuardDeveloperConsole = lazy(
+  () => import("@/pages/MoGuardDeveloperConsole"),
+);
+const ChangeRequestDecisionPage = lazy(
+  () => import("@/pages/ChangeRequestDecisionPage"),
+);
 const TransferPage = lazy(() => import("@/pages/TransferPage"));
 const TransferSuccessPage = lazy(() => import("@/pages/TransferSuccessPage"));
 const GuardiansPage = lazy(() => import("@/pages/GuardiansPage"));
@@ -57,10 +62,7 @@ export default function App() {
             path="/register"
             element={<AuthPage key="register" register />}
           />
-          <Route
-            path="/console"
-            element={<PlaceholderPage title="Console" />}
-          />
+          <Route path="/console" element={<MoGuardDeveloperConsole />} />
           <Route element={<RequireAuth />}>
             <Route
               path="/transfers/:id/waiting"
@@ -82,22 +84,21 @@ export default function App() {
               path="/transfers/:id/success"
               element={<TransferSuccessPage />}
             />
-            {[
-              {
-                path: "/change-requests/:requestId",
-                title: "Duyệt thay đổi bảo vệ (Phase 7)",
-              },
-            ].map((r) => (
-              <Route
-                key={r.path}
-                path={r.path}
-                element={<PlaceholderPage title={r.title} />}
-              />
-            ))}
+            <Route
+              path="/change-requests/:requestId"
+              element={<ChangeRequestDecisionPage />}
+            />
           </Route>
           <Route
             path="*"
-            element={<PlaceholderPage title="Trang không tồn tại" />}
+            element={
+              <div className="mx-auto max-w-[430px] p-6">
+                <h1 className="font-bold">Trang không tồn tại</h1>
+                <a className="mg-button mg-primary pressable mt-4" href="/">
+                  Về trang chủ
+                </a>
+              </div>
+            }
           />
         </Routes>
       </Suspense>

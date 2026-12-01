@@ -12,6 +12,11 @@ import {
   StatusBadge,
   GuardianCard,
 } from "@/components";
+import { ReductionConfirm } from "@/components/transfer/ReductionConfirm";
+import { useChangeActions } from "@/hooks/usePhase7";
+import { changeLabels } from "@/lib/protectionApi";
+import { changeError } from "@/lib/changeError";
+import { formatVnDateTime } from "@/lib/format";
 import { DrawerFrame } from "@/components/transfer/DrawerFrame";
 import {
   useProtection,
@@ -321,7 +326,7 @@ function TightenForm({
           </p>
         ) : (
           <p className="text-sm text-slate-500">
-            Nhập ngưỡng thấp hơn để tăng bảo vệ.
+            Nhập ngưỡng mới để thay đổi bảo vệ.
           </p>
         )}
         <button
@@ -341,6 +346,10 @@ export default function ProtectionSettingsPage() {
   const configQuery = useConfig();
   const mutation = useProtectionActions();
   const lock = useRef(false);
+  const changes = useChangeActions();
+  const [reduction, setReduction] = useState<
+    { kind: "disable" } | { kind: "patch"; body: ProtectionPatch } | null
+  >(null);
   const [edit, setEdit] = useState(false);
   const [error, setError] = useState("");
   const p = query.data;
@@ -349,7 +358,7 @@ export default function ProtectionSettingsPage() {
     guardians.data?.myGuardians.filter(
       (g) => g.status === "ACTIVE" || g.status === "INVITED",
     ) ?? [];
-  const future = `Cần người thân đồng ý hoặc chờ ${config?.changeRequestAutoApplyHours ?? "…"} giờ (hoàn thiện ở Phase 7)`;
+  const future = `Cần người thân đồng ý hoặc chờ ${config?.changeRequestAutoApplyHours ?? "…"} giờ nếu không ai phản hồi; từ chối sẽ hủy yêu cầu. Cài đặt cũ vẫn áp dụng trong khi chờ.`;
   async function save(
     input: Parameters<typeof mutation.mutateAsync>[0],
     message: string,
@@ -358,17 +367,51 @@ export default function ProtectionSettingsPage() {
     lock.current = true;
     setError("");
     try {
-      await mutation.mutateAsync(input);
+      const result = await mutation.mutateAsync(input);
       setEdit(false);
-      toast.success(message);
+      setReduction(null);
+      toast.success(
+        "changeRequest" in result && result.changeRequest
+          ? "Đã gửi yêu cầu giảm bảo vệ; cài đặt cũ vẫn áp dụng"
+          : message,
+      );
     } catch (e) {
-      const text = errorMessage(e);
+      const text = changeError(e);
       setError(text);
       toast.error(text);
       void query.refetch();
     } finally {
       lock.current = false;
     }
+  }
+  async function change(action: Parameters<typeof changes.mutateAsync>[0]) {
+    if (lock.current) return;
+    lock.current = true;
+    setError("");
+    try {
+      await changes.mutateAsync(action);
+      setReduction(null);
+      toast.success(
+        action.action === "withdraw"
+          ? "Đã rút lại yêu cầu giảm bảo vệ"
+          : "Đã gửi yêu cầu giảm bảo vệ",
+      );
+    } catch (e) {
+      setError(changeError(e));
+      toast.error(changeError(e));
+    } finally {
+      lock.current = false;
+    }
+  }
+  function requestReduction(value: NonNullable<typeof reduction>) {
+    setError("");
+    if (p?.pendingChangeRequest) {
+      toast.error(
+        "Bạn đang có một yêu cầu giảm bảo vệ chờ xử lý. Hãy rút lại yêu cầu cũ trước khi gửi yêu cầu mới.",
+      );
+      return;
+    }
+    setReduction(value);
   }
   const enable = (body: EnableInput) =>
     void save({ action: "enable", body }, "Đã bật chế độ an toàn");
@@ -412,6 +455,35 @@ export default function ProtectionSettingsPage() {
         )}
         {p && config && (
           <>
+            {p.pendingChangeRequest && (
+              <section className="rounded-2xl border border-orange-200 bg-orange-50 p-4 space-y-3">
+                <h2 className="font-bold">
+                  Đang chờ:{" "}
+                  {changeLabels[p.pendingChangeRequest.changeType] ??
+                    p.pendingChangeRequest.changeType}
+                </h2>
+                <p className="tnum">
+                  Tự áp dụng:{" "}
+                  {formatVnDateTime(p.pendingChangeRequest.autoApplyAt)}
+                </p>
+                <p className="text-sm">
+                  Trong thời gian chờ, cài đặt bảo vệ cũ vẫn đang áp dụng đầy
+                  đủ.
+                </p>
+                <button
+                  className="mg-button mg-secondary pressable"
+                  disabled={changes.isPending}
+                  onClick={() =>
+                    void change({
+                      action: "withdraw",
+                      id: p.pendingChangeRequest!.requestId,
+                    })
+                  }
+                >
+                  Rút lại yêu cầu
+                </button>
+              </section>
+            )}
             <section
               className={`space-y-3 rounded-[20px] p-5 ${p.safeMode === "PAUSED" ? "border border-orange-300 bg-orange-100 text-orange-900" : "bg-[var(--brand-navy-deep)] text-white"}`}
             >
@@ -448,11 +520,8 @@ export default function ProtectionSettingsPage() {
                 <>
                   <button
                     className="mg-button mg-secondary pressable"
-                    onClick={() =>
-                      toast.info(
-                        `Tính năng yêu cầu tắt chế độ an toàn sẽ hoàn thiện ở Phase 7. ${future}`,
-                      )
-                    }
+                    disabled={changes.isPending || mutation.isPending}
+                    onClick={() => requestReduction({ kind: "disable" })}
                   >
                     Tắt chế độ an toàn
                   </button>
@@ -569,9 +638,10 @@ export default function ProtectionSettingsPage() {
                   disabled={mutation.isPending}
                   onChange={(n) => {
                     if (n < p.waitMinutes)
-                      toast.info(
-                        `Rút ngắn thời gian chờ là giảm bảo vệ. ${future}`,
-                      );
+                      requestReduction({
+                        kind: "patch",
+                        body: { waitMinutes: n },
+                      });
                     else if (n > p.waitMinutes)
                       void save(
                         { action: "patch", body: { waitMinutes: n } },
@@ -637,12 +707,12 @@ export default function ProtectionSettingsPage() {
         )}
       </div>
       <DrawerFrame
-        open={edit && p?.safeMode === "ON"}
+        open={edit && !reduction && p?.safeMode === "ON"}
         onOpenChange={(o) => {
           if (!mutation.isPending) setEdit(o);
         }}
         title="Điều chỉnh ngưỡng"
-        description="Hạ ngưỡng để tăng bảo vệ ngay."
+        description="Hạ ngưỡng áp dụng ngay; nâng ngưỡng cần gửi yêu cầu."
         height="70dvh"
       >
         {edit && thresholds && (
@@ -650,12 +720,20 @@ export default function ProtectionSettingsPage() {
             current={thresholds}
             pending={mutation.isPending}
             future={future}
-            onSave={(body) =>
-              void save(
-                { action: "patch", body },
-                "Đã tăng bảo vệ, có hiệu lực ngay",
+            onSave={(body) => {
+              if (
+                (body.thresholdUnusual ?? thresholds.thresholdUnusual) >
+                  thresholds.thresholdUnusual ||
+                (body.thresholdGuardian ?? thresholds.thresholdGuardian) >
+                  thresholds.thresholdGuardian
               )
-            }
+                requestReduction({ kind: "patch", body });
+              else
+                void save(
+                  { action: "patch", body },
+                  "Đã tăng bảo vệ, có hiệu lực ngay",
+                );
+            }}
           />
         )}
         {error && (
@@ -664,6 +742,50 @@ export default function ProtectionSettingsPage() {
           </p>
         )}
       </DrawerFrame>
+      <ReductionConfirm
+        open={!!reduction}
+        title={
+          reduction?.kind === "disable"
+            ? "Yêu cầu tắt chế độ an toàn"
+            : "Xác nhận thay đổi bảo vệ"
+        }
+        hours={config?.changeRequestAutoApplyHours}
+        pending={mutation.isPending || changes.isPending}
+        error={error}
+        onClose={() => setReduction(null)}
+        onConfirm={() => {
+          if (reduction?.kind === "disable") void change({ action: "disable" });
+          else if (reduction)
+            void save(
+              { action: "patch", body: reduction.body },
+              "Đã cập nhật các thay đổi được áp dụng",
+            );
+        }}
+      >
+        {reduction?.kind === "patch" && (
+          <div className="space-y-2">
+            {reduction.body.thresholdUnusual !== undefined && (
+              <p>
+                Ngưỡng bất thường mới:{" "}
+                <MoneyAmount amount={reduction.body.thresholdUnusual} />
+              </p>
+            )}
+            {reduction.body.thresholdGuardian !== undefined && (
+              <p>
+                Ngưỡng người thân mới:{" "}
+                <MoneyAmount amount={reduction.body.thresholdGuardian} />
+              </p>
+            )}
+            {reduction.body.waitMinutes !== undefined && (
+              <p>Khoảng chờ mới: {waitLabel(reduction.body.waitMinutes)}</p>
+            )}
+            <p className="text-sm">
+              Phần tăng bảo vệ (nếu có) áp dụng ngay; phần giảm bảo vệ cần được
+              duyệt.
+            </p>
+          </div>
+        )}
+      </ReductionConfirm>
     </MobileShell>
   );
 }

@@ -52,6 +52,7 @@ export interface GuardianRound {
   }[];
 }
 export interface Receipt {
+  isScam?: boolean;
   decision?: RiskDecision;
   redWarning?: boolean;
   verification?: { verdict: string; scenarioType: string } | null;
@@ -174,3 +175,6 @@ export const submitVerificationStory = (id: string, payload: ChatPayload) =>
     method: "POST",
     body: contentForm(payload),
   });
+
+export const markTransactionAsScam = (id: string) =>
+  apiFetch<unknown>(`${tx(id)}/mark-scam`, { method: "POST", body: {} });

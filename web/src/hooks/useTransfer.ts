@@ -252,3 +252,5 @@ export {
 } from "./useGuardianFlow";
 
 export { useChatCheckResult } from "./useAiTransfer";
+
+export { useMarkTransactionAsScam } from "./usePhase7";

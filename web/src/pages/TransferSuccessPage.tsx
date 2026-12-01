@@ -1,3 +1,4 @@
+import { MarkScamButton } from "@/components/transfer/MarkScamButton";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Check, Home } from "lucide-react";
 import { MobileShell, MoneyAmount, StatusBadge } from "@/components";
@@ -70,6 +71,7 @@ export default function TransferSuccessPage() {
                 Mã giao dịch: {data.transactionId}
               </p>
             </section>
+            <MarkScamButton key={id} id={id} marked={data.isScam} />
           </>
         ) : !receipt.isError ? (
           <p role="status">

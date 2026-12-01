@@ -30,7 +30,7 @@ Mở địa chỉ Vite in ra. Khi sửa `.env`, khởi động lại Vite.
 - `/register`: SĐT mới bắt đầu bằng 0, đủ 10 chữ số; họ tên; ngày sinh đủ 18 tuổi; PIN 6 số và xác nhận PIN.
 - `/`: dữ liệu ví và giao dịch thật từ API; ẩn số dư, tải thêm, đăng xuất.
 - JWT lưu trong `sessionStorage`. Mở hai tab độc lập và đăng nhập persona tương ứng; đăng xuất ở một tab không xóa phiên tab kia.
-- `/notifications`, `/console`, `/transfers/:id/waiting` hiện là route giữ chỗ. Chuyển tiền, người thân và cài đặt bảo vệ được triển khai trong Phase 2–3 bên dưới.
+- Các route Phase 1–7 đã gắn màn hình thật, gồm `/notifications`, `/console`, `/transfers/:id/waiting` và `/change-requests/:requestId`. Console công khai; các màn ví cần đăng nhập.
 - Không có backend fallback bằng dữ liệu giả. Nếu backend chưa chạy hoặc CORS chưa cho phép origin của Vite, giao diện hiển thị lỗi và nút thử lại.
 
 ## Kiểm chứng
@@ -47,7 +47,7 @@ Test Phase 1 dùng response mô phỏng chỉ trong `src/phase1.test.tsx`, kiể
 
 - `src/lib/api.ts`: API client, ApiError, session token. `src/api/client.ts` re-export để tương thích code cũ.
 - `src/hooks/`: useAuth, useConfig, useMe, useTransactions.
-- `src/pages/`: AuthPage (login/register), HomePage, PlaceholderPage.
+- `src/pages/`: AuthPage (login/register), HomePage cùng các trang chuyển tiền, người thân, bảo vệ, thông báo và Console.
 - `src/App.tsx`: route và bảo vệ trang cần đăng nhập.
 - `src/components/`: bộ UI dùng chung; xem README trong thư mục đó.
 
@@ -70,7 +70,7 @@ Trình duyệt gọi `/api/v1/...` trên cùng origin với frontend; Vite bỏ 
 - `/transfer`: phiên chuyển tiền mới, tra cứu ngân hàng/ví, đọc ảnh QR, xem trước rủi ro theo `config.previewDebounceMs`, cảnh báo WARN, xác nhận PIN, hủy giao dịch.
 - `/transfer?qr=1`: làm nổi bật nút tải ảnh QR. Trình duyệt đọc QR bằng jsQR; backend kiểm tra payload trước khi cập nhật form.
 - `/transfers/:id/success`: biên lai và tải lại giao dịch qua API khi refresh.
-- VERIFY và WAIT_GUARDIAN được nhận diện nhưng phần xác minh/chờ người thân vẫn thuộc phase tiếp theo. Kiểm tra chat hiện thông báo Phase 6.
+- VERIFY, WAIT_GUARDIAN và kiểm tra chat đã được nối ở Phase 4–6 bên dưới.
 - Key xác nhận giữ nguyên qua lỗi mạng; đổi sau INVALID_PIN. Khi chưa rõ kết quả request trước, chỉ cho gửi lại cùng PIN với cùng key. Không retry submit/confirm tự động. Đóng drawer gọi cancel; lỗi cancel giữ giao dịch để thử hủy lại.
 - API `/confirm` chỉ trả trạng thái và số dư. Biên lai đọc thêm `/transactions/:id`; thời gian chỉ hiển thị nếu backend trả `completedAt`, không lấy đồng hồ máy người dùng để giả làm thời gian hoàn tất.
 
@@ -88,7 +88,7 @@ Test tự động (`src/phase2.test.tsx`) dùng API mô phỏng, không chuyển
 
 - `/guardians`: lời mời đến, mời người thân, chấp nhận/từ chối, hủy lời mời, xác nhận tự rời. Giới hạn 3 tính cả ACTIVE và INVITED.
 - `/settings/protection`: thiết lập lần đầu với ngưỡng đề xuất theo câu trả lời (debounce 400ms), bật an toàn, hạ ngưỡng, kéo dài khoảng chờ; PAUSED/OFF đã thiết lập dùng nút bật lại và giữ cài đặt cũ theo backend.
-- Khoảng chờ, demo và thời hạn tự áp dụng thay đổi lấy từ config. Mọi thao tác giảm bảo vệ chỉ hiện thông báo Phase 7, không gửi request.
+- Khoảng chờ, demo và thời hạn tự áp dụng thay đổi lấy từ config. Các thao tác giảm bảo vệ được nối API ở Phase 7 bên dưới.
 - Trang chủ hiển thị trạng thái bảo vệ và badge lời mời. Guardians/protection tự làm mới theo `notificationPollSeconds` và khi quay lại tab; mutation làm mới các query liên quan.
 - `src/lib/guardianApi.ts`, `src/lib/protectionApi.ts` và các hook tương ứng nối 10 endpoint. `src/phase3.test.tsx` kiểm tra luồng với API mô phỏng, không sửa DB chung.
 
@@ -99,7 +99,7 @@ Dùng hai tài khoản demo A và B; nếu muốn thử thiết lập lần đ�
 1. Tab A → Người thân → mời B bằng số điện thoại. Lời mời có nhãn Đã gửi lời mời và chiếm một vị trí trong bộ đếm 3.
 2. Tab B → Người thân → thấy lời mời của A trên cùng → Chấp nhận. Quay lại A/chờ chu kỳ polling hoặc tải lại: B trở thành Đang bảo vệ.
 3. A → Bảo vệ → thử nhập/xóa số tiền thường chuyển, chờ đề xuất; chỉnh ngưỡng hợp lệ và chọn khoảng chờ → Bật. Kiểm tra Network: enable có `usualAmountAnswer` là số hoặc null.
-4. Khi ON: hạ một ngưỡng → PATCH chỉ chứa trường đã đổi; kéo dài khoảng chờ → áp dụng ngay. Thử nâng một ngưỡng (kể cả khi ngưỡng kia giảm), rút ngắn khoảng chờ, tắt an toàn, xin xóa người thân → chỉ thông báo Phase 7, không có request giảm bảo vệ.
+4. Khi ON: hạ một ngưỡng → PATCH chỉ chứa trường đã đổi; kéo dài khoảng chờ → áp dụng ngay. Thử nâng một ngưỡng (kể cả khi ngưỡng kia giảm), rút ngắn khoảng chờ, tắt an toàn, xin xóa người thân → mở xác nhận rồi gửi request giảm bảo vệ theo Phase 7.
 5. B → Người tôi đang bảo vệ → Rời vai trò → xác nhận. Nếu B là người thân ACTIVE cuối cùng, A chuyển PAUSED; banner cam chỉ nằm ở Trang chủ, không ở Chuyển tiền. Mời/chấp nhận lại rồi A bấm Bật lại để khôi phục cài đặt cũ.
 6. Kiểm tra thêm từ chối/hủy lời mời, giới hạn 3, số điện thoại chưa đăng ký/tự mời, lỗi mạng và nút thử lại. Thử 360px và 430px, bàn phím điện thoại, reduced motion.
 
@@ -156,3 +156,53 @@ Dùng tài khoản và số tiền theo vùng U/G thực tế ở docs/07-test-p
 - Kiểm tra bổ sung: đóng/mở chat trong bước kể chuyện không mất bản nháp; CANCEL trong lúc phân tích không điều hướng lại khi response đến muộn; lỗi mạng sau gửi câu chuyện chỉ kiểm tra trạng thái, không POST story lần hai.
 
 `src/phase6.test.tsx` dùng mock trong test cho multipart/consent, kiểm tra ảnh, thu hồi object URL, popup gửi một lần, kết quả WARN, lỗi mạng, cập nhật preview và cờ gợi ý. Cần chạy lại với backend/LLM thật trước demo.
+
+
+## Phase 7 — giảm bảo vệ, đánh dấu lừa đảo và Developer Console
+
+- Cài đặt: nâng ngưỡng, rút ngắn khoảng chờ, tắt an toàn có bước xác nhận BR-19; PATCH hỗ trợ cả hai chiều. UI không cập nhật lạc quan giá trị đang áp dụng. Banner yêu cầu chờ có loại, hạn từ API và nút rút lại.
+- Người thân: xin xóa người thân ACTIVE, giải thích riêng trường hợp người cuối cùng theo BR-20. `/change-requests/:requestId` hiển thị chi tiết, duyệt/từ chối, khóa khi hết hạn/đã xử lý/403/409 hoặc thiếu chi tiết thiết yếu.
+- Thông báo CHANGE_REQUEST đã có ánh xạ route trong notificationApi từ Phase 4–5, không cần thay đổi ánh xạ này.
+- Lịch sử chuyển đi mở drawer chi tiết; biên lai và trang người thân hỗ trợ đánh dấu lừa đảo sau COMPLETED. Mọi lần đánh dấu có xác nhận, chặn gửi lặp và làm mới cache sau API thành công.
+- `/console`: giao diện desktop, KPI và heatmap lấy thật từ API, hỗ trợ tỷ lệ dạng 0–1 hoặc phần trăm; ô dữ liệu thiếu không được thay bằng số giả. Có link Swagger, trạng thái kết nối, refresh và reset demo.
+- Admin Key chỉ tồn tại trong state component, không qua React Query mutation cache, không storage/env/log. Reset cần xác nhận và xóa input sau thành công; không tự chạy reset trên database dùng chung.
+
+### File triển khai
+
+- API/hook: protectionApi, guardianApi, transferApi, consoleApi, changeError, useProtection, useGuardians, useTransfer, usePhase7, useConsole.
+- Màn hình: ProtectionSettingsPage, GuardiansPage, ChangeRequestDecisionPage, HomePage, TransferSuccessPage, MoGuardRelativeApproval, MoGuardDeveloperConsole và App.
+- Component: ReductionConfirm, MarkScamButton, TransactionDetailDrawer; DrawerFrame hỗ trợ drawer lồng nhau.
+- Test: phase7.test.tsx; cập nhật phase3.test.tsx theo hành vi giảm bảo vệ đã mở.
+
+### Phần backend còn thiếu / hợp đồng cần xác nhận trước M2
+
+Đối chiếu source backend tại commit nền b54b1ff; chưa kiểm chứng bản deploy Render. Không sửa backend hoặc docs trong Phase 7. Đây là các điểm cần chuyển cho bạn phụ trách backend, ngoài danh sách Phase 6 ở trên:
+
+1. PATCH `/v1/protection` hiện từ chối giảm bảo vệ; GET protection luôn trả `pendingChangeRequest: null`. Cần xử lý tách `applied`/`changeRequest`, quy tắc một yêu cầu đang chờ, timer tự áp dụng, thông báo và giữ nguyên phần giảm bảo vệ trong lúc chờ.
+2. Chưa có POST `/v1/protection/disable`, GET `/v1/protection/change-requests/{id}`, POST `.../{id}/withdraw`, POST `.../{id}/decision`, POST `/v1/guardians/links/{id}/removal-request`. Backend phải kiểm tra BR-19/20, bao gồm quyền người bị xin xóa và trường hợp người cuối cùng.
+3. Docs chưa định nghĩa đầy đủ JSON của GET chi tiết change-request. Frontend tạm khai báo các trường **cần thống nhất**: `protectedUser: { id?, name }`, `payload: { thresholdUnusual?, thresholdGuardian?, waitMinutes?, guardianName?, linkId? }`, `canDecide?`, ngoài `requestId/changeType/status/autoApplyAt`. Thiếu tên/chi tiết thì UI không cho duyệt; backend vẫn là nơi kiểm tra quyền. Đây không phải schema backend đã được xác minh.
+4. Chưa có POST `/v1/transactions/{id}/mark-scam`. Cần kiểm tra COMPLETED, người gửi hoặc người thân từng được hỏi, ghi dấu và loại giao dịch khỏi dữ liệu học theo BR-27. GET transaction hiện chưa trả `isScam` và `completedAt`; frontend cần các trường này để hiển thị đúng sau refresh.
+5. GET guardian-request hiện chưa trả `transactionId`, `transactionStatus`, `isScam`. Đây là các trường frontend đang chờ để hiện nút đánh dấu sau COMPLETED; không suy ra trạng thái giao dịch từ trạng thái APPROVED của yêu cầu.
+6. Thông báo N09/N14 cho người thân cần đường dẫn hợp lệ tới yêu cầu họ có quyền xem (ví dụ action `GUARDIAN_REQUEST`, refId = requestId). Action TRANSACTION hiện đi màn chờ của người gửi và GET transaction hiện chỉ cho người gửi xem; không thể tự đổi transactionId thành requestId ở frontend.
+7. Chưa có GET `/v1/console/evaluation` và POST `/v1/admin/demo-reset`. Cần kết nối evaluation từ Risk Engine và reset theo contract, xác thực X-Admin-Key phía server. Khi gọi trực tiếp, CORS cần cho phép header X-Admin-Key trên origin frontend hợp lệ.
+8. Chênh lệch cũ cần xử lý riêng trước demo: docs mới yêu cầu checkbox đồng ý và `acknowledged: true` cho enable (BR-41); frontend Phase 3 và backend enable hiện chưa triển khai phần này. Không nên coi đây là lỗi backend đơn lẻ; cần đồng bộ cả hai phía.
+
+### Test nhanh Phase 7
+
+Cần các API trên hoạt động để kiểm thử tích hợp. Bộ test tự động dùng response mô phỏng, không xác nhận backend thật đã hoàn thiện.
+
+1. A bật an toàn, có B/C ACTIVE: nâng ngưỡng hoặc chọn khoảng chờ ngắn hơn → đọc xác nhận → gửi. Kiểm tra banner pending và giá trị hiện hành chưa đổi; B mở thông báo → Đồng ý → A nhận giá trị mới. Thử Từ chối, Rút lại, hai người trả lời đồng thời, 403/409 và hết hạn từ `autoApplyAt`.
+2. A xin xóa B khi còn C → chỉ C được duyệt. Khi chỉ còn B → phải tạo DISABLE_SAFE_MODE gửi B; kiểm tra response và trạng thái sau áp dụng.
+3. Hạ ngưỡng hoặc kéo dài khoảng chờ → áp dụng ngay. PATCH có cả tăng/giảm → chỉ phần tăng bảo vệ có hiệu lực ngay; phần giảm nằm trong pending.
+4. Hoàn tất một giao dịch chuyển đi: Trang chủ → giao dịch → Chi tiết → Đánh dấu → xác nhận. Tải lại biên lai để kiểm tra dấu còn giữ; người thân từng được hỏi cũng đánh dấu được sau COMPLETED khi API trả các trường cần thiết. Tài khoản khác bị 403.
+5. Mở `/console` chưa đăng nhập: KPI/ma trận khớp API; thử mất mạng, số liệu thiếu và hàng ma trận tổng bằng 0. Swagger không có dấu `/` kép.
+6. Với backend demo riêng đã thống nhất với nhóm: nhập key sai → lỗi rõ; key đúng → xác nhận reset → hiện thời gian/số bản ghi và input trắng. Không gửi key qua chat, không thêm key vào env. Kiểm tra storage, Query cache và bundle không chứa giá trị key. Chuỗi tên header `X-Admin-Key` trong bundle là cần thiết cho request, không phải khóa bí mật.
+
+
+### Kết quả kiểm chứng lượt Phase 7
+
+- `npx tsc --noEmit`, `npm run build`, `npm run lint`: đạt.
+- `npm run test`: 74/74 test (8 file) đạt, gồm 13 test Phase 7.
+- Đã mở Console trên trình duyệt local: config phản hồi thành công; evaluation trả HTTP 404 và UI hiển thị lỗi đúng. Chưa kiểm chứng giao diện KPI với API thật, các luồng hai tài khoản hoặc reset thật.
+- Router không còn route placeholder. Rà các file sửa/tạo không có alert(), transition-all, ease-in hay scale(0).
+- Không khai báo Admin Key trong env/source; test xác nhận không lưu storage/query/mutation cache. Bundle chứa tên header X-Admin-Key để gửi request; không chứa key mẫu runtime dùng trong test.

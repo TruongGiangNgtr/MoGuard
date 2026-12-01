@@ -44,10 +44,12 @@ export function useProtectionActions() {
     retry: false,
     onSuccess: async () => {
       await Promise.all(
-        ["protection", "me"].map((key) =>
+        ["protection", "guardians", "me", "notifications"].map((key) =>
           client.invalidateQueries({ queryKey: [key] }),
         ),
       );
     },
   });
 }
+
+export { useChangeRequestDetail, useChangeActions } from "./usePhase7";

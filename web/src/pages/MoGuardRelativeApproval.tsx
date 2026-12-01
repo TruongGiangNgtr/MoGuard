@@ -1,3 +1,4 @@
+import { MarkScamButton } from "@/components/transfer/MarkScamButton";
 import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -162,6 +163,13 @@ function Approval({ id }: { id: string }) {
                   Ảnh gốc đã được xóa để bảo vệ quyền riêng tư
                 </p>
               </section>
+            )}
+            {d.transactionStatus === "COMPLETED" && d.transactionId && (
+              <MarkScamButton
+                key={d.transactionId}
+                id={d.transactionId}
+                marked={d.isScam}
+              />
             )}
             {!can && (
               <p role="status" className="rounded-xl bg-slate-100 p-4">

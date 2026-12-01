@@ -1,3 +1,4 @@
+import { TransactionDetailDrawer } from "@/components/transfer/TransactionDetailDrawer";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -44,6 +45,7 @@ export default function HomePage() {
   const invitations = guardians.data?.invitationsReceived.length ?? 0;
   const navigate = useNavigate();
   const [hidden, setHidden] = useState(false);
+  const [selectedTx, setSelectedTx] = useState<string | null>(null);
   const user = me.data;
   const notifications = useNotifications();
   const unread = notifications.data?.unreadCount ?? user?.unreadNotifications;
@@ -234,7 +236,15 @@ export default function HomePage() {
               </div>
             )}
             {items.map((item) => (
-              <TransactionCard key={item.id} {...item} />
+              <TransactionCard
+                key={item.id}
+                {...item}
+                onClick={
+                  item.type === "TRANSFER" && item.direction === "OUT"
+                    ? () => setSelectedTx(item.id)
+                    : undefined
+                }
+              />
             ))}
             {!transactions.isPending &&
               !transactions.isError &&
@@ -275,6 +285,13 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+      {selectedTx && (
+        <TransactionDetailDrawer
+          key={selectedTx}
+          id={selectedTx}
+          onClose={() => setSelectedTx(null)}
+        />
+      )}
     </MobileShell>
   );
 }
