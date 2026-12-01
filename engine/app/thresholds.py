@@ -48,7 +48,7 @@ def suggest_from(history: list[HistoryItem], age_years: int, usual_amount_answer
     if n == 0:
         unusual, guardian, weight = Fraction(default_unusual), Fraction(default_guardian), Fraction(0)
     else:
-        weight = Fraction(n, n + config.PERSONAL_WEIGHT_K)  # P-06
+        weight = min(Fraction(1), Fraction(n, config.FULL_PERSONAL_AT))  # P-06
         personal_unusual = percentile(amounts, config.UNUSUAL_PERCENTILE)  # P-03
         personal_guardian = config.GUARDIAN_MULTIPLIER * percentile(amounts, config.GUARDIAN_PERCENTILE)  # P-04
         unusual = weight * personal_unusual + (1 - weight) * default_unusual

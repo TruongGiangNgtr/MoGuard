@@ -441,8 +441,11 @@ class EvaluationResponse(CamelModel):
     recall: Rate | None = None
     recall_extended: Rate | None = None
     precision: Rate | None = None
-    interruption_rate: Rate | None = None
+    interruption_rate: Rate | None = None  # LEGIT with a decision other than ALLOW (DEC-26)
+    # LEGIT with AI_VERIFY or GUARDIAN_REQUIRED: the interventions that stop the user.
+    strong_intervention_rate: Rate | None = None
     bank_sim_interruption_rate: Rate | None = None
+    bank_sim_strong_intervention_rate: Rate | None = None
     confusion_matrix: ConfusionMatrix | None = None
     ai_verdict: AiVerdict | None = None
 

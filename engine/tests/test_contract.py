@@ -119,7 +119,7 @@ def test_validation_error_never_echoes_chat_content(client):
 
 EVALUATION_KEYS = {
     "generatedAt", "testCases", "recall", "recallExtended", "precision", "interruptionRate",
-    "bankSimInterruptionRate", "confusionMatrix", "aiVerdict",
+    "strongInterventionRate", "bankSimInterruptionRate", "bankSimStrongInterventionRate", "confusionMatrix", "aiVerdict",
 }
 
 
@@ -139,7 +139,8 @@ def test_evaluation_reads_results_file(tmp_path):
     metrics = {"accuracy": 0.8, "scamLikelyRecall": 0.7, "plausibleOnScamRate": 0.05, "legitToGuardianRate": 0.2}
     results = {
         "generatedAt": "2026-12-01T10:00:00Z", "testCases": 150,
-        "recall": 0.9, "recallExtended": 0.95, "precision": 0.8, "interruptionRate": 0.1, "bankSimInterruptionRate": 0.04,
+        "recall": 0.9, "recallExtended": 0.95, "precision": 0.8, "interruptionRate": 0.1, "strongInterventionRate": 0.03,
+        "bankSimInterruptionRate": 0.04, "bankSimStrongInterventionRate": 0.01,
         "confusionMatrix": {"labels": ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"], "scam": [5, 3, 30, 37], "legit": [60, 8, 5, 2]},
         "aiVerdict": {"storyCases": 60, "withProfile": metrics, "withoutProfile": metrics},
     }

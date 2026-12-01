@@ -1,8 +1,8 @@
 """bankSimInterruptionRate, Risk Engine Spec 9.2 (DEC-34).
 
 Runs the engine's own /thresholds/suggest and /score functions on legitimate BankSim customers
-that are not used as personas, and reports how often a normal payment would be interrupted
-(any decision other than ALLOW) in safe mode.
+that are not used as personas, and reports two rates in safe mode: interruption (any decision other than ALLOW, DEC-26) and
+strong intervention (AI_VERIFY or GUARDIAN_REQUIRED).
 
 Method (fixed, decided 01/12):
 - Customers: individuals only (gender E = enterprise is excluded), age code 1-6 (code 0 is 18 or
@@ -137,11 +137,14 @@ def main() -> int:
     total = sum(decisions.values())
     interrupted = total - decisions[Decision.ALLOW.value]
     rate = round(interrupted / total, 4)
+    strong = decisions[Decision.AI_VERIFY.value] + decisions[Decision.GUARDIAN_REQUIRED.value]
+    strong_rate = round(strong / total, 4)
     summary = {
         "customers": len(chosen),
         "scoredPayments": total,
         "interruptedPayments": interrupted,
         "bankSimInterruptionRate": rate,
+        "bankSimStrongInterventionRate": strong_rate,
         "customersInterruptedAtLeastOnce": round(interrupted_customers / len(chosen), 4),
         "decisions": dict(decisions),
         "familiarity": dict(familiarity),
@@ -152,6 +155,7 @@ def main() -> int:
 
     current = json.loads(EVALUATION_RESULT_PATH.read_text(encoding="utf-8")) if EVALUATION_RESULT_PATH.is_file() else {"testCases": 0}
     current["bankSimInterruptionRate"] = rate
+    current["bankSimStrongInterventionRate"] = strong_rate
     # Extra field for slides and Test Plan 7; /evaluation ignores it.
     current["bankSimRun"] = {
         "source": "ealaxi/banksim1 (CC BY-NC-SA 4.0)",
