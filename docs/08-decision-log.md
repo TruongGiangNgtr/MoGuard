@@ -1,6 +1,6 @@
 # 08 · Decision Log
 
-> Phiên bản 1.4 · 01/12/2026 (mục 7: hiệu chỉnh khi code, DEC-55 – DEC-60) · Bản 1.3: mục 6, AI là cốt lõi, DEC-42 – DEC-54 · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
+> Phiên bản 1.4 · 01/12/2026 (mục 7: hiệu chỉnh khi code, DEC-55 – DEC-61) · Bản 1.3: mục 6, AI là cốt lõi, DEC-42 – DEC-54 · Ghi lại các quyết định đã chốt, lý do và phương án đã loại, để cả nhóm và giám khảo hiểu vì sao sản phẩm như hiện tại. Luật và con số vẫn chỉ định nghĩa trong [SRS mục 4](01-srs.md#4-luật-nghiệp-vụ); ở đây chỉ ghi quyết định và tham chiếu. Ngày ở các dòng DEC-01 – DEC-19 ghi lại theo lịch sử thảo luận, có thể lệch một ngày.
 
 **Cách ghi:** mỗi quyết định một dòng mới, không sửa dòng cũ. Đổi một quyết định thì thêm dòng mới ghi "Thay thế DEC-xx" và đánh dấu dòng cũ là `Đã thay thế`. Thay đổi luật phải sửa SRS trước, rồi ghi vào đây trong cùng pull request.
 
@@ -104,6 +104,7 @@ Nguồn: báo cáo của Risk Engine trong lúc code, đề xuất BR-26 ngày 0
 | DEC-58 | 01/12 | Thay một phần DEC-34: lịch sử persona dựng từ khách hàng thật của BankSim (lấy mẫu con theo nhịp, đổi số tiền theo tỉ lệ so với trung vị, ánh xạ merchant sang `SHOP`), các khoản cố định do phần phủ tạo; thêm dòng `INCOME` số dư đầu kỳ để số dư cuối ≥ 200 triệu. Nguồn đúng là Kaggle `ealaxi/banksim1` (DEC-34 ghi nhầm `ntnu-testimon/banksim1`), giấy phép CC BY-NC-SA 4.0; file seed phái sinh dùng cùng giấy phép | Tăng độ tin cậy so với tự sinh hoàn toàn. BankSim khác bối cảnh (85% đi lại, khoảng 28 giao dịch mỗi tháng, thanh toán cho merchant) nên không dùng nguyên được | Dùng nguyên lịch sử BankSim; chỉ hiệu chỉnh tham số | Data Model 7, 8.2; Spec 9.1; 10 · AI slide |
 | DEC-59 | 01/12 | `/evaluation` trả `testCases = 0`, `generatedAt` và mọi số đo `null` khi chưa có kết quả; `result.json` có thêm `aiVerdictRun {model, runAt, runFile}`; `/health` trả `llmProvider = "none"` khi chưa có khóa API. Ví dụ `/verify/prompts` đủ 4 câu; `signals` của `/verify/analyze` chỉ gồm `{type, quote}`, backend tự thêm `STORY_SCAM_SIGNALS`; bảng lý do cố định ở Spec 7, không dùng chữ "bạn" | Không hiển thị số 0 như số thật; khớp code engine đã làm; người thân cũng đọc `reasons` | Trả 0.0 khi chưa có kết quả; thêm trường mới vào response `/verify/analyze` | API Contract 3.7, 5.4–5.6, 6; Spec 6.4, 7, 9.2, 10 |
 | DEC-60 | 01/12 | Kiểm tra người nhận là merchant đã xác minh chỉ ghi vào định hướng, không làm trong bản dự thi | Cần danh sách do ví hoặc ngân hàng cung cấp theo số tài khoản; dựa vào tên hay "là công ty" thì dễ bị mạo danh thương hiệu và tài khoản doanh nghiệp thuê để rửa tiền; LLM không nên tự đoán độ uy tín; trùng hạn đóng băng | Để AI kiểm tra tên người nhận; coi mọi tài khoản doanh nghiệp là an toàn | Tổng quan 15; 10 · AI slide |
+| DEC-61 | 01/12 | Đóng PEND-05: số tiền demo theo seed sinh lại với BR-26 mới — kịch bản 1–2: 3 / 30 triệu; 3: 50 triệu; 4: 1,7 triệu; 5: 4,5 triệu; 6, 7: 7,4 triệu; 8: THU 8,3 triệu, BAO 1,7 triệu. Số đo BankSim theo công thức mới: tỉ lệ làm phiền 12,52%, tỉ lệ can thiệp mạnh 4,09% | Chọn theo Test Plan 4 (cách biên ít nhất 20%), đã chạy `/score` cho đủ 8 kịch bản | – | Test Plan 4; 09 · Judge guide; 10 · AI slide; Data Model 8.3 |
 
 ## 8. Chờ chốt
 
@@ -111,6 +112,6 @@ Các điểm dưới đây **chưa có quyết định**. Khi chốt, thêm dòn
 
 | Mã | Nội dung | Người cần quyết | Ảnh hưởng |
 | --- | --- | --- | --- |
-| PEND-05 | Số tiền demo cụ thể của kịch bản 3–8, điền sau khi có ngưỡng thật theo Test Plan mục 4 (cách chọn đã chốt ở DEC-35) | Triển | Hướng dẫn giám khảo, Test Plan 5.1 |
+| – | Hiện không còn điểm chờ chốt | | |
 
-PEND-01 đóng bởi DEC-31; PEND-06 đóng bởi DEC-40.
+PEND-01 đóng bởi DEC-31; PEND-05 đóng bởi DEC-61; PEND-06 đóng bởi DEC-40; PEND-07 đóng bởi DEC-54.

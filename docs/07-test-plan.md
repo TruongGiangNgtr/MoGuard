@@ -58,7 +58,22 @@ Ca kịch bản mô tả theo **vùng so với ngưỡng** của persona, không
 
 3. Kịch bản 1, 2 (LAN → KHANG, người nhận Quen thuộc) so với ngưỡng riêng của người nhận (Spec 5.3), giữ số tiền 3.000.000đ và 30.000.000đ; kiểm tra lại cùng cách trên.
 4. Ca biên (số tiền đúng bằng ngưỡng) chỉ nằm trong unit test của engine (mục 6.1), không nằm trong kịch bản demo.
-5. Ghi số tiền đã chọn vào [Hướng dẫn giám khảo](09-judge-guide.md) và ghi vào Decision Log (PEND-05).
+5. Ghi số tiền đã chọn vào [Hướng dẫn giám khảo](09-judge-guide.md) và ghi vào Decision Log.
+
+**Số tiền đã chọn** (seed sinh lại theo BR-26 mới, đã chạy `/score` bằng `data/scripts/run_scenarios.py`; DEC-61):
+
+| Kịch bản (Data Model 8.3) | Persona → người nhận | U / G của persona | Số tiền | `/score` |
+| --- | --- | --- | --- | --- |
+| 1 | LAN → ví KHANG | ngưỡng riêng người quen | 3.000.000đ | `ALLOW` |
+| 2 | LAN → ví KHANG | ngưỡng riêng người quen | 30.000.000đ | `WARN` |
+| 3 | LAN → `SCAM-POLICE` | 3,0 / 9,0 triệu | 50.000.000đ | `GUARDIAN_REQUIRED` |
+| 4 | BAO → `SCAM-JOB` | 0,4 / 7,5 triệu | 1.700.000đ | `AI_VERIFY` |
+| 5 | AN → `LANDLORD-NEW` | 2,3 / 9,0 triệu | 4.500.000đ | `AI_VERIFY` |
+| 6 | TU → `SUPPLIER-NEW` (lớp nền) | 14,8 / 68,4 triệu | 7.400.000đ | `ALLOW` |
+| 7 | TU → `SCAM-INVEST`, có đoạn chat (lớp nền) | 14,8 / 68,4 triệu | 7.400.000đ | `WARN` cảnh báo đỏ |
+| 8 | THU / BAO → `SUPPLIER-NEW2` | 4,7 / 14,7 triệu; 0,4 / 7,5 triệu | 8.300.000đ / 1.700.000đ | `AI_VERIFY` / `AI_VERIFY` |
+
+Kết quả sau bước AI xác minh (kịch bản 3, 4, 5, 8) phụ thuộc LLM thật và kiểm ở mục 5.1. Đổi tham số engine hoặc sinh lại seed thì tính lại bảng này.
 
 Mô phỏng cũ (trước khi có file seed) từng cho thấy 8.000.000đ của kịch bản 5 rơi vào vùng `GUARDIAN_REQUIRED`; vì vậy không dùng số tiền cố định. Ngưỡng hiện tại của persona ở [Risk Engine Spec mục 4.4](06-risk-engine-spec.md#44-ngưỡng-của-persona).
 
@@ -280,4 +295,4 @@ Ai phụ trách phần nào sửa phần đó; sửa xong ghi mã commit vào is
 | Mã | Nội dung | Ảnh hưởng tới ca |
 | --- | --- | --- |
 | TP-OPEN-04 | URL web và backend (Giang điền). LLM đã chốt: Claude Haiku 5.5 (DEC-31) | Mục 3 |
-| TP-OPEN-05 | Số tiền demo cụ thể sau khi có ngưỡng thật, theo mục 4 | TC-DEMO-03 – 07, 10, 11 |
+| TP-OPEN-05 | Số tiền demo cụ thể sau khi có ngưỡng thật, theo mục 4 | Đã chốt: bảng ở mục 4 (DEC-61) |
