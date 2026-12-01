@@ -5,13 +5,17 @@ that are not used as personas, and reports how often a normal payment would be i
 (any decision other than ALLOW) in safe mode.
 
 Method (fixed, decided 01/12):
-- Customers: no fraud row, known age code, not one of the persona source customers.
-- Amounts: (amount / customer median) x 300,000 VND, rounded to 1,000 (same idea as the seed).
+- Customers: individuals only (gender E = enterprise is excluded), age code 1-6 (code 0 is 18 or
+  younger and cannot hold a wallet, BR-29; U is unknown), no fraud row, not a persona source.
+- Amounts: BankSim prices are in euro (paper, sections 4 and 7). One official rate for everyone:
+  Vietcombank EUR/VND on 01/12/2026 16:23, middle of "mua chuyen khoan" 27,905.20 and "ban"
+  29,083.15 = 28,494.175 VND per euro, rounded to 1,000 VND.
 - Days 0-149 are history. Thresholds are computed once from that history (like the monthly
   recalculation); each payment in days 150-179 is then scored against everything before it.
 - Payment time: BankSim has days only, so the k-th payment of a day is put at 08:00 + 2k hours
   Vietnam time. This avoids inventing night payments or bursts that the data does not show.
-- Ages: BankSim age codes mapped to one age per group. The mapping is NOT verified (data/README.md).
+- Ages: one age per BankSim age group (paper, table 2: 1 = 19-25, 2 = 26-35, 3 = 36-45,
+  4 = 46-55, 5 = 56-65, 6 = over 65); the engine only needs the group.
 
 Usage (from the repo root, engine venv):
   engine\\.venv\\Scripts\\python -I data/scripts/banksim_interruption.py
@@ -20,7 +24,6 @@ Usage (from the repo root, engine venv):
 import csv
 import hashlib
 import json
-import statistics
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
@@ -36,13 +39,15 @@ from app.thresholds import suggest_from  # noqa: E402
 
 RAW = ROOT / "data" / "raw" / "bs140513_032310.csv"
 RAW_SHA256 = "e37006f76d993bfaec3a02d717b4f0bdc1ebfa5d36449e91fb7c07e225278377"
-ANCHOR_MEDIAN_VND = 300_000
+EUR_TO_VND = 28_494.175  # Vietcombank 01/12/2026 16:23, middle of transfer buy and sell
+RATE_SOURCE = "Vietcombank EUR/VND 01/12/2026 16:23: mua chuyen khoan 27,905.20, ban 29,083.15, trung binh 28,494.175"
 HISTORY_DAYS = 150
 LAST_DAY = 179
 START = datetime(2026, 6, 4, tzinfo=timezone.utc)  # BankSim day 0; only relative time matters
 VIETNAM_UTC_OFFSET_HOURS = 7
-# Unverified mapping of BankSim age codes to one age per group (data/README.md).
-AGE_BY_CODE = {"0": 18, "1": 22, "2": 30, "3": 40, "4": 50, "5": 60, "6": 70}
+# BankSim paper, table 2. Code 0 (18 or younger) and U (unknown) are left out.
+AGE_BY_CODE = {"1": 22, "2": 30, "3": 40, "4": 50, "5": 60, "6": 70}
+INDIVIDUAL_GENDERS = {"F", "M", "U"}  # paper, table 3: E = ENTERPRISE
 PERSONA_SOURCES = {"C1898673978", "C2056015074", "C947315968", "C1761368684", "C137986193", "C718589253", "C115986226"}
 
 
@@ -60,13 +65,13 @@ def eligible(rows: list[dict]) -> bool:
     return (
         rows[0]["customer"] not in PERSONA_SOURCES
         and rows[0]["age"] in AGE_BY_CODE
+        and rows[0]["gender"] in INDIVIDUAL_GENDERS
         and not any(r["fraud"] == "1" for r in rows)
     )
 
 
 def to_payments(rows: list[dict]) -> list[tuple[datetime, str, int]]:
     paid = [r for r in rows if float(r["amount"]) > 0]
-    median = statistics.median(float(r["amount"]) for r in paid)
     per_day: Counter = Counter()
     payments = []
     for r in sorted(paid, key=lambda r: int(r["step"])):  # stable: file order within a day
@@ -75,7 +80,7 @@ def to_payments(rows: list[dict]) -> list[tuple[datetime, str, int]]:
         per_day[day] += 1
         at = START + timedelta(days=day, hours=hour_vn - VIETNAM_UTC_OFFSET_HOURS)
         key = "B:BSIM:" + "".join(c for c in r["merchant"] if c.isdigit())
-        vnd = max(1000, round(float(r["amount"]) / median * ANCHOR_MEDIAN_VND / 1000) * 1000)
+        vnd = max(1000, round(float(r["amount"]) * EUR_TO_VND / 1000) * 1000)
         payments.append((at, key, vnd))
     return payments
 
@@ -152,7 +157,8 @@ def main() -> int:
         "source": "ealaxi/banksim1 (CC BY-NC-SA 4.0)",
         "customers": len(chosen),
         "scoredPayments": total,
-        "method": "days 0-149 history, days 150-179 scored in SAFE mode; amounts scaled to a 300,000 VND median",
+        "method": "individuals aged 19+, days 0-149 history, days 150-179 scored in SAFE mode",
+        "exchangeRate": RATE_SOURCE,
         "runAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     EVALUATION_RESULT_PATH.parent.mkdir(parents=True, exist_ok=True)
