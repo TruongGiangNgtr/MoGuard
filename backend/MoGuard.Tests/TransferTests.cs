@@ -102,7 +102,7 @@ public class TransferTests : IClassFixture<TestApp>
     public async Task Base_layer_shows_warn_and_needs_proceed_before_pin()
     {
         var tu = await As(_app, "0900000007");
-        var (_, body) = await Submit(tu, Supplier, 6_000_000); // NEW, between 5M and 20M: AI_VERIFY, shown as WARN in base layer
+        var (_, body) = await Submit(tu, Supplier, 15_000_000); // NEW, between TU thresholds 12.7M and 57.9M: AI_VERIFY, shown as WARN in base layer
         Assert.Equal("WARN", body.GetProperty("decision").GetString());
         Assert.Equal("DRAFT", body.GetProperty("status").GetString());
         Assert.Equal("CONFIRM_WARNING", body.GetProperty("nextAction").GetString());
@@ -206,6 +206,9 @@ public class FailingEngineApp : TestApp
     {
         public Task<ScoreResponse> ScoreAsync(ScoreRequest request, CancellationToken ct = default) => throw new TimeoutException();
         public Task<ThresholdsResponse> SuggestThresholdsAsync(ThresholdsRequest request, CancellationToken ct = default) => throw new TimeoutException();
+        public Task<ChatAnalyzeResponse> AnalyzeChatAsync(ChatAnalyzeRequest request, CancellationToken ct = default) => throw new TimeoutException();
+        public Task<VerifyPromptsResponse> VerifyPromptsAsync(VerifyPromptsRequest request, CancellationToken ct = default) => throw new TimeoutException();
+        public Task<VerifyAnalyzeResponse> VerifyAnalyzeAsync(VerifyAnalyzeRequest request, CancellationToken ct = default) => throw new TimeoutException();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

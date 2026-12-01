@@ -140,13 +140,9 @@ public class GuardianTests(TestApp app) : IClassFixture<TestApp>
     [Fact] // TC-GRD-11, BR-18
     public async Task A_user_can_guard_someone_and_turn_on_their_own_safe_mode_independently()
     {
+        // Seed: THU has safe mode ON with Bao as guardian, and also guards Bao (data/seed-schema.md, scenario 8).
         var thuPersona = await TransferTests.As(app, "0900000005");
-        var link = await Guardians.Invite(thuPersona, "0900000002");
-        var khang = await TransferTests.As(app, "0900000002");
-        await Guardians.Act(khang, link, "accept");
-
-        var enabled = await thuPersona.PostAsJsonAsync("/v1/protection/enable", new { thresholdUnusual = 5_000_000, thresholdGuardian = 20_000_000, waitMinutes = 60 });
-        Assert.Equal("ON", (await TransferTests.Json(enabled)).GetProperty("safeMode").GetString());
+        Assert.Equal("ON", (await TransferTests.Json(await thuPersona.GetAsync("/v1/protection"))).GetProperty("safeMode").GetString());
 
         var bao = await TransferTests.As(app, "0900000004");
         Assert.Equal("ON", (await TransferTests.Json(await bao.GetAsync("/v1/protection"))).GetProperty("safeMode").GetString());

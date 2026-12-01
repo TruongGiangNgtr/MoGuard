@@ -60,7 +60,7 @@ public class TransferAcceptanceTests(TestApp app) : IClassFixture<TestApp>
         var lan = await TransferTests.As(app, "0900000001");
         var tuBefore = await Balance(tu);
         var lanBefore = await Balance(lan);
-        var (_, warn) = await TransferTests.Submit(tu, "B:VPB:999906987150", 6_000_000);
+        var (_, warn) = await TransferTests.Submit(tu, "B:VPB:999906987150", 15_000_000);
         var (_, verifying) = await TransferTests.Submit(lan, "B:TCB:999902458812", 3_000_000);
         Assert.Equal("DRAFT", warn.GetProperty("status").GetString());
         Assert.Equal("VERIFYING", verifying.GetProperty("status").GetString());

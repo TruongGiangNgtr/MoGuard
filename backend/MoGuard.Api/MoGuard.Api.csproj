@@ -20,4 +20,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Copy of data/seed/moguard-seed.json: the Docker build context is backend/ only. A test checks the copy matches. -->
+    <EmbeddedResource Include="Common\Persistence\moguard-seed.json" LogicalName="moguard-seed.json" />
+  </ItemGroup>
+
 </Project>

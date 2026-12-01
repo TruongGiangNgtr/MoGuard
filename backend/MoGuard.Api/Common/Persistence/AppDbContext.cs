@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Assessment> Assessments => Set<Assessment>();
     public DbSet<ChatCheck> ChatChecks => Set<ChatCheck>();
     public DbSet<Verification> Verifications => Set<Verification>();
+    public DbSet<ContextMemory> ContextMemories => Set<ContextMemory>();
     public DbSet<GuardianRequest> GuardianRequests => Set<GuardianRequest>();
     public DbSet<GuardianRequestTarget> GuardianRequestTargets => Set<GuardianRequestTarget>();
     public DbSet<ProtectionChangeRequest> ProtectionChangeRequests => Set<ProtectionChangeRequest>();
@@ -139,6 +140,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             In(e, "purpose", "GOODS", "FAMILY", "DEPOSIT_SERVICE", "INVESTMENT", "GOVERNMENT", "ONLINE_JOB", "OTHER");
             In(e, "outcome", "WARN", "GUARDIAN_REQUIRED");
             In(e, "status", "IN_PROGRESS", "DONE", "CANCELLED");
+        });
+
+        b.Entity<ContextMemory>(e =>
+        {
+            e.ToTable("context_memories");
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
+            e.HasOne<Transaction>().WithMany().HasForeignKey(x => x.SourceTransactionId);
+            e.Property(x => x.RecipientKey).HasMaxLength(40);
+            In(e, "purpose", "GOODS", "FAMILY", "DEPOSIT_SERVICE", "INVESTMENT", "GOVERNMENT", "ONLINE_JOB", "OTHER");
+            In(e, "relation", "FAMILY", "FRIEND", "LANDLORD", "SUPPLIER", "SHOP", "SERVICE", "AUTHORITY", "EMPLOYER", "STRANGER", "UNKNOWN");
+            In(e, "scenario_type", "NONE", "AUTHORITY_IMPERSONATION", "ONLINE_JOB", "INVESTMENT", "FAKE_RELATIVE", "DEPOSIT_RENTAL", "FAKE_GOODS", "LOAN_FEE", "ROMANCE", "OTHER_SCAM");
         });
 
         b.Entity<GuardianRequest>(e =>

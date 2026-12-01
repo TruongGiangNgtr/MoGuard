@@ -1,6 +1,6 @@
 # 02 · Data Model & Persona
 
-> Phiên bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: bảng `verifications` mới, cờ tạm giữ, bảng `context_memories`, THU bật chế độ an toàn, kịch bản 8) · 01/12/2026 · Bản 1.2: định dạng file seed, ngưỡng persona tính sẵn, hiệu chỉnh từ BankSim, kịch bản theo vùng ngưỡng · Bản 1.1: gửi lại yêu cầu người thân, mẫu N14–N17 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
+> Phiên bản 1.4 (lịch sử persona lấy từ BankSim, file seed `data/seed/moguard-seed.json`, số dư đầu kỳ; DEC-58) · 01/12/2026 · Bản 1.3 (AI xác minh bằng câu chuyện theo SRS 1.5: bảng `verifications` mới, cờ tạm giữ, bảng `context_memories`, THU bật chế độ an toàn, kịch bản 8) · 01/12/2026 · Bản 1.2: định dạng file seed, ngưỡng persona tính sẵn, hiệu chỉnh từ BankSim, kịch bản theo vùng ngưỡng · Bản 1.1: gửi lại yêu cầu người thân, mẫu N14–N17 · Bản 1.0: 29/11/2026 · Dựa trên [01 · SRS](01-srs.md). Tài liệu này định nghĩa cách lưu dữ liệu (PostgreSQL, chỉ backend đọc ghi), dữ liệu gửi cho Risk Engine, persona và danh bạ ngân hàng giả lập. Luật nghiệp vụ không viết lại ở đây, chỉ tham chiếu mã BR/FR trong SRS.
 
 ## 1. Nguyên tắc thiết kế
 
@@ -351,7 +351,7 @@ Risk Engine không lưu dữ liệu; mỗi request đều kèm đủ thông tin.
 - **Phạm vi:** khôi phục toàn bộ cùng lúc, không theo từng tài khoản:
     1. Xóa mọi dữ liệu `is_seed = false` có liên quan đến ít nhất một persona: giao dịch (persona là người gửi hoặc người nhận), phiên, đánh giá, kết quả đoạn chat, AI xác minh, bộ nhớ đặc trưng, yêu cầu xác nhận, yêu cầu giảm bảo vệ, quan hệ người thân mới, thông báo.
     2. Trả `protection_settings`, `guardian_links`, `threshold_history`, `context_memories` của persona về dữ liệu seed.
-    3. Nạp lại lịch sử giao dịch seed từ file trong `data/`: mỗi giao dịch có `offsetSeconds` (số giây tính lùi từ lúc nạp), backend lấy giờ hiện tại trừ giá trị này để ra `completed_at`. Backend không cần chạy Python hay gọi Risk Engine khi khôi phục (DEC-32).
+    3. Nạp lại lịch sử giao dịch seed từ file `data/seed/moguard-seed.json` (định dạng ở `data/seed-schema.md`): mỗi giao dịch có `offsetSeconds` (số giây tính lùi từ lúc nạp), backend lấy giờ hiện tại trừ giá trị này để ra `completed_at`. Backend không cần chạy Python hay gọi Risk Engine khi khôi phục (DEC-32). Backend đặt `thresholds_recalculated_at` = giờ nạp, để tác vụ tính lại ngưỡng hằng tháng (BR-24) không chạy ngay sau khi nạp. Giao dịch seed có `final_decision = null` vì chưa từng được đánh giá.
     4. Ghi `audit_logs` hành động `DEMO_RESET`.
 - **Tài khoản giám khảo tự đăng ký** không bị xóa; giao dịch của họ với persona bị xóa nên số dư hai bên tự khớp nhờ nguyên tắc 1.
 - Toàn bộ thao tác chạy trong một transaction database: lỗi giữa chừng thì không thay đổi gì.
@@ -389,9 +389,17 @@ Mọi dòng có `scenario_type = NONE`. Bảo không có đặc trưng nào về
 
 ### 8.2 Lịch sử giao dịch theo persona
 
-Mỗi dòng là một mẫu lặp lại trong 6 tháng. Số tiền dao động ngẫu nhiên quanh mức ghi (±20%, làm tròn nghìn đồng); ngày dao động ±2 ngày. Bộ sinh số ngẫu nhiên dùng seed cố định để mỗi lần khôi phục ra cùng dữ liệu.
+**Nguồn lịch sử (DEC-58).** Lịch sử của mỗi persona dựng từ một khách hàng thật của bộ dữ liệu BankSim (Kaggle `ealaxi/banksim1`, tác giả Edgar Lopez-Rojas, giấy phép CC BY-NC-SA 4.0), cộng phần phủ cho các khoản cố định. Script `data/scripts/build_seed.py` sinh file `data/seed/moguard-seed.json` với seed ngẫu nhiên cố định; không commit file BankSim gốc (`data/raw/` được ignore). File seed là dữ liệu phái sinh, dùng cùng giấy phép (`data/README.md`).
 
-**Hiệu chỉnh từ BankSim (DEC-34):** mức tiền và tần suất ghi trong các bảng dưới là điểm neo theo bối cảnh Việt Nam. Script `data/` lấy từ BankSim hình dạng phân phối số tiền (tỉ lệ so với trung vị, vì đơn vị tiền khác VND), tần suất giao dịch và tỉ lệ lặp lại cùng người nhận để thay cho mức dao động ±20% tự đặt. Không commit file BankSim gốc, chỉ commit script và tham số rút ra; tham số đã dùng ghi vào Decision Log.
+| Phần lịch sử | Lấy từ đâu |
+| --- | --- |
+| Dòng mua sắm, ăn uống, đi chợ (`SHOP`) của mọi persona | BankSim, lấy mẫu con theo nhịp khách hàng gốc (giữ thứ tự, khoảng cách tương đối, tỉ lệ lặp, hình dạng phân phối số tiền), giảm số giao dịch xuống tần suất ở bảng dưới. Merchant xếp theo số lần xuất hiện → tài khoản `SHOP` thứ 1, 2, 3… của persona |
+| Dòng nhập hàng (`SUPPLIER`) của TU | BankSim của khách hàng nguồn của TU; merchant xuất hiện lần đầu sau ngày 30 là nhà cung cấp mới (diễn giải lại dữ liệu) |
+| Tiền điện, nước, tiền nhà, chuyển ví cho người thân, nhập hàng của THU, góp tiền bạn bè, tiền vào | Phần phủ theo các bảng dưới, vì BankSim không có loại giao dịch này |
+
+Số tiền phần BankSim = (số tiền / trung vị của khách hàng gốc) × trung vị neo ở bảng dưới, làm tròn nghìn đồng. Khách hàng nguồn: LAN `C1898673978`, KHANG `C2056015074`, HOA `C947315968`, BAO `C1761368684`, THU `C137986193`, AN `C718589253`, TU `C115986226` (chọn theo nhóm tuổi và kiểu chi tiêu; nghĩa của mã tuổi trong BankSim chưa xác minh). Mỗi persona có thêm một dòng `INCOME` "số dư đầu kỳ" ở mốc 180 ngày để số dư cuối không dưới 200.000.000đ (đủ cho kịch bản demo chạy nhiều lần); dòng `INCOME` không nằm trong lịch sử gửi Risk Engine nên không ảnh hưởng ngưỡng.
+
+Mức tiền trong các bảng dưới là **trung vị neo** theo bối cảnh Việt Nam.
 
 <details>
 <summary><b>LAN – Nguyễn Thị Lan (hưu trí, giao dịch ít và đều)</b></summary>

@@ -263,6 +263,19 @@ public class Verification : IdRow
     public string Status { get; set; } = "IN_PROGRESS";
 }
 
+// Features the user told about a past transfer (BR-40). No names, phones or story text.
+public class ContextMemory : IdRow
+{
+    public Guid UserId { get; set; }
+    public string RecipientKey { get; set; } = "";
+    public Guid? SourceTransactionId { get; set; } // null for seed rows
+    public string Purpose { get; set; } = "";
+    public string Relation { get; set; } = "";
+    public bool IsRecurring { get; set; }
+    public string ScenarioType { get; set; } = "NONE";
+    public bool IsSeed { get; set; }
+}
+
 public class GuardianRequest : IdRow
 {
     public Guid TransactionId { get; set; }

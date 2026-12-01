@@ -216,7 +216,7 @@ Trong thời gian chờ một yêu cầu giảm bảo vệ, chế độ an toàn
 
 - Khởi đầu bằng **mức mặc định cấu hình cố định** theo nhóm tuổi (lấy từ eKYC do ví truyền vào), công khai trong README; không học từ dữ liệu của người khác.
 - Câu hỏi tùy chọn khi bật chế độ an toàn: *"Mỗi lần bạn thường chuyển khoảng bao nhiêu?"*
-- Chuyển dần sang baseline cá nhân: `baseline = w × cá_nhân + (1 − w) × mặc_định`, với `w = n / (n + k)`, `n` là số giao dịch đã có, `k = 20`; mức mặc định từng nhóm tuổi ở BR-26.
+- Chuyển dần sang baseline cá nhân: `baseline = w × cá_nhân + (1 − w) × mặc_định`, với `w = min(1, n / 30)`, `n` là số giao dịch trong 180 ngày: **từ 30 giao dịch, ngưỡng hoàn toàn theo thói quen của chính user**. Mức mặc định từng nhóm tuổi ở BR-26 là **giá trị giả lập**, chỉ là điểm khởi đầu cho người mới.
 
 ### AI đọc tình huống: hồ sơ hành vi và bộ nhớ
 
@@ -258,7 +258,7 @@ Trong thời gian chờ một yêu cầu giảm bảo vệ, chế độ an toàn
 Lưu ý trước khi chuyển tiền
 Giao dịch này khác với thói quen chuyển tiền của bạn.
 • 10.000.000đ đến NGUYEN VAN C · TCB (người nhận mới)
-Lý do: Số tiền cao gấp 5 lần mức bạn thường chuyển.
+Lý do: Số tiền gấp 5 lần mức thường chuyển.
 Nếu có ai đang hối thúc bạn chuyển tiền, hãy dừng lại và kiểm tra.
 Hãy cân nhắc kỹ: bạn là người quyết định và chịu trách nhiệm với giao dịch này.
 [Hủy giao dịch]  [Vẫn chuyển]
@@ -514,6 +514,7 @@ Giám khảo xem màn hình người thân bằng cách đăng nhập persona ng
 | --- | --- |
 | Recall | Tỉ lệ vụ lừa đảo được đưa lên AI XÁC MINH hoặc CẦN NGƯỜI THÂN |
 | Tỉ lệ làm phiền | Tỉ lệ giao dịch hợp lệ bị đưa lên trên ALLOW |
+| Tỉ lệ can thiệp mạnh | Tỉ lệ giao dịch hợp lệ phải qua AI XÁC MINH hoặc CẦN NGƯỜI THÂN; báo ngang hàng với tỉ lệ làm phiền vì WARN không chặn giao dịch |
 | Precision | Khi can thiệp, bao nhiêu phần trăm là đúng |
 | Confusion matrix | Phân bố 4 trạng thái theo nhãn thật |
 
@@ -547,7 +548,7 @@ Phân công chi tiết, đầu ra, tiêu chí nghiệm thu và mốc hạn nằm
 | Giai đoạn | Nội dung |
 | --- | --- |
 | Bản dự thi | Thống kê hành vi cá nhân và ngưỡng theo người nhận; AI đọc câu chuyện cùng hồ sơ hành vi và bộ nhớ; tạm giữ; người thân duyệt trong app với tóm tắt AI |
-| Tiếp theo | SMS cho người thân không dùng app; ví hoặc ngân hàng truyền danh sách tài khoản cảnh báo đã xác minh (SIMO) làm thêm tín hiệu; theo dõi drift |
+| Tiếp theo | SMS cho người thân không dùng app; ví hoặc ngân hàng truyền danh sách tài khoản cảnh báo đã xác minh (SIMO) làm thêm tín hiệu; **danh sách merchant đã xác minh** do ví hoặc ngân hàng cung cấp theo số tài khoản (không theo tên): giao dịch tới merchant đã xác minh dưới ngưỡng người thân chỉ tối đa WARN, giảm làm phiền khi mua hàng lớn ở cửa hàng uy tín (DEC-60); theo dõi drift |
 | Dài hạn | Mô hình học máy cá nhân hóa khi có đủ dữ liệu thật; mở API cho nhiều ví và ngân hàng |
 
 ## 16. Nguyên tắc, rủi ro và câu hỏi mở

@@ -118,10 +118,10 @@ public class AuthWalletTests : IClassFixture<TestApp>
         var token = await LoginToken("0900000001", "111111");
         var me = await Json(await _http.SendAsync(Authed(HttpMethod.Get, "/v1/me", token)));
         Assert.Equal("Nguyễn Thị Lan", me.GetProperty("fullName").GetString());
-        Assert.Equal(50_000_000, me.GetProperty("balance").GetInt64());
+        Assert.InRange(me.GetProperty("balance").GetInt64(), 200_000_000, long.MaxValue); // seed history, data/seed-schema.md
         Assert.Equal("ON", me.GetProperty("safeMode").GetString());
         var history = await Json(await _http.SendAsync(Authed(HttpMethod.Get, "/v1/me/transactions", token)));
-        Assert.Equal(1, history.GetProperty("items").GetArrayLength());
+        Assert.True(history.GetProperty("items").GetArrayLength() > 1);
     }
 
     [Fact]
