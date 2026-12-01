@@ -1,5 +1,5 @@
 {
-  "testCases": 0,
+  "testCases": 89,
   "bankSimInterruptionRate": 0.1252,
   "bankSimStrongInterventionRate": 0.0409,
   "bankSimRun": {
@@ -9,5 +9,31 @@
     "method": "individuals aged 19+, days 0-149 history, days 150-179 scored in SAFE mode",
     "exchangeRate": "Vietcombank EUR/VND 01/12/2026 16:23: mua chuyen khoan 27,905.20, ban 29,083.15, trung binh 28,494.175",
     "runAt": "2026-12-01T11:52:29+00:00"
-  }
+  },
+  "recall": 0.6136,
+  "recallExtended": 0.6818,
+  "precision": 0.8438,
+  "interruptionRate": 0.2444,
+  "strongInterventionRate": 0.1111,
+  "confusionMatrix": {
+    "labels": [
+      "ALLOW",
+      "WARN",
+      "AI_VERIFY",
+      "GUARDIAN_REQUIRED"
+    ],
+    "scam": [
+      14,
+      3,
+      17,
+      10
+    ],
+    "legit": [
+      34,
+      6,
+      4,
+      1
+    ]
+  },
+  "generatedAt": "2026-12-01T18:33:29+00:00"
 }
