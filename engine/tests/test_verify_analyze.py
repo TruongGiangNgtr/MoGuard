@@ -10,6 +10,7 @@ import copy
 import pytest
 from fastapi.testclient import TestClient
 
+from app import ENGINE_VERSION
 from app.llm.anthropic_client import AnthropicClient
 from app.main import create_app
 from app.verification import RESPONSE_SCHEMA
@@ -57,7 +58,7 @@ def test_response_shape_matches_contract(client, fake_llm, analyze_body):
     }
     # Q2: signals stay {type, quote}; the backend adds STORY_SCAM_SIGNALS itself.
     assert result["signals"] == SCAM_ANSWER["signals"]
-    assert result["engineVersion"] == "0.2.0"
+    assert result["engineVersion"] == ENGINE_VERSION
 
 
 # ---------- Spec 6.4 table ----------
