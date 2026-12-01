@@ -128,7 +128,9 @@ export default function TransferPage() {
     try {
       const tx = await flow.submit(input, recipient);
       if (tx?.nextAction === "WAIT_GUARDIAN")
-        navigate(`/transfers/${tx.transactionId}/waiting`);
+        navigate(`/transfers/${encodeURIComponent(tx.transactionId)}/waiting`, {
+          replace: true,
+        });
       if (tx?.nextAction === "VERIFY")
         toast.info("Giao dịch cần AI xác minh (sẽ kích hoạt ở Phase 6)");
     } catch (e) {

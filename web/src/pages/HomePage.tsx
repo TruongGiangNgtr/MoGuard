@@ -19,6 +19,7 @@ import {
   StatusBadge,
   TransactionCard,
 } from "@/components";
+import { useNotifications } from "@/hooks/useNotifications";
 import { useAuth } from "@/hooks/useAuth";
 import { useMe } from "@/hooks/useMe";
 import { useTransactions } from "@/hooks/useTransactions";
@@ -44,6 +45,8 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [hidden, setHidden] = useState(false);
   const user = me.data;
+  const notifications = useNotifications();
+  const unread = notifications.data?.unreadCount ?? user?.unreadNotifications;
   const items = transactions.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <MobileShell
@@ -71,13 +74,13 @@ export default function HomePage() {
             </Link>
             <Link
               to="/notifications"
-              aria-label={`Thông báo${user?.unreadNotifications ? `, ${user.unreadNotifications} chưa đọc` : ""}`}
+              aria-label={`Thông báo${unread ? `, ${unread} chưa đọc` : ""}`}
               className="pressable home-icon relative"
             >
               <Bell size={20} />
-              {!!user?.unreadNotifications && (
+              {!!unread && (
                 <span className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 text-xs font-bold text-blue-800 tnum">
-                  {user.unreadNotifications}
+                  {unread}
                 </span>
               )}
             </Link>

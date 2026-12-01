@@ -32,7 +32,24 @@ export interface Submitted extends Preview {
   nextAction: "ENTER_PIN" | "CONFIRM_WARNING" | "WAIT_GUARDIAN" | "VERIFY";
   guardianRequest?: unknown;
 }
+export interface GuardianRound {
+  requestId: string;
+  status: string;
+  waitUntil: string;
+  decidedBy: string | null;
+  approvalExpiresAt: string | null;
+  selfConfirmDeadline: string | null;
+  targets: {
+    name: string;
+    relationLabel: string | null;
+    deliveryStatus: string;
+    seen: boolean;
+  }[];
+}
 export interface Receipt {
+  aiHold?: boolean;
+  reasons?: string[];
+  guardianRequest?: GuardianRound | null;
   transactionId: string;
   status: string;
   amount: number;
@@ -78,6 +95,17 @@ export const transferApi = {
       method: "POST",
       body: { pin },
       idempotencyKey,
+    }),
+  selfConfirm: (id: string, pin: string, idempotencyKey: string) =>
+    apiFetch<{ status: string; balance: number }>(`${tx(id)}/self-confirm`, {
+      method: "POST",
+      body: { pin, acknowledged: true },
+      idempotencyKey,
+    }),
+  resend: (id: string) =>
+    apiFetch<unknown>(`${tx(id)}/guardian-request/resend`, {
+      method: "POST",
+      body: {},
     }),
   cancel: (id: string) =>
     apiFetch<unknown>(`${tx(id)}/cancel`, { method: "POST" }),

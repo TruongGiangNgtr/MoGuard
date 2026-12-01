@@ -32,3 +32,38 @@ export const guardianApi = {
       { method: "POST" },
     ),
 };
+
+export interface GuardianRequestDetail {
+  requestId: string;
+  status: string;
+  protectedUser: { name: string; phone: string };
+  amount: number;
+  recipient: {
+    displayName: string;
+    bankCode?: string;
+    maskedAccount?: string;
+    familiarity: string;
+  };
+  reasons: string[];
+  chatSignals: { type: string; quote: string }[];
+  waitUntil: string;
+  decidedByName: string | null;
+  aiHold?: boolean;
+  aiSummary?: {
+    summary: string;
+    scenarioType: string;
+    signals: { type: string; quote: string }[];
+  } | null;
+}
+export const guardianRequestApi = {
+  detail: (id: string, signal?: AbortSignal) =>
+    apiFetch<GuardianRequestDetail>(
+      `/v1/guardian-requests/${encodeURIComponent(id)}`,
+      { signal },
+    ),
+  decide: (id: string, decision: "APPROVE" | "REJECT") =>
+    apiFetch<unknown>(
+      `/v1/guardian-requests/${encodeURIComponent(id)}/decision`,
+      { method: "POST", body: { decision } },
+    ),
+};

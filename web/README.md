@@ -104,3 +104,24 @@ Dùng hai tài khoản demo A và B; nếu muốn thử thiết lập lần đ�
 6. Kiểm tra thêm từ chối/hủy lời mời, giới hạn 3, số điện thoại chưa đăng ký/tự mời, lỗi mạng và nút thử lại. Thử 360px và 430px, bàn phím điện thoại, reduced motion.
 
 Các bước này cần backend đang hoạt động; kiểm thử tự động không thay thế xác nhận tích hợp trực tiếp giữa hai tài khoản trên Render/Supabase.
+
+
+## Phase 4–5 — người thân xác nhận và thông báo
+
+- `/transfers/:id/waiting`: polling trạng thái, đếm ngược theo timestamp, hủy, gửi lại, nhập PIN sau duyệt và tự xác nhận khi được phép. Giao dịch `aiHold` không có nút tự xác nhận.
+- `/guardian-requests/:requestId`: xem yêu cầu, tài khoản che số, duyệt/từ chối; khóa ngay khi hết hạn hoặc người thân khác đã xử lý. Chỉ render dữ liệu cho phép, không có số dư hay ảnh gốc.
+- `/notifications`: một bộ polling global theo config (mặc định 3 giây), dùng serverTime làm cursor, gộp theo ID, badge chưa đọc, toast thông báo mới, đọc và điều hướng; lời mời có nút chấp nhận/từ chối.
+- API/hook mới: notificationApi, useNotifications, useGuardianFlow; mở rộng transferApi/guardianApi. useTransfer/useGuardians re-export các hook mới để giữ API sử dụng thống nhất.
+- PIN: chặn gửi song song; giữ UUID và cùng PIN khi lỗi mạng chưa rõ kết quả; đổi UUID sau INVALID_PIN. Backend vẫn quyết định trạng thái và việc trừ tiền.
+- Backend hiện có trong repo chưa trả `aiHold`/`aiSummary` ở mọi response như docs mới. UI hỗ trợ các trường này khi backend triển khai; không tự suy đoán tạm giữ từ câu chữ lý do.
+
+### Test hai tab — kịch bản 3, 8, 9
+
+Mở hai tab độc lập và đăng nhập user A/người thân B đã ACTIVE. Dùng dữ liệu Test Plan mới; quyết định rủi ro do backend trả, không ép nhãn bằng frontend. Kịch bản cần AI_VERIFY vẫn phụ thuộc Phase 6 để đi từ kể chuyện tới luồng chờ.
+
+1. **TC-DEMO-03 — người thân từ chối:** LAN chuyển tới VCB 999901236789, số tiền ≥ ngưỡng G và nội dung "nop tien tam giu", kể S3 theo Test Plan (phần kể chuyện cần Phase 6). Sau SCAM_LIKELY/WAIT_GUARDIAN, KHANG mở N06, xem tài khoản che số rồi Từ chối. LAN thấy CANCELLED. Có thể dùng thêm HOA để kiểm tra người phản hồi sau thấy yêu cầu đã xử lý.
+2. **TC-DEMO-08 — hết khoảng chờ của giao dịch tạm giữ:** Lặp kịch bản 3 nhưng B không phản hồi. Kiểm tra nhắc theo config, tới waitUntil A thấy SELF_CONFIRM_AVAILABLE nhưng chỉ có gửi lại/hủy khi aiHold=true. Gửi lại tạo requestId/waitUntil mới, giữ nguyên selfConfirmDeadline; yêu cầu cũ bị khóa.
+3. **TC-DEMO-09 — người thân duyệt:** LAN tạo lại kịch bản 3, HOA duyệt. LAN tự chuyển APPROVED, nhập PIN tới biên lai; số dư chỉ trừ một lần. Thử thêm PIN sai, mất mạng rồi thử lại cùng PIN: UUID giữ nguyên qua lỗi mạng. Để thử tự xác nhận không tạm giữ, dùng TC-DEMO-10 (UNCERTAIN) và tick cam kết trước PIN.
+4. Kiểm tra thêm B từ chối → A CANCELLED; A hủy → B WITHDRAWN; hai người thân duyệt đồng thời; quá approvalExpiresAt; API 403; lỗi tải và Thử lại. Thông báo polling không nhân đôi, đọc cập nhật badge, đăng xuất/đăng nhập không lẫn dữ liệu tài khoản.
+
+Kiểm thử tự động trong `src/phase45.test.tsx` dùng API mô phỏng. Chưa thay thế kiểm thử trực tiếp Render/Supabase và thiết bị cảm ứng.

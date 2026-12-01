@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useConfig } from "@/hooks/useConfig";
 import { errorMessage } from "@/lib/api";
+import { NotificationPolling } from "@/hooks/useNotifications";
 import AuthPage from "@/pages/AuthPage";
 import HomePage from "@/pages/HomePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
@@ -12,6 +13,13 @@ const GuardiansPage = lazy(() => import("@/pages/GuardiansPage"));
 const ProtectionSettingsPage = lazy(
   () => import("@/pages/ProtectionSettingsPage"),
 );
+const MoGuardWaitingRelative = lazy(
+  () => import("@/pages/MoGuardWaitingRelative"),
+);
+const MoGuardRelativeApproval = lazy(
+  () => import("@/pages/MoGuardRelativeApproval"),
+);
+const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
 function RequireAuth() {
   const { token } = useAuth();
   return token ? <Outlet /> : <Navigate to="/login" replace />;
@@ -20,6 +28,7 @@ export default function App() {
   const config = useConfig();
   return (
     <>
+      <NotificationPolling />
       {config.isError && (
         <div
           role="alert"
@@ -53,6 +62,15 @@ export default function App() {
             element={<PlaceholderPage title="Console" />}
           />
           <Route element={<RequireAuth />}>
+            <Route
+              path="/transfers/:id/waiting"
+              element={<MoGuardWaitingRelative />}
+            />
+            <Route
+              path="/guardian-requests/:requestId"
+              element={<MoGuardRelativeApproval />}
+            />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route index element={<HomePage />} />
             <Route path="/transfer" element={<TransferPage />} />
             <Route path="/guardians" element={<GuardiansPage />} />
@@ -65,8 +83,10 @@ export default function App() {
               element={<TransferSuccessPage />}
             />
             {[
-              { path: "/notifications", title: "Thông báo" },
-              { path: "/transfers/:id/waiting", title: "Chờ người thân" },
+              {
+                path: "/change-requests/:requestId",
+                title: "Duyệt thay đổi bảo vệ (Phase 7)",
+              },
             ].map((r) => (
               <Route
                 key={r.path}

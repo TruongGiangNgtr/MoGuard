@@ -232,3 +232,9 @@ export function useTransfer(onCompleted: (receipt: Receipt) => void) {
     confirm,
   };
 }
+
+export {
+  useTransactionDetail,
+  useSelfConfirmTransaction,
+  useResendGuardianRequest,
+} from "./useGuardianFlow";
