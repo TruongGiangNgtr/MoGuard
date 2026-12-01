@@ -146,6 +146,40 @@ function validThresholds(v: Thresholds) {
     v.thresholdUnusual < v.thresholdGuardian
   );
 }
+function EnableConsent({ disabled, onEnable, children }: {
+  disabled: boolean;
+  onEnable: () => void;
+  children: React.ReactNode;
+}) {
+  const [acknowledged, setAcknowledged] = useState(false);
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-700">
+        Nếu AI phát hiện khả năng lừa đảo cao, giao dịch sẽ bị tạm giữ và chỉ
+        được chuyển khi người thân duyệt. AI và người thân hỗ trợ cân nhắc;
+        bạn vẫn chịu trách nhiệm với giao dịch của mình.
+      </p>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-slate-300 p-3 text-sm">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-5 shrink-0 accent-blue-700"
+          checked={acknowledged}
+          disabled={disabled}
+          onChange={(event) => setAcknowledged(event.target.checked)}
+        />
+        Tôi hiểu và đồng ý với khoảng chờ, việc tạm giữ và trách nhiệm của mình.
+      </label>
+      <button
+        type="button"
+        className="mg-button mg-primary pressable w-full"
+        disabled={disabled || !acknowledged}
+        onClick={() => { if (acknowledged && !disabled) onEnable(); }}
+      >
+        {children}
+      </button>
+    </div>
+  );
+}
 function SetupFields({
   suggestion,
   config,
@@ -196,21 +230,21 @@ function SetupFields({
         Giao dịch rủi ro cao có thể mất tối đa {waitLabel(wait)} để chờ người
         thân xác nhận; giao dịch thông thường không bị ảnh hưởng.
       </p>
-      <button
-        className="mg-button mg-primary pressable w-full"
+      <EnableConsent
         disabled={
           pending || !valid || !config.guardianWaitOptionsMinutes.includes(wait)
         }
-        onClick={() =>
+        onEnable={() =>
           onEnable({
             ...value,
+            acknowledged: true,
             waitMinutes: wait,
             usualAmountAnswer: usualAmount,
           })
         }
       >
         {saving ? "Đang bật…" : "Bật chế độ an toàn"}
-      </button>
+      </EnableConsent>
     </div>
   );
 }
@@ -588,19 +622,19 @@ export default function ProtectionSettingsPage() {
                     {waitLabel(p.waitMinutes)} để chờ người thân xác nhận; giao
                     dịch thông thường không bị ảnh hưởng.
                   </p>
-                  <button
-                    className="mg-button mg-primary pressable w-full"
+                  <EnableConsent
                     disabled={mutation.isPending}
-                    onClick={() =>
+                    onEnable={() =>
                       enable({
                         ...thresholds,
+                        acknowledged: true,
                         waitMinutes: p.waitMinutes,
                         usualAmountAnswer: null,
                       })
                     }
                   >
                     Bật lại chế độ an toàn
-                  </button>
+                  </EnableConsent>
                 </section>
               )}
             {thresholds && p.initialSetupDone && (

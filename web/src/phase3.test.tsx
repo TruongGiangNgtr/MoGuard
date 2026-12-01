@@ -246,6 +246,12 @@ describe("protection business boundaries", () => {
       ).toBe("1.000.000 đ"),
     );
     amount("Mỗi lần bạn thường chuyển khoảng bao nhiêu? (tùy chọn)", "");
+    await waitFor(() => expect(
+      (screen.getByRole("checkbox") as HTMLInputElement).disabled,
+    ).toBe(false));
+    expect((screen.getByRole("button", { name: "Bật chế độ an toàn" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(protectionApi.enable).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("checkbox"));
     await waitFor(() =>
       expect(
         (
@@ -260,7 +266,7 @@ describe("protection business boundaries", () => {
     );
     await waitFor(() =>
       expect(protectionApi.enable).toHaveBeenCalledWith(
-        expect.objectContaining({ usualAmountAnswer: null, waitMinutes: 45 }),
+        expect.objectContaining({ usualAmountAnswer: null, waitMinutes: 45, acknowledged: true }),
       ),
     );
     await screen.findByText("Chế độ an toàn đang BẬT");
@@ -268,6 +274,11 @@ describe("protection business boundaries", () => {
   it("resumes PAUSED with existing thresholds instead of running first setup", async () => {
     protection = { ...current, safeMode: "PAUSED" };
     mount(<ProtectionSettingsPage />);
+    const resume = await screen.findByRole("button", { name: "Bật lại chế độ an toàn" });
+    expect((resume as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.click(resume);
+    expect(protectionApi.enable).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(
       await screen.findByRole("button", { name: "Bật lại chế độ an toàn" }),
     );
@@ -277,6 +288,7 @@ describe("protection business boundaries", () => {
         thresholdGuardian: 5000000,
         waitMinutes: 45,
         usualAmountAnswer: null,
+        acknowledged: true,
       }),
     );
     expect(protectionApi.suggestion).not.toHaveBeenCalled();

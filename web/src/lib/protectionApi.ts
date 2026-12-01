@@ -22,6 +22,7 @@ export interface Thresholds {
 }
 export type ProtectionPatch = Partial<Thresholds & { waitMinutes: number }>;
 export interface EnableInput extends Thresholds {
+  acknowledged: true;
   waitMinutes: number;
   usualAmountAnswer: number | null;
 }

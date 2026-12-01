@@ -56,10 +56,11 @@ beforeEach(() => {
                   amount: 200,
                   note: null,
                   counterpartName: "Test Recipient",
-                  completedAt: "2026-11-29T00:00:00Z",
+                  completedAt: "2026-11-30T00:00:00Z",
                 },
               ],
               nextBefore: null,
+              nextBeforeId: null,
             })
           : json({
               items: [
@@ -74,6 +75,7 @@ beforeEach(() => {
                 },
               ],
               nextBefore: "2026-11-30T00:00:00Z",
+              nextBeforeId: "t1",
             });
       return json({}, 404);
     }),
@@ -131,7 +133,7 @@ describe("Phase 1 account and wallet flows", () => {
     await user.click(await screen.findByRole("button", { name: "Tải thêm" }));
     expect(await screen.findByText("Test Recipient")).toBeTruthy();
     expect(
-      requests.some((r) => r.path.includes("before=2026-11-30T00%3A00%3A00Z")),
+      requests.some((r) => r.path.includes("before=2026-11-30T00%3A00%3A00Z&beforeId=t1")),
     ).toBe(true);
     expect(screen.queryByRole("button", { name: "Tải thêm" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Đăng xuất" }));
