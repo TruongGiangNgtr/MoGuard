@@ -16,7 +16,9 @@ MAX_MEMORIES = 50  # P-15: newest first, sent by the backend
 UNUSUAL_PERCENTILE = 90  # P-03
 GUARDIAN_PERCENTILE = 95  # P-04
 GUARDIAN_MULTIPLIER = 3  # P-04
-PERSONAL_WEIGHT_K = 20  # P-06: w = n / (n + k)
+# P-06 (BR-26): w = min(1, n / 30). From 30 transactions on, thresholds come only from the user's
+# own history; the age defaults are simulated starting values for new users.
+FULL_PERSONAL_AT = 30
 THRESHOLD_ROUND_STEP = 100_000  # P-08, rounded up
 # P-07, Spec 4.3: (min age, max age, default unusual, default guardian)
 AGE_DEFAULTS = (

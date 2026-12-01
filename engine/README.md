@@ -2,7 +2,7 @@
 
 Dịch vụ Python + FastAPI, stateless, không truy cập database. Chỉ backend gọi được, qua header `X-Internal-Key`. Hợp đồng API: [API Contract mục 5](../docs/03-api-contract.md#5-api-nội-bộ-risk-engine). Thuật toán: [Risk Engine Spec](../docs/06-risk-engine-spec.md).
 
-> **Trạng thái: v0.2.0.** AI xác minh bằng câu chuyện (`/verify/prompts`, `/verify/analyze`) và `/chat/analyze` chạy theo Spec mục 6 và 8. `/score` và `/thresholds/suggest` vẫn là **placeholder**, xem mục "Hành vi placeholder".
+> **Trạng thái: v0.2.0.** Cả 7 endpoint chạy theo Spec: `/score` (mục 5, 7), `/thresholds/suggest` (mục 4, công thức `w = min(1, n / 30)` của BR-26), AI xác minh bằng câu chuyện (mục 6) và `/chat/analyze` (mục 8).
 
 ## Endpoint
 
@@ -92,13 +92,13 @@ docker run -p 8000:8000 -e INTERNAL_KEY=dev-key moguard-engine
 
 Cả hai cách đều cần đặt `INTERNAL_KEY`. Kết nối LLM làm theo [Spec 10.1](../docs/06-risk-engine-spec.md#101-kết-nối-llm-và-đặt-hạn-mức).
 
-## Hành vi placeholder (sẽ thay ở phase sau)
+## Ngưỡng (BR-26)
 
-| Endpoint | Hiện trả về |
-| --- | --- |
-| `/score` | `ALLOW`; chỉ phân biệt `NEW` / `PREVIOUS` (chưa áp luật quen thuộc Spec 5.2). Có `chatSignals` thì `WARN` + `redWarning = true` |
-| `/thresholds/suggest` | Cố định 5.000.000đ / 15.000.000đ; `source = DEFAULT` nếu không có lịch sử, ngược lại `AI`; `personalWeight = 0` |
-| `/evaluation` | Chưa có `evaluation/result.json` thì `testCases = 0`, `generatedAt` và mọi số đo là `null` |
+Ngưỡng bất thường = P90, ngưỡng người thân = 3 × P95 số tiền trong 180 ngày, pha với mức mặc định theo tuổi bằng `w = min(1, n / 30)`. Từ 30 giao dịch, ngưỡng hoàn toàn học từ lịch sử của chính user; mức mặc định theo tuổi là giá trị giả lập, chỉ dùng cho người mới.
+
+## `/evaluation`
+
+Chưa có `evaluation/result.json` thì `testCases = 0`, `generatedAt` và mọi số đo là `null`. Hai số đo làm phiền báo ngang hàng: `interruptionRate` (khác `ALLOW`, DEC-26) và `strongInterventionRate` (`AI_VERIFY` + `GUARDIAN_REQUIRED`); tương tự với BankSim.
 
 ## Quyền riêng tư
 

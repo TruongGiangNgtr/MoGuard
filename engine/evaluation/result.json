@@ -1,0 +1,12 @@
+{
+  "testCases": 0,
+  "bankSimInterruptionRate": 0.1175,
+  "bankSimRun": {
+    "source": "ealaxi/banksim1 (CC BY-NC-SA 4.0)",
+    "customers": 2607,
+    "scoredPayments": 73736,
+    "method": "individuals aged 19+, days 0-149 history, days 150-179 scored in SAFE mode",
+    "exchangeRate": "Vietcombank EUR/VND 01/12/2026 16:23: mua chuyen khoan 27,905.20, ban 29,083.15, trung binh 28,494.175",
+    "runAt": "2026-12-01T10:41:05+00:00"
+  }
+}

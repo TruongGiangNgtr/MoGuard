@@ -34,6 +34,7 @@ Cột `fraud` của BankSim là gian lận thẻ thanh toán, không phải nạ
 | `seed/moguard-seed.json` | File seed backend đọc khi nạp và khôi phục dữ liệu demo (dữ liệu phái sinh, CC BY-NC-SA 4.0) | Có |
 | `scripts/build_seed.py` | Sinh file seed từ BankSim và Data Model 8.2, seed ngẫu nhiên cố định; ngưỡng tính bằng hàm của engine | Có |
 | `scripts/run_scenarios.py` | Chạy `/score` cho kịch bản 1–8 trên file seed | Có |
+| `scripts/banksim_interruption.py` | Đo `bankSimInterruptionRate` trên khách hàng hợp lệ ngoài persona, gộp vào `engine/evaluation/result.json` | Có |
 | `parity/cases.json`, `scripts/parity.py` | Bộ input đối chiếu Mock của backend với engine (Test Plan 6.3) | Có (kết quả chạy thì không) |
 
 ## Tái tạo
@@ -58,7 +59,16 @@ engine\.venv\Scripts\python -I data/scripts/run_scenarios.py
 - THU không có dòng mua sắm trong Data Model 8.2 nên khách hàng `C137986193` đã khảo sát không được dùng.
 - Thời điểm giao dịch là số ngày lùi từ lúc nạp cộng tối đa 2 giờ, nên lịch sử giữ giờ trong ngày gần với lúc nạp.
 
-## Giả định chưa xác minh
+## Ý nghĩa các cột (đã xác minh)
 
-- File không ghi nghĩa của mã `age` (`0`–`6`, `U`). Việc chọn khách hàng nguồn giả định mã tăng dần theo nhóm tuổi (`1` ≈ 19–25, `2` ≈ 26–35, `3` ≈ 36–45, `4` ≈ 46–55, `5` ≈ 56–65). **Chưa xác minh.**
-- File không ghi đơn vị tiền. Engine chỉ dùng tỉ lệ so với trung vị nên đơn vị không ảnh hưởng.
+Theo bài báo gốc (Lopez-Rojas & Axelsson, EMSS 2014, [bản PDF](https://www.msc-les.org/proceedings/emss/2014/EMSS2014_144.pdf)):
+
+- `amount`: **euro** ("All prices given are in euro", mục 4 và mục 7).
+- `step`: mỗi bước là một ngày giao dịch; 180 bước khoảng 6 tháng.
+- `age` (Bảng 2): `0` ≤ 18, `1` 19–25, `2` 26–35, `3` 36–45, `4` 46–55, `5` 56–65, `6` > 65, `U` không rõ.
+- `gender` (Bảng 3): `F` nữ, `M` nam, `E` doanh nghiệp (enterprise), `U` không rõ.
+
+## Quy đổi tiền
+
+- **File seed:** mỗi dòng chi tiêu lấy từ BankSim được đưa về trung vị neo của dòng đó ở Data Model 8.2 (tỉ lệ so với trung vị của khách hàng gốc), để khớp mức tiền của persona Việt Nam.
+- **Tỉ lệ làm phiền trên BankSim:** một tỷ giá chính thức cho mọi khách hàng, Vietcombank EUR/VND cập nhật lúc 16:23 ngày 01/12/2026, lấy trung bình giá mua chuyển khoản (27.905,20) và giá bán (29.083,15) = 28.494,175 đồng mỗi euro, làm tròn nghìn đồng. Chỉ tính khách hàng cá nhân (bỏ `E`) từ 19 tuổi trở lên (bỏ mã `0`, BR-29).

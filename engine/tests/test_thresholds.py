@@ -26,7 +26,7 @@ def _suggest(client, amounts, age=62, usual=None, extra=()):
 
 
 def test_worked_example(client):
-    # 1..10 million: P90 = 9.1M, 3 x P95 = 3 x 9.55M = 28.65M, w = 10/30, age 62 -> 2M / 10M.
+    # 1..10 million: P90 = 9.1M, 3 x P95 = 3 x 9.55M = 28.65M, w = min(1, 10/30) = 1/3, age 62 -> 2M / 10M.
     # unusual  = 9.1/3 + 2 x 2/3   = 4.3667M -> 4.4M
     # guardian = 28.65/3 + 10 x 2/3 = 16.2167M -> 16.3M
     body = _suggest(client, [i * MILLION for i in range(1, 11)])
@@ -56,20 +56,33 @@ def test_usual_amount_answer_replaces_age_table(client):
 
 
 def test_usual_amount_answer_is_blended_like_the_age_default(client):
-    # n = 20 -> w = 0.5. Personal 2M / 6M, answer 1M -> defaults 2M / 6M: result 2M / 6M.
+    # n = 20 -> w = 2/3. Personal 2M / 6M, answer 1M -> defaults 2M / 6M: result 2M / 6M.
     body = _suggest(client, [2 * MILLION] * 20, age=30, usual=MILLION)
-    assert (body["thresholdUnusual"], body["thresholdGuardian"], body["personalWeight"]) == (2_000_000, 6_000_000, 0.5)
+    assert (body["thresholdUnusual"], body["thresholdGuardian"], body["personalWeight"]) == (2_000_000, 6_000_000, 0.67)
 
 
 def test_exact_boundary_is_not_rounded_up_again(client):
-    # n = 20 -> w = 0.5; unusual = 0.5 x 2M + 0.5 x 2M = 2M exactly; guardian = 0.5 x 6M + 0.5 x 10M = 8M.
-    body = _suggest(client, [2 * MILLION] * 20)
+    # n = 15 -> w = 1/2; unusual = 0.5 x 2M + 0.5 x 2M = 2M exactly; guardian = 0.5 x 6M + 0.5 x 10M = 8M.
+    body = _suggest(client, [2 * MILLION] * 15)
     assert (body["thresholdUnusual"], body["thresholdGuardian"]) == (2_000_000, 8_000_000)
 
 
-@pytest.mark.parametrize("n,weight", [(1, 0.05), (5, 0.2), (20, 0.5), (60, 0.75), (180, 0.9)])
-def test_personal_weight_is_n_over_n_plus_20(client, n, weight):
+@pytest.mark.parametrize("n,weight", [(1, 0.03), (5, 0.17), (15, 0.5), (29, 0.97), (30, 1.0), (180, 1.0)])
+def test_personal_weight_is_min_1_n_over_30(client, n, weight):
     assert _suggest(client, [MILLION] * n)["personalWeight"] == weight
+
+
+def test_from_30_transactions_age_defaults_no_longer_count(client):
+    # BR-26: same history, different age groups -> same thresholds once n >= 30.
+    amounts = [300_000 + 10_000 * i for i in range(30)]
+    young, middle, old = (_suggest(client, amounts, age=a) for a in (20, 40, 70))
+    assert young == middle == old
+    assert young["personalWeight"] == 1.0
+
+
+def test_below_30_transactions_age_defaults_still_count(client):
+    amounts = [300_000 + 10_000 * i for i in range(29)]
+    assert _suggest(client, amounts, age=20) != _suggest(client, amounts, age=40)
 
 
 def test_marked_scam_rows_are_ignored(client):
