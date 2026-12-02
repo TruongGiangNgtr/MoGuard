@@ -69,6 +69,11 @@ def test_health_needs_no_key(anon_client, headers):
     assert set(response.json()) == {"status", "engineVersion", "llmProvider"}
 
 
+def test_health_accepts_head(anon_client):
+    # UptimeRobot's free plan cannot change its method from HEAD.
+    assert anon_client.head("/internal/v1/health").status_code == 200
+
+
 def test_request_log_has_no_body_content(client, caplog):
     caplog.set_level("INFO", logger="engine.request")
     client.post("/internal/v1/chat/analyze", json={"requestId": "log-test-1", "text": "Bí mật riêng tư"})
