@@ -322,3 +322,39 @@ def test_story_never_reaches_logs(analyze_body, caplog):
 def test_rule_part_is_deterministic(client, fake_llm, analyze_body):
     first = _ok(client, fake_llm, analyze_body, SCAM_ANSWER)
     assert _ok(client, fake_llm, analyze_body, SCAM_ANSWER) == first
+
+
+# ---------- Round 2 regressions: BUG-06 (S8 for THU), BUG-09 (amount in the summary) ----------
+
+def _story_case(case_id: str) -> dict:
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "data" / "testset" / "stories.jsonl"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return copy.deepcopy(next(r for r in rows if r["id"] == case_id))
+
+
+def test_bug06_thu_s8_profile_carries_supplier_habit_and_steps_down(client, fake_llm):
+    # ST-021 is S8 for THU (Test Plan TC-DEMO-11). The rule part must turn a clean PLAUSIBLE into WARN.
+    case = _story_case("ST-021")
+    answer = {**PLAUSIBLE_ANSWER, "memoryFeatures": {**PLAUSIBLE_ANSWER["memoryFeatures"], "purpose": "GOODS", "relation": "SUPPLIER"}}
+    result = _ok(client, fake_llm, case["request"], answer)
+    assert result["outcome"] == "WARN" and result["aiHold"] is False
+    assert '"purpose": "GOODS", "relation": "SUPPLIER"' in fake_llm.sent_text()
+
+
+def test_bug06_prompt_judges_signs_against_the_profile(client, fake_llm):
+    # Round 2: the LLM tagged UNSEEN_GOODS_SERVICE for THU, whose profile shows recurring supplier payments.
+    _post(client, _story_case("ST-021")["request"], PLAUSIBLE_ANSWER, fake_llm)
+    system = fake_llm.calls[-1]["system"]
+    assert "is not a sign by itself" in system
+    assert "UPFRONT_PAYMENT is only for" in system
+    assert "byPurposeAndRelation" in system
+
+
+def test_bug09_prompt_forbids_stating_the_transfer_amount(client, fake_llm, analyze_body):
+    # Round 2: the summary said "chuyển 2 triệu" while the transfer was 1,700,000; the amount came from the story.
+    _post(client, analyze_body, SCAM_ANSWER, fake_llm)
+    assert str(analyze_body["transaction"]["amount"]) not in fake_llm.sent_text()
+    assert "Never state the transfer amount" in fake_llm.calls[-1]["system"]

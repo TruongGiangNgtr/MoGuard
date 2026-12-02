@@ -2,7 +2,7 @@
 
 Dịch vụ FastAPI không lưu trạng thái, chấm rủi ro cho từng giao dịch trước khi tiền rời ví. Không truy cập database. Chỉ backend gọi được (header `X-Internal-Key`). Hợp đồng API: [API Contract mục 5](../docs/03-api-contract.md#5-api-nội-bộ-risk-engine). Thuật toán: [Risk Engine Spec](../docs/06-risk-engine-spec.md).
 
-> **Phiên bản 0.3.0.** Cả 7 endpoint chạy theo Spec. LLM: Claude Haiku 5.5 (`claude-haiku-5-5`).
+> **Phiên bản 0.3.1.** Cả 7 endpoint chạy theo Spec. LLM: Claude Haiku 5.5 (`claude-haiku-5-5`).
 
 ## Cách engine quyết định
 
