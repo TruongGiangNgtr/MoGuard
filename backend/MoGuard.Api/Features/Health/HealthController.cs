@@ -5,6 +5,6 @@ namespace MoGuard.Api.Features.Health;
 [ApiController]
 public class HealthController : ControllerBase
 {
-    [HttpGet("/health")]
+    [AcceptVerbs("GET", "HEAD", Route = "/health")] // UptimeRobot probes with HEAD
     public IActionResult Get() => Ok(new { status = "ok" });
 }
