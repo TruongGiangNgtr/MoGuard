@@ -38,7 +38,7 @@ const modes = {
   PAUSED: { variant: "safe-paused", label: "An toàn: TẠM DỪNG" },
 } as const;
 // Home shows only the newest few; "Tải thêm" first expands, then pages older ones.
-const RECENT_TX_LIMIT = 5;
+const RECENT_TX_LIMIT = 3;
 export default function HomePage() {
   const auth = useAuth();
   const me = useMe();
