@@ -57,6 +57,7 @@ export default function HomePage() {
           activeTab="home"
           guardianBadgeCount={invitations}
           onSelect={(tab) => navigate(tabs[tab])}
+          onScanQr={() => navigate("/transfer?qr=1")}
         />
       }
     >

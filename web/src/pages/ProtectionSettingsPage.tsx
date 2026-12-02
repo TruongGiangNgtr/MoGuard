@@ -466,6 +466,7 @@ export default function ProtectionSettingsPage() {
           activeTab="settings"
           guardianBadgeCount={guardians.data?.invitationsReceived.length}
           onSelect={(t) => nav(routes[t])}
+          onScanQr={() => nav("/transfer?qr=1")}
         />
       }
     >

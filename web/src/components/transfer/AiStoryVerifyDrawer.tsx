@@ -1,4 +1,11 @@
 import { useRef, useState } from "react";
+import {
+  Lock,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldQuestionMark,
+} from "lucide-react";
+import { emphasizeNumbers } from "@/lib/emphasize";
 import { DrawerFrame } from "./DrawerFrame";
 import {
   startVerification,
@@ -357,28 +364,54 @@ export function AiStoryVerifyDrawer({
             data-testid="story-result"
             data-verdict={result.verdict}
             data-ai-hold={result.aiHold ? "true" : "false"}
-            className={`rounded-xl border p-4 ${result.verdict === "SCAM_LIKELY" ? "mg-danger" : result.verdict === "PLAUSIBLE" ? "mg-warn" : "mg-high"}`}
+            className={`mg-risk mg-alert ${result.verdict === "SCAM_LIKELY" ? "mg-danger" : result.verdict === "PLAUSIBLE" ? "mg-warn" : "mg-high"}`}
           >
-            <h2 className="font-bold">
-              {result.verdict === "SCAM_LIKELY"
-                ? "AI phát hiện dấu hiệu lừa đảo"
-                : result.verdict === "PLAUSIBLE"
-                  ? "Tình huống có vẻ hợp lý"
-                  : "AI chưa đủ cơ sở xác minh"}
-            </h2>
-            <p className="line-clamp-2">{result.reasons.join(" · ")}</p>
-            <p className="mt-2 text-sm">
+            <div className="mg-alert-head">
+              <span className="mg-alert-icon" aria-hidden="true">
+                {result.verdict === "SCAM_LIKELY" ? (
+                  <ShieldAlert size={18} strokeWidth={2.2} />
+                ) : result.verdict === "PLAUSIBLE" ? (
+                  <ShieldCheck size={18} strokeWidth={2.2} />
+                ) : (
+                  <ShieldQuestionMark size={18} strokeWidth={2.2} />
+                )}
+              </span>
+              <h2 className="mg-alert-title">
+                {result.verdict === "SCAM_LIKELY"
+                  ? "AI phát hiện dấu hiệu lừa đảo"
+                  : result.verdict === "PLAUSIBLE"
+                    ? "Tình huống có vẻ hợp lý"
+                    : "AI chưa đủ cơ sở xác minh"}
+              </h2>
+            </div>
+            {result.reasons.length > 0 && (
+              <ul className="mg-alert-list">
+                {result.reasons.map((reason, i) => (
+                  <li key={i}>{emphasizeNumbers(reason)}</li>
+                ))}
+              </ul>
+            )}
+            {(result.aiHold || result.nextAction === "WAIT_GUARDIAN") && (
+              <div className="mg-alert-callout">
+                <Lock size={16} strokeWidth={2.2} aria-hidden="true" />
+                <div>
+                  {result.aiHold && (
+                    <p>
+                      Giao dịch đang tạm giữ, chỉ đi được khi người thân duyệt.
+                    </p>
+                  )}
+                  {result.nextAction === "WAIT_GUARDIAN" && (
+                    <p className="font-medium">
+                      Yêu cầu xác nhận đã được gửi tới người thân.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+            <p className="mg-alert-note">
               AI hỗ trợ nhận diện rủi ro. Bạn vẫn chịu trách nhiệm với giao dịch
               của mình.
             </p>
-            {result.aiHold && (
-              <p className="mt-3 font-semibold">
-                Giao dịch đang tạm giữ, chỉ đi được khi người thân duyệt.
-              </p>
-            )}
-            {result.nextAction === "WAIT_GUARDIAN" && (
-              <p>Yêu cầu xác nhận đã được gửi tới người thân.</p>
-            )}
           </section>
         )}
         {error && (
