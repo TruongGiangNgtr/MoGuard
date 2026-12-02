@@ -63,10 +63,15 @@ export function RiskPreviewCard({
       </div>
       <div className="mt-2 text-sm">
         {reasons.slice(0, 2).map((reason, i) => (
-          <p key={i} className="truncate" title={reason}>
+          <p key={i} className="break-words">
             {reason}
           </p>
         ))}
+        {decision === "WARN" && (
+          <p className="mt-2">
+            Hãy cân nhắc kỹ. Bạn tự chịu trách nhiệm với giao dịch này.
+          </p>
+        )}
       </div>
       {chatSignals.map((signal, i) => (
         <div key={i} className="mt-3 text-sm">

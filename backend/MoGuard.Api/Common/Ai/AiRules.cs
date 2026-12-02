@@ -23,7 +23,7 @@ public static class AiRules
     // Chat checks and stories share one allowance per Vietnam day.
     public static async Task<int> RemainingTodayAsync(this AppDbContext db, Guid userId, DateTimeOffset now, CancellationToken ct)
     {
-        var start = new DateTimeOffset(UserRules.TodayVn(now).ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(7));
+        var start = new DateTimeOffset(UserRules.TodayVn(now).ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(7)).ToUniversalTime(); // Npgsql timestamptz accepts only offset 0
         var used = await db.ChatChecks.CountAsync(c => c.UserId == userId && c.CreatedAt >= start, ct)
             + await db.Verifications.CountAsync(v => v.UserId == userId && v.SubmittedAt >= start, ct);
         return Math.Max(0, DailyLimit - used);

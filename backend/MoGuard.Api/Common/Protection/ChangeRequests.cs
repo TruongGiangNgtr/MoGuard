@@ -77,6 +77,7 @@ public static class ChangeRequests
         var name = await db.Users.Where(u => u.Id == r.UserId).Select(u => u.FullName).FirstAsync(ct);
         foreach (var g in approvers)
             db.Notify(g, "N16", new { protectedName = name, changeType = r.ChangeType, reason = via == "TIMEOUT" ? "TIMEOUT" : "GUARDIAN" }, "CHANGE_REQUEST", r.Id);
+        db.Notify(r.UserId, "N16", new { protectedName = name, changeType = r.ChangeType, reason = via == "TIMEOUT" ? "TIMEOUT" : "GUARDIAN", self = true }, "CHANGE_REQUEST", r.Id); // Overview section 10: user and guardians
         db.Log(decidedBy ?? r.UserId, "CHANGE_APPLIED", "CHANGE_REQUEST", r.Id, new { r.ChangeType, via });
     }
 
