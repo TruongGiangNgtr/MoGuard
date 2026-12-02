@@ -130,6 +130,9 @@ describe("Phase 1 account and wallet flows", () => {
     expect(screen.getByText("1.234.567đ")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Ẩn số dư" }));
     expect(screen.queryByText("1.234.567đ")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tải thêm" })).toBeNull();
+    await user.click(await screen.findByRole("button", { name: "Xem thêm" }));
+    expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
     await user.click(await screen.findByRole("button", { name: "Tải thêm" }));
     expect(await screen.findByText("Test Recipient")).toBeTruthy();
     expect(

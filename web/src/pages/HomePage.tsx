@@ -37,6 +37,7 @@ const modes = {
   OFF: { variant: "safe-off", label: "Lớp nền" },
   PAUSED: { variant: "safe-paused", label: "An toàn: TẠM DỪNG" },
 } as const;
+const RECENT_TX_LIMIT = 5;
 export default function HomePage() {
   const auth = useAuth();
   const me = useMe();
@@ -46,10 +47,13 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [hidden, setHidden] = useState(false);
   const [selectedTx, setSelectedTx] = useState<string | null>(null);
+  const [showAllTx, setShowAllTx] = useState(false);
   const user = me.data;
   const notifications = useNotifications();
   const unread = notifications.data?.unreadCount ?? user?.unreadNotifications;
   const items = transactions.data?.pages.flatMap((page) => page.items) ?? [];
+  const visibleItems = showAllTx ? items : items.slice(0, RECENT_TX_LIMIT);
+  const hasMoreTx = items.length > RECENT_TX_LIMIT || !!transactions.hasNextPage;
   return (
     <MobileShell
       footer={
@@ -259,7 +263,7 @@ export default function HomePage() {
                 ))}
               </div>
             )}
-            {items.map((item) => (
+            {visibleItems.map((item) => (
               <TransactionCard
                 key={item.id}
                 {...item}
@@ -297,7 +301,17 @@ export default function HomePage() {
                 </button>
               </div>
             )}
-            {transactions.hasNextPage && (
+            {!showAllTx && hasMoreTx && (
+              <button
+                type="button"
+                data-testid="home-tx-show-more"
+                className="pressable mg-button mg-secondary w-full"
+                onClick={() => setShowAllTx(true)}
+              >
+                Xem thêm
+              </button>
+            )}
+            {showAllTx && transactions.hasNextPage && (
               <button
                 className="pressable mg-button mg-secondary w-full"
                 disabled={transactions.isFetching}
