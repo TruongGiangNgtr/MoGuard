@@ -61,7 +61,13 @@ export default function HomePage() {
         />
       }
     >
-      <header className="home-header px-5 pb-16 pt-6">
+      <header className="home-header relative overflow-hidden px-5 pb-16 pt-6">
+        <ShieldCheck
+          aria-hidden="true"
+          size={190}
+          strokeWidth={1.2}
+          className="home-header-mark"
+        />
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-extrabold">
             <ShieldCheck size={28} strokeWidth={1.8} />
@@ -161,9 +167,11 @@ export default function HomePage() {
         {user && (
           <Link
             to="/settings/protection"
-            className="pressable transfer-card flex items-center gap-3"
+            className={`pressable home-protect home-protect-${user.safeMode.toLowerCase()}`}
           >
-            <ShieldCheck className="shrink-0 text-blue-800" />
+            <span className="home-protect-icon" aria-hidden="true">
+              <ShieldCheck size={22} strokeWidth={2} />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="font-bold">Bảo vệ giao dịch</p>
               <p className="text-sm text-slate-600">
@@ -195,18 +203,33 @@ export default function HomePage() {
         )}
         <section aria-label="Thao tác ví" className="grid grid-cols-4 gap-2">
           {[
-            { to: "/transfer", label: "Chuyển tiền", Icon: ArrowLeftRight },
-            { to: "/transfer?qr=1", label: "Quét mã QR", Icon: QrCode },
-            { to: "/guardians", label: "Người thân", Icon: Users },
-            { to: "/settings/protection", label: "Bảo vệ", Icon: ShieldCheck },
-          ].map(({ to, label, Icon }) => (
+            {
+              to: "/transfer",
+              label: "Chuyển tiền",
+              Icon: ArrowLeftRight,
+              tone: "blue",
+            },
+            {
+              to: "/transfer?qr=1",
+              label: "Quét mã QR",
+              Icon: QrCode,
+              tone: "indigo",
+            },
+            { to: "/guardians", label: "Người thân", Icon: Users, tone: "mint" },
+            {
+              to: "/settings/protection",
+              label: "Bảo vệ",
+              Icon: ShieldCheck,
+              tone: "sky",
+            },
+          ].map(({ to, label, Icon, tone }) => (
             <Link
               key={to}
               to={to}
               className="pressable flex min-h-24 flex-col items-center gap-2 rounded-xl text-center text-xs font-semibold"
             >
-              <span className="mg-info flex size-14 items-center justify-center rounded-2xl border">
-                <Icon strokeWidth={1.8} />
+              <span className={`home-action home-action-${tone}`}>
+                <Icon strokeWidth={2} />
               </span>
               {label}
               {to === "/guardians" && invitations > 0 && (
