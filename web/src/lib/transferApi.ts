@@ -57,6 +57,7 @@ export interface Receipt {
   redWarning?: boolean;
   verification?: { verdict: string; scenarioType: string } | null;
   aiHold?: boolean;
+  aiHoldCarryOver?: { detectedAt: string; holdUntil: string } | null;
   reasons?: string[];
   guardianRequest?: GuardianRound | null;
   transactionId: string;
