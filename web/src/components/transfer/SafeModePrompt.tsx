@@ -19,6 +19,7 @@ export function SafeModePrompt({ userId }: { userId: string }) {
   }, [key, show]);
   return show ? (
     <Link
+      data-testid="safe-mode-prompt"
       to="/settings/protection"
       className="pressable block rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900"
     >

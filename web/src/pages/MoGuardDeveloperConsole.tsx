@@ -114,7 +114,10 @@ export default function MoGuardDeveloperConsole() {
         )}
         {d && (
           <>
-            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <section
+              data-testid="console-metrics"
+              className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            >
               {[
                 [
                   "Số kịch bản kiểm thử",
@@ -250,6 +253,7 @@ export default function MoGuardDeveloperConsole() {
               Mã quản trị (Admin Key)
               <div className="flex gap-2">
                 <input
+                  data-testid="console-admin-key"
                   type={visible ? "text" : "password"}
                   autoComplete="off"
                   className="transfer-input flex-1"
@@ -272,6 +276,7 @@ export default function MoGuardDeveloperConsole() {
             </label>
             <button
               className="mg-button mg-primary pressable"
+              data-testid="console-reset"
               disabled={busy || !key.trim()}
             >
               Khôi phục dữ liệu demo
@@ -287,6 +292,7 @@ export default function MoGuardDeveloperConsole() {
               <button
                 className="mg-button mg-primary pressable"
                 disabled={busy}
+                data-testid="console-reset-confirm"
                 onClick={() => void reset()}
               >
                 {busy ? "Đang khôi phục…" : "Xác nhận khôi phục"}

@@ -165,6 +165,7 @@ function Waiting({ id }: { id: string }) {
               <button
                 className="mg-button mg-primary pressable w-full"
                 disabled={busy}
+                data-testid="waiting-pay-now"
                 onClick={() => start(false)}
               >
                 Chuyển ngay (Nhập PIN)
@@ -175,6 +176,7 @@ function Waiting({ id }: { id: string }) {
                 <button
                   className="mg-button mg-primary pressable w-full"
                   disabled={busy}
+                  data-testid="waiting-resend"
                   onClick={() =>
                     void run(async () => {
                       await resend.mutateAsync(id);
@@ -193,6 +195,7 @@ function Waiting({ id }: { id: string }) {
                     <label className="flex gap-2 text-sm">
                       <input
                         type="checkbox"
+                        data-testid="waiting-self-confirm-ack"
                         checked={ack}
                         onChange={(e) => setAck(e.target.checked)}
                       />
@@ -201,6 +204,7 @@ function Waiting({ id }: { id: string }) {
                     <button
                       className="mg-button mg-secondary pressable w-full"
                       disabled={busy || !ack}
+                      data-testid="waiting-self-confirm"
                       onClick={() => start(true)}
                     >
                       Tự xác nhận giao dịch
@@ -212,6 +216,7 @@ function Waiting({ id }: { id: string }) {
             <button
               className="mg-button mg-secondary pressable w-full"
               disabled={busy}
+              data-testid="waiting-cancel"
               onClick={() =>
                 void run(async () => {
                   await transferApi.cancel(id);
@@ -229,7 +234,12 @@ function Waiting({ id }: { id: string }) {
         ) : undefined
       }
     >
-      <div className="space-y-4 p-4">
+      <div
+        data-testid="waiting-state"
+        data-status={tx?.status}
+        data-ai-hold={tx ? (tx.aiHold ? "true" : "false") : undefined}
+        className="space-y-4 p-4"
+      >
         {q.isPending && <p role="status">Đang tải giao dịch…</p>}
         {q.isError && (
           <div role="alert">
@@ -256,7 +266,7 @@ function Waiting({ id }: { id: string }) {
               </p>
             )}
             {tx.aiHoldCarryOver && (
-              <p className="tnum text-sm">
+              <p data-testid="waiting-hold-times" className="tnum text-sm">
                 AI nhận ra dấu hiệu lúc{" "}
                 {formatVnDateTime(tx.aiHoldCarryOver.detectedAt)}. Tạm giữ đến{" "}
                 {formatVnDateTime(tx.aiHoldCarryOver.holdUntil)}.
@@ -268,7 +278,10 @@ function Waiting({ id }: { id: string }) {
               </p>
             ))}
             {tx.status === "GUARDIAN_PENDING" && (
-              <section className="transfer-card flex flex-col items-center gap-3">
+              <section
+                data-testid="waiting-countdown"
+                className="transfer-card flex flex-col items-center gap-3"
+              >
                 {r && (
                   <RoundCountdown
                     key={r.requestId}

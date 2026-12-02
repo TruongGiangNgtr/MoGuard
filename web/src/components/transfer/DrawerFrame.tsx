@@ -11,6 +11,7 @@ export function DrawerFrame({
   children,
   footer,
   nested = false,
+  testId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -20,6 +21,7 @@ export function DrawerFrame({
   children: ReactNode;
   footer?: ReactNode;
   nested?: boolean;
+  testId?: string;
 }) {
   const Root = nested ? Drawer.NestedRoot : Drawer.Root;
   return (
@@ -27,6 +29,7 @@ export function DrawerFrame({
       <Drawer.Portal>
         <Drawer.Overlay className="mg-overlay fixed inset-0 z-40 bg-[#0F172A]/55 backdrop-blur-[1.5px]" />
         <Drawer.Content
+          data-testid={testId}
           className="mg-drawer fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[96dvh] w-full max-w-[430px] flex-col rounded-t-[24px] bg-white shadow-2xl"
           style={{ height }}
         >

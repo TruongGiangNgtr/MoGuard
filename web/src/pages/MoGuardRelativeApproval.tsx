@@ -71,6 +71,7 @@ function Approval({ id }: { id: string }) {
             <button
               className="mg-button pressable bg-red-600 text-white"
               disabled={mutation.isPending}
+              data-testid="guardian-reject"
               onClick={() => void decide("REJECT")}
             >
               Từ chối (Hủy giao dịch)
@@ -78,6 +79,7 @@ function Approval({ id }: { id: string }) {
             <button
               className="mg-button mg-primary pressable"
               disabled={mutation.isPending}
+              data-testid="guardian-approve"
               onClick={() => void decide("APPROVE")}
             >
               Duyệt giao dịch
@@ -128,7 +130,7 @@ function Approval({ id }: { id: string }) {
                 }
               />
             </section>
-            <section className="transfer-card">
+            <section data-testid="guardian-reasons" className="transfer-card">
               <h2 className="font-bold">Lý do hệ thống cảnh báo</h2>
               <p className="line-clamp-2">{d.reasons.join(" · ")}</p>
             </section>
@@ -138,7 +140,7 @@ function Approval({ id }: { id: string }) {
               </p>
             )}
             {d.aiSummary && (
-              <section className="transfer-card">
+              <section data-testid="guardian-ai-summary" className="transfer-card">
                 <h2 className="font-bold">Tóm tắt AI</h2>
                 <p>{d.aiSummary.summary}</p>
                 <p>{d.aiSummary.scenarioType}</p>
@@ -172,7 +174,11 @@ function Approval({ id }: { id: string }) {
               />
             )}
             {!can && (
-              <p role="status" className="rounded-xl bg-slate-100 p-4">
+              <p
+                data-testid="guardian-request-status"
+                role="status"
+                className="rounded-xl bg-slate-100 p-4"
+              >
                 {["APPROVED", "REJECTED"].includes(d.status)
                   ? `Yêu cầu này đã được xử lý bởi ${d.decidedByName ?? "người thân"}`
                   : blocked || "Yêu cầu này đã hết hạn"}

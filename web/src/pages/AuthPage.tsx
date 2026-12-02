@@ -91,6 +91,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
                 Số điện thoại
                 <input
                   className="auth-input"
+                  data-testid="login-phone"
                   name="phone"
                   type="tel"
                   autoComplete="tel"
@@ -109,6 +110,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
                     Họ tên
                     <input
                       className="auth-input"
+                      data-testid="register-full-name"
                       name="fullName"
                       autoComplete="name"
                       required
@@ -120,6 +122,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
                     Ngày sinh
                     <input
                       className="auth-input"
+                      data-testid="register-dob"
                       name="dateOfBirth"
                       type="date"
                       autoComplete="bday"
@@ -134,6 +137,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
               <div className="relative !mt-1.5">
                 <input
                   id="pin"
+                  data-testid="login-pin"
                   name="pin"
                   className="auth-input !mt-0 pr-14"
                   type={show ? "text" : "password"}
@@ -160,6 +164,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
                   Xác nhận mã PIN
                   <input
                     className="auth-input"
+                    data-testid="register-pin-confirm"
                     name="confirmPin"
                     type="password"
                     autoComplete="new-password"
@@ -187,6 +192,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
               )}
               <button
                 type="submit"
+                data-testid="login-submit"
                 className="pressable auth-submit"
                 disabled={busy}
               >
@@ -217,6 +223,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
               {personas.slice(0, expanded ? 7 : 5).map((p) => (
                 <button
                   type="button"
+                  data-testid={`login-persona-${p.phone}`}
                   key={p.phone}
                   disabled={busy}
                   aria-pressed={phone === p.phone}
@@ -235,6 +242,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
             <button
               type="button"
               className="pressable mt-2 min-h-11 w-full text-sm font-semibold"
+              data-testid="login-quick-toggle"
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
             >

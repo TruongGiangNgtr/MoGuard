@@ -32,6 +32,7 @@ export function RiskPreviewCard({
     return (
       <div
         role="status"
+        data-testid="risk-preview-loading"
         aria-label="Đang kiểm tra giao dịch"
         className="mg-risk min-h-28 rounded-2xl border border-[var(--border-default)] bg-white p-4"
       >
@@ -51,6 +52,9 @@ export function RiskPreviewCard({
   return (
     <section
       role="status"
+      data-testid="risk-preview"
+      data-decision={decision}
+      data-red-warning={redWarning ? "true" : "false"}
       className={`mg-risk rounded-2xl border p-4 ${redWarning ? "mg-danger" : decision === "WARN" ? "mg-warn" : decision === "ALLOW" ? "mg-info" : "mg-high"}`}
     >
       <div className="flex items-start gap-2">

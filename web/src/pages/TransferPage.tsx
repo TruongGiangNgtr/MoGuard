@@ -193,6 +193,7 @@ export default function TransferPage() {
           rightSlot={
             <button
               type="button"
+              data-testid="transfer-qr-upload"
               disabled={locked}
               onClick={() => fileInput.current?.click()}
               className={`mg-button pressable gap-1 text-sm ${params.get("qr") === "1" ? "mg-primary" : "mg-secondary"}`}
@@ -208,6 +209,7 @@ export default function TransferPage() {
           <button
             type="button"
             disabled={flow.busy || qrBusy}
+            data-testid="transfer-back"
             onClick={() => void back()}
             className="mg-button mg-secondary pressable"
           >
@@ -224,6 +226,7 @@ export default function TransferPage() {
               insufficient ||
               !config.data
             }
+            data-testid="transfer-continue"
             onClick={() => void submit()}
             className="mg-button mg-primary pressable"
           >
@@ -238,6 +241,7 @@ export default function TransferPage() {
     >
       <input
         ref={fileInput}
+        data-testid="transfer-qr-file"
         type="file"
         accept="image/*"
         hidden
@@ -277,6 +281,7 @@ export default function TransferPage() {
               <button
                 key={tab}
                 type="button"
+                data-testid={`transfer-tab-${tab.toLowerCase()}`}
                 aria-pressed={type === tab}
                 onClick={() => {
                   setType(tab);
@@ -295,6 +300,7 @@ export default function TransferPage() {
                 <label className="transfer-label">
                   Ngân hàng
                   <select
+                    data-testid="transfer-bank-select"
                     className="transfer-input"
                     value={bank}
                     onChange={(e) => {
@@ -331,6 +337,7 @@ export default function TransferPage() {
                   Số tài khoản
                   <input
                     className="transfer-input tnum"
+                    data-testid="transfer-account-input"
                     inputMode="numeric"
                     maxLength={20}
                     value={account}
@@ -345,6 +352,7 @@ export default function TransferPage() {
               <label className="transfer-label">
                 Số điện thoại người nhận
                 <input
+                  data-testid="transfer-phone-input"
                   type="tel"
                   inputMode="tel"
                   className="transfer-input tnum"
@@ -376,6 +384,7 @@ export default function TransferPage() {
               )}
             {recipient && (
               <p
+                data-testid="transfer-recipient-name"
                 className="mg-info rounded-xl p-3 text-sm font-extrabold uppercase"
                 role="status"
               >
@@ -409,6 +418,7 @@ export default function TransferPage() {
             <label className="transfer-label text-center">
               Số tiền (đ)
               <NumericFormat
+                data-testid="transfer-amount-input"
                 className="transfer-input tnum text-center text-3xl font-extrabold text-blue-900"
                 value={amount ?? ""}
                 thousandSeparator="."
@@ -446,6 +456,7 @@ export default function TransferPage() {
             <label className="transfer-label">
               Nội dung (tùy chọn)
               <textarea
+                data-testid="transfer-note-input"
                 className="transfer-input min-h-24"
                 maxLength={200}
                 value={note}
@@ -459,6 +470,7 @@ export default function TransferPage() {
         </fieldset>
         <button
           type="button"
+          data-testid="transfer-chat-open"
           onClick={chat}
           className="mg-button mg-secondary pressable w-full gap-2 rounded-2xl border-dashed text-sm"
         >
@@ -497,6 +509,7 @@ export default function TransferPage() {
               <button
                 type="button"
                 disabled={flow.busy}
+                data-testid="transfer-pending-cancel"
                 className="mg-button mg-secondary pressable"
                 onClick={() => void cancel()}
               >
@@ -514,6 +527,7 @@ export default function TransferPage() {
         onOpenChange={(open) => {
           if (!open) void cancel();
         }}
+        testId="warn-drawer"
         title="Kiểm tra trước khi chuyển"
         description="Xem lại thông tin và lưu ý của giao dịch."
         height="75dvh"
@@ -522,6 +536,7 @@ export default function TransferPage() {
             <button
               type="button"
               disabled={flow.busy}
+              data-testid="warn-cancel"
               onClick={() => void cancel()}
               className="mg-button mg-secondary pressable"
             >
@@ -530,6 +545,7 @@ export default function TransferPage() {
             <button
               type="button"
               disabled={flow.busy}
+              data-testid="warn-proceed"
               onClick={() => void flow.proceed().catch(report)}
               className="mg-button mg-primary pressable"
             >
@@ -554,6 +570,7 @@ export default function TransferPage() {
             </p>
             <button
               type="button"
+              data-testid="warn-chat-open"
               onClick={chat}
               className="mg-button mg-secondary pressable w-full"
             >

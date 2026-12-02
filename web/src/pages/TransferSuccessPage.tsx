@@ -32,7 +32,9 @@ export default function TransferSuccessPage() {
               <div className="receipt-check flex size-24 items-center justify-center rounded-full text-white">
                 <Check size={44} strokeWidth={2} />
               </div>
-              <h1 className="text-xl font-extrabold">Chuyển tiền thành công</h1>
+              <h1 data-testid="success-title" className="text-xl font-extrabold">
+                Chuyển tiền thành công
+              </h1>
               <MoneyAmount
                 amount={data.amount}
                 size="xl"
