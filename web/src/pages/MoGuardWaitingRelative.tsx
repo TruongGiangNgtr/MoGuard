@@ -196,8 +196,7 @@ function Waiting({ id }: { id: string }) {
                         checked={ack}
                         onChange={(e) => setAck(e.target.checked)}
                       />
-                      Tôi đã kiểm tra kỹ người nhận và cam kết tự chịu trách
-                      nhiệm
+                      Tôi hiểu rủi ro và tự chịu trách nhiệm với giao dịch này
                     </label>
                     <button
                       className="mg-button mg-secondary pressable w-full"
@@ -254,6 +253,13 @@ function Waiting({ id }: { id: string }) {
               <p className="rounded-xl bg-orange-100 p-4 text-orange-900">
                 Giao dịch đang tạm giữ, chỉ đi được khi người thân duyệt. Bạn có
                 thể gửi lại yêu cầu hoặc hủy giao dịch.
+              </p>
+            )}
+            {tx.aiHoldCarryOver && (
+              <p className="tnum text-sm">
+                AI nhận ra dấu hiệu lúc{" "}
+                {formatVnDateTime(tx.aiHoldCarryOver.detectedAt)}. Tạm giữ đến{" "}
+                {formatVnDateTime(tx.aiHoldCarryOver.holdUntil)}.
               </p>
             )}
             {tx.reasons?.map((reason, i) => (
