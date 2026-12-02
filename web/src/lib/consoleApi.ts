@@ -7,6 +7,8 @@ export interface Evaluation {
   interruptionRate: number | null;
   recallExtended?: number | null;
   bankSimInterruptionRate?: number | null;
+  strongInterventionRate?: number | null;
+  bankSimStrongInterventionRate?: number | null;
   confusionMatrix: { labels: string[]; scam: number[]; legit: number[] };
   aiVerdict?: {
     storyCases: number;

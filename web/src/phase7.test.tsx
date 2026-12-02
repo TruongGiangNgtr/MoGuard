@@ -76,6 +76,9 @@ beforeEach(() => {
     recall: 0.92,
     precision: 88.5,
     interruptionRate: null,
+    strongInterventionRate: 0.11,
+    bankSimInterruptionRate: 0.125,
+    bankSimStrongInterventionRate: 0.04,
     confusionMatrix: {
       labels: ["ALLOW", "WARN", "AI_VERIFY", "GUARDIAN_REQUIRED"],
       scam: [1, 2, 3, 4],

@@ -123,6 +123,15 @@ export default function MoGuardDeveloperConsole() {
                 ["Recall (Bắt đúng lừa đảo)", percent(d.recall)],
                 ["Precision (Độ chính xác can thiệp)", percent(d.precision)],
                 ["Tỉ lệ làm phiền", percent(d.interruptionRate)],
+                ["Tỉ lệ can thiệp mạnh", percent(d.strongInterventionRate)],
+                [
+                  "Tỉ lệ làm phiền (BankSim)",
+                  percent(d.bankSimInterruptionRate),
+                ],
+                [
+                  "Tỉ lệ can thiệp mạnh (BankSim)",
+                  percent(d.bankSimStrongInterventionRate),
+                ],
               ].map(([title, value]) => (
                 <article
                   key={title}
