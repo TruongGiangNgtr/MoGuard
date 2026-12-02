@@ -78,6 +78,7 @@ export default function GuardiansPage() {
           activeTab="guardians"
           guardianBadgeCount={data?.invitationsReceived.length}
           onSelect={(t) => nav(routes[t])}
+          onScanQr={() => nav("/transfer?qr=1")}
         />
       }
     >

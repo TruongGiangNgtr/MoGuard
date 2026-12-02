@@ -1,4 +1,5 @@
-import { ShieldAlert } from "lucide-react";
+import { Info, ShieldAlert, Users } from "lucide-react";
+import { emphasizeNumbers } from "@/lib/emphasize";
 import type { RiskDecision, ChatSignal } from "@/types/moguard";
 export interface RiskPreviewCardProps {
   decision: RiskDecision;
@@ -49,48 +50,58 @@ export function RiskPreviewCard({
         AI_VERIFY: "Cần AI xác minh",
         GUARDIAN_REQUIRED: "Cần người thân xác nhận",
       }[decision];
+  const HintIcon = decision === "GUARDIAN_REQUIRED" ? Users : Info;
   return (
     <section
       role="status"
       data-testid="risk-preview"
       data-decision={decision}
       data-red-warning={redWarning ? "true" : "false"}
-      className={`mg-risk rounded-2xl border p-4 ${redWarning ? "mg-danger" : decision === "WARN" ? "mg-warn" : decision === "ALLOW" ? "mg-info" : "mg-high"}`}
+      className={`mg-risk mg-alert ${redWarning ? "mg-danger" : decision === "WARN" ? "mg-warn" : decision === "ALLOW" ? "mg-info" : "mg-high"}`}
     >
-      <div className="flex items-start gap-2">
-        <ShieldAlert
-          aria-hidden="true"
-          className="shrink-0"
-          strokeWidth={1.8}
-        />
-        <h2 className="font-bold">{title}</h2>
+      <div className="mg-alert-head">
+        <span className="mg-alert-icon" aria-hidden="true">
+          <ShieldAlert size={18} strokeWidth={2.2} />
+        </span>
+        <h2 className="mg-alert-title">{title}</h2>
       </div>
-      <div className="mt-2 text-sm">
-        {reasons.slice(0, 2).map((reason, i) => (
-          <p key={i} className="break-words">
-            {reason}
-          </p>
-        ))}
-        {decision === "WARN" && (
-          <p className="mt-2">
-            Hãy cân nhắc kỹ. Bạn tự chịu trách nhiệm với giao dịch này.
-          </p>
-        )}
-      </div>
+      {reasons.length > 0 && (
+        <ul className="mg-alert-list">
+          {reasons.slice(0, 2).map((reason, i) => (
+            <li key={i}>{emphasizeNumbers(reason)}</li>
+          ))}
+        </ul>
+      )}
       {chatSignals.map((signal, i) => (
-        <div key={i} className="mt-3 text-sm">
-          <p className="font-semibold">
+        <div key={i} className="mt-3 text-sm text-[var(--text-secondary)]">
+          <p className="font-semibold text-[var(--tone)]">
             {labels[signal.type] ?? "Dấu hiệu cần lưu ý"}
           </p>
-          <blockquote className="break-words italic">
+          <blockquote className="mt-1 break-words border-l-2 border-[var(--tone)]/40 pl-2 italic">
             “{signal.quote.slice(0, 120)}”
           </blockquote>
         </div>
       ))}
-      {chatSummary && <p className="mt-2 text-sm">{chatSummary}</p>}
+      {chatSummary && (
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
+          {chatSummary}
+        </p>
+      )}
+      {decision === "WARN" && (
+        <p className="mg-alert-callout">
+          <Info size={16} strokeWidth={2.2} aria-hidden="true" />
+          <span>
+            Hãy cân nhắc kỹ. Bạn tự chịu trách nhiệm với giao dịch này.
+          </span>
+        </p>
+      )}
       {(hint || redWarning) && (
-        <p className="mt-3 border-t border-current/20 pt-2 text-sm">
-          {hint ?? "Hãy dừng lại và kiểm tra thông tin trước khi chuyển tiền."}
+        <p className="mg-alert-callout">
+          <HintIcon size={16} strokeWidth={2.2} aria-hidden="true" />
+          <span>
+            {hint ??
+              "Hãy dừng lại và kiểm tra thông tin trước khi chuyển tiền."}
+          </span>
         </p>
       )}
     </section>
