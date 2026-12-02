@@ -4,6 +4,7 @@ import { DrawerFrame } from "./DrawerFrame";
 import { MarkScamButton } from "./MarkScamButton";
 import { errorMessage } from "@/lib/api";
 import { formatVnDateTime } from "@/lib/format";
+import { transactionStatusLabel } from "@/lib/labels";
 export function TransactionDetailDrawer({
   id,
   onClose,
@@ -44,9 +45,9 @@ export function TransactionDetailDrawer({
             <p className="tnum">
               {d.completedAt
                 ? formatVnDateTime(d.completedAt)
-                : "Backend chưa cung cấp thời gian hoàn tất"}
+                : "Chưa có thông tin thời gian hoàn tất"}
             </p>
-            <p>Trạng thái: {d.status}</p>
+            <p>Trạng thái: {transactionStatusLabel(d.status)}</p>
             {d.status === "COMPLETED" && (
               <MarkScamButton nested key={id} id={id} marked={d.isScam} />
             )}

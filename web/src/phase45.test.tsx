@@ -176,6 +176,29 @@ it("masks recipient details and locks decisions when another guardian wins", asy
   expect(screen.queryByText("123456789")).toBeNull();
   expect(screen.getByText(/6789/)).toBeTruthy();
 });
+it("shows AI summary and chat signals in plain Vietnamese, not raw codes", async () => {
+  vi.mocked(guardianRequestApi.detail).mockResolvedValue({
+    ...(await guardianRequestApi.detail("r")),
+    reasons: ["First reason", "Second reason"],
+    aiSummary: {
+      summary: "Summary text",
+      scenarioType: "AUTHORITY_IMPERSONATION",
+      signals: [{ type: "SECRECY", quote: "keep it secret" }],
+    },
+    chatSignals: [{ type: "SAFE_ACCOUNT", quote: "safe account" }],
+  });
+  mount(true);
+  await screen.findByText("Summary text");
+  expect(screen.getByText("Second reason")).toBeTruthy();
+  expect(
+    screen.getByText("Giả danh công an, tòa án, ngân hàng, cơ quan nhà nước"),
+  ).toBeTruthy();
+  expect(screen.getByText("Yêu cầu giữ bí mật:")).toBeTruthy();
+  expect(screen.getByText("Tài khoản tạm giữ:")).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(
+    /AUTHORITY_IMPERSONATION|SECRECY|SAFE_ACCOUNT/,
+  );
+});
 it("locks expired requests without waiting for a decision error", async () => {
   vi.mocked(guardianRequestApi.detail).mockResolvedValue({
     ...(await guardianRequestApi.detail("r")),

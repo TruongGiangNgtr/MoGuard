@@ -1,5 +1,6 @@
 import { Info, ShieldAlert, Users } from "lucide-react";
 import { emphasizeNumbers } from "@/lib/emphasize";
+import { signalLabel } from "@/lib/labels";
 import type { RiskDecision, ChatSignal } from "@/types/moguard";
 export interface RiskPreviewCardProps {
   decision: RiskDecision;
@@ -10,16 +11,6 @@ export interface RiskPreviewCardProps {
   chatSummary?: string | null;
   isLoading?: boolean;
 }
-const labels: Record<string, string> = {
-  AUTHORITY_IMPERSONATION: "Giả danh cơ quan",
-  URGENCY: "Hối thúc chuyển tiền",
-  SECRECY: "Yêu cầu giữ bí mật",
-  SAFE_ACCOUNT: "Tài khoản tạm giữ",
-  UPFRONT_PAYMENT: "Yêu cầu nạp tiền trước",
-  INVESTMENT_PROMISE: "Hứa lợi nhuận",
-  CREDENTIAL_REQUEST: "Yêu cầu thông tin bảo mật",
-  OTHER: "Dấu hiệu khác",
-};
 export function RiskPreviewCard({
   decision,
   redWarning,
@@ -75,7 +66,7 @@ export function RiskPreviewCard({
       {chatSignals.map((signal, i) => (
         <div key={i} className="mt-3 text-sm text-[var(--text-secondary)]">
           <p className="font-semibold text-[var(--tone)]">
-            {labels[signal.type] ?? "Dấu hiệu cần lưu ý"}
+            {signalLabel(signal.type)}
           </p>
           <blockquote className="mt-1 break-words border-l-2 border-[var(--tone)]/40 pl-2 italic">
             “{signal.quote.slice(0, 120)}”

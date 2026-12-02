@@ -6,6 +6,7 @@ import { useReceipt } from "@/hooks/useTransfer";
 import type { Receipt } from "@/lib/transferApi";
 import { formatVnDateTime } from "@/lib/format";
 import { errorMessage } from "@/lib/api";
+import { transactionStatusLabel } from "@/lib/labels";
 export default function TransferSuccessPage() {
   const { id = "" } = useParams();
   const location = useLocation();
@@ -43,7 +44,7 @@ export default function TransferSuccessPage() {
               <p className="tnum text-sm text-slate-500">
                 {data.completedAt
                   ? formatVnDateTime(data.completedAt)
-                  : "Backend chưa cung cấp thời gian hoàn tất"}
+                  : "Chưa có thông tin thời gian hoàn tất"}
               </p>
             </section>
             <section className="transfer-card space-y-4 shadow-lg shadow-blue-900/5">
@@ -77,7 +78,8 @@ export default function TransferSuccessPage() {
           </>
         ) : !receipt.isError ? (
           <p role="status">
-            Giao dịch chưa hoàn tất. Trạng thái: {data?.status}
+            Giao dịch chưa hoàn tất. Trạng thái:{" "}
+            {transactionStatusLabel(data?.status)}
           </p>
         ) : null}
         {receipt.isError && (

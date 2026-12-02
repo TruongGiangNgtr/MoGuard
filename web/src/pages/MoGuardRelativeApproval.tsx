@@ -14,6 +14,7 @@ import {
   remaining,
 } from "@/hooks/useGuardianFlow";
 import { ApiError, errorMessage } from "@/lib/api";
+import { scenarioLabel, signalLabel } from "@/lib/labels";
 export default function Route() {
   const { requestId = "" } = useParams();
   return <Approval key={requestId} id={requestId} />;
@@ -132,7 +133,13 @@ function Approval({ id }: { id: string }) {
             </section>
             <section data-testid="guardian-reasons" className="transfer-card">
               <h2 className="font-bold">Lý do hệ thống cảnh báo</h2>
-              <p className="line-clamp-2">{d.reasons.join(" · ")}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                {d.reasons.map((reason, i) => (
+                  <li key={i} className="break-words">
+                    {reason}
+                  </li>
+                ))}
+              </ul>
             </section>
             {d.aiHold && (
               <p className="text-orange-900">
@@ -142,13 +149,28 @@ function Approval({ id }: { id: string }) {
             {d.aiSummary && (
               <section data-testid="guardian-ai-summary" className="transfer-card">
                 <h2 className="font-bold">Tóm tắt AI</h2>
-                <p>{d.aiSummary.summary}</p>
-                <p>{d.aiSummary.scenarioType}</p>
-                {d.aiSummary.signals.map((s, i) => (
-                  <p key={i}>
-                    {s.type}: <i>“{s.quote}”</i>
+                <p className="mt-2">{d.aiSummary.summary}</p>
+                {scenarioLabel(d.aiSummary.scenarioType) && (
+                  <p className="mt-3">
+                    <span className="font-semibold">Loại lừa đảo: </span>
+                    {scenarioLabel(d.aiSummary.scenarioType)}
                   </p>
-                ))}
+                )}
+                {d.aiSummary.signals.length > 0 && (
+                  <>
+                    <h3 className="mt-3 font-semibold">Dấu hiệu</h3>
+                    <ul className="mt-1 space-y-2">
+                      {d.aiSummary.signals.map((s, i) => (
+                        <li key={i} className="break-words">
+                          <span className="font-semibold">
+                            {signalLabel(s.type)}:
+                          </span>{" "}
+                          <i>“{s.quote}”</i>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </section>
             )}
             {d.chatSignals.length > 0 && (
@@ -156,11 +178,16 @@ function Approval({ id }: { id: string }) {
                 <h2 className="font-bold">
                   Dấu hiệu AI phát hiện trong đoạn chat
                 </h2>
-                {d.chatSignals.map((s, i) => (
-                  <p key={i}>
-                    {s.type}: <i>“{s.quote}”</i>
-                  </p>
-                ))}
+                <ul className="mt-2 space-y-2">
+                  {d.chatSignals.map((s, i) => (
+                    <li key={i} className="break-words">
+                      <span className="font-semibold">
+                        {signalLabel(s.type)}:
+                      </span>{" "}
+                      <i>“{s.quote}”</i>
+                    </li>
+                  ))}
+                </ul>
                 <p className="mt-3 text-sm text-slate-500">
                   Ảnh gốc đã được xóa để bảo vệ quyền riêng tư
                 </p>
