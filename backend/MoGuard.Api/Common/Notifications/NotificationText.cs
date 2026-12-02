@@ -107,6 +107,10 @@ public static class NotificationText
                     "Bạn không cần làm gì thêm với yêu cầu này."));
             case "N16":
                 var u16 = Str(p, "protectedName");
+                if (Bool(p, "self"))
+                    return ("Thay đổi cài đặt bảo vệ của bạn đã có hiệu lực", Lines(
+                        $"Thay đổi: {ChangeVerb(Str(p, "changeType"))}.",
+                        "Lý do có hiệu lực: " + (Str(p, "reason") == "TIMEOUT" ? "không ai phản hồi trong 48 giờ." : "người thân đã đồng ý.")));
                 return ($"Thay đổi cài đặt bảo vệ của {u16} đã có hiệu lực", Lines(
                     $"Thay đổi: {ChangeVerb(Str(p, "changeType"))}.",
                     "Lý do có hiệu lực: " + (Str(p, "reason") == "TIMEOUT" ? "không ai phản hồi trong 48 giờ." : "người thân đã đồng ý."),
