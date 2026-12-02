@@ -77,7 +77,7 @@ export function SessionChat({
         setRemaining(0);
       const message =
         e instanceof ApiError && e.status === 404
-          ? "Backend chưa cung cấp chức năng kiểm tra đoạn chat."
+          ? "Chức năng này tạm thời chưa dùng được. Vui lòng thử lại sau."
           : e instanceof ApiError
             ? ((
                 {

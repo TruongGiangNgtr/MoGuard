@@ -11,6 +11,7 @@ import { useClock, remaining } from "@/hooks/useGuardianFlow";
 import { changeLabels } from "@/lib/protectionApi";
 import { ApiError, errorMessage } from "@/lib/api";
 import { formatVnDateTime } from "@/lib/format";
+import { changeRequestStatusLabel } from "@/lib/labels";
 export default function Route() {
   const { requestId = "" } = useParams();
   return <Decision key={requestId} id={requestId} />;
@@ -110,14 +111,17 @@ function Decision({ id }: { id: string }) {
         )}
         {d && !q.isError && (
           <>
-            <StatusBadge variant="guardian-pending" label={d.status} />
+            <StatusBadge
+              variant="guardian-pending"
+              label={changeRequestStatusLabel(d.status)}
+            />
             <section className="transfer-card space-y-3">
               <h2 className="text-lg font-bold">
-                {changeLabels[d.changeType] ?? d.changeType}
+                {changeLabels[d.changeType] ?? "Thay đổi cài đặt bảo vệ"}
               </h2>
               <p>
                 Người gửi:{" "}
-                {d.protectedUser?.name ?? "Backend chưa cung cấp tên"}
+                {d.protectedUser?.name ?? "Chưa có thông tin"}
               </p>
               {payload?.thresholdUnusual !== undefined && (
                 <p>
@@ -149,15 +153,15 @@ function Decision({ id }: { id: string }) {
             </section>
             {!complete && (
               <p role="alert">
-                Backend chưa cung cấp đủ người gửi và chi tiết thay đổi. Chưa
-                thể duyệt yêu cầu.
+                Chưa có đủ thông tin người gửi và chi tiết thay đổi. Chưa thể
+                duyệt yêu cầu.
               </p>
             )}
             {!can && (
               <p role="status">
                 {blocked ||
                   (d.status === "PENDING" && remaining(d.autoApplyAt, now) === 0
-                    ? "Đã tới hạn tự áp dụng; đang chờ backend cập nhật."
+                    ? "Đã tới hạn tự áp dụng; hệ thống đang cập nhật."
                     : d.canDecide === false
                       ? "Bạn không được duyệt yêu cầu này."
                       : "Yêu cầu không sẵn sàng để duyệt.")}

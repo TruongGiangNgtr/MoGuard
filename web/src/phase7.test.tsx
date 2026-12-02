@@ -226,7 +226,7 @@ it("blocks decisions when required detail or permission is absent", async () => 
     canDecide: false,
   });
   mount(<Decision />);
-  await screen.findByText(/Backend chưa cung cấp đủ/);
+  await screen.findByText(/Chưa có đủ thông tin người gửi/);
   expect(screen.queryByRole("button", { name: "Đồng ý" })).toBeNull();
 });
 it("does not offer decisions after auto-apply deadline", async () => {

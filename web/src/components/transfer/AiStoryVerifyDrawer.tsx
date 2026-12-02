@@ -77,7 +77,7 @@ export function AiStoryVerifyDrawer({
       if (cancelled.current) return;
       if (!Array.isArray(r.prompts))
         throw new Error(
-          "Backend chưa trả câu hỏi gợi ý theo hợp đồng kể chuyện mới.",
+          "Chưa tải được câu hỏi gợi ý. Vui lòng thử lại sau.",
         );
       setPurpose(p);
       setPrompts(r.prompts);
@@ -85,7 +85,7 @@ export function AiStoryVerifyDrawer({
     } catch (e) {
       setError(
         e instanceof ApiError && e.status === 404
-          ? "Backend chưa cung cấp API xác minh kể chuyện."
+          ? "Chức năng này tạm thời chưa dùng được. Vui lòng thử lại sau."
           : errorMessage(e),
       );
     } finally {
@@ -212,8 +212,8 @@ export function AiStoryVerifyDrawer({
       <div className="space-y-4">
         {!readyConfig && (
           <p role="alert">
-            Backend chưa cung cấp cấu hình kể chuyện (storyMaxChars,
-            storyMinChars, storyWaitSeconds). Chưa thể gửi xác minh.
+            Chưa tải được cài đặt kể chuyện. Chưa thể gửi xác minh, vui lòng
+            thử lại sau.
           </p>
         )}
         {!sent && (
@@ -323,7 +323,7 @@ export function AiStoryVerifyDrawer({
               text.trim().length < (config.storyMinChars ?? 0) && (
                 <p className="text-sm text-orange-900">
                   Câu chuyện dưới {config.storyMinChars} ký tự sẽ được xử lý là
-                  chưa rõ tình huống (UNCERTAIN).
+                  chưa rõ tình huống.
                 </p>
               )}
             {remaining !== null && (
