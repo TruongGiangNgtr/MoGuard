@@ -37,6 +37,7 @@ _internal_key_doc = APIKeyHeader(name="X-Internal-Key", auto_error=False)
 router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(_internal_key_doc)])
 
 
+@router.head("/health", include_in_schema=False)  # UptimeRobot probes with HEAD
 @router.get("/health", response_model=HealthResponse)
 def health(request: Request) -> HealthResponse:
     llm: LLMClient = request.app.state.llm
