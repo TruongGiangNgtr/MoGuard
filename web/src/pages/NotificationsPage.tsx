@@ -74,6 +74,8 @@ export default function NotificationsPage() {
         {q.data?.items.length === 0 && <p>Chưa có thông báo.</p>}
         {q.data?.items.map((n) => (
           <article
+            data-testid="notification-item"
+            data-template={n.templateCode}
             key={n.notificationId}
             className={`rounded-2xl border border-slate-200 p-4 ${n.read ? "bg-white" : "bg-[#F8FBFF]"}`}
           >
@@ -105,6 +107,7 @@ export default function NotificationsPage() {
                   <button
                     className="mg-button mg-secondary pressable"
                     disabled={actions.isPending}
+                    data-testid="invitation-decline"
                     onClick={() => void reply(n, "decline")}
                   >
                     Từ chối
@@ -112,6 +115,7 @@ export default function NotificationsPage() {
                   <button
                     className="mg-button mg-primary pressable"
                     disabled={actions.isPending}
+                    data-testid="invitation-accept"
                     onClick={() => void reply(n, "accept")}
                   >
                     Chấp nhận
@@ -121,6 +125,7 @@ export default function NotificationsPage() {
             {n.templateCode === "N06" &&
               n.action?.type === "GUARDIAN_REQUEST" && (
                 <button
+                  data-testid="notification-open-request"
                   className="mg-button mg-secondary pressable mt-3"
                   onClick={() => open(n)}
                 >

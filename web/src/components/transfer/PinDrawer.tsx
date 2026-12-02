@@ -43,6 +43,7 @@ function PinSession({
     <DrawerFrame
       open={open}
       onOpenChange={onOpenChange}
+      testId="pin-drawer"
       title="Nhập mã PIN ví MoGuard"
       description={
         subtitle ??
@@ -68,6 +69,7 @@ function PinSession({
             key ? (
               <button
                 key={`digit-${key}`}
+                data-testid={`pin-key-${key}`}
                 type="button"
                 className="mg-key pressable"
                 aria-label={key === "backspace" ? "Xóa một số" : key}
@@ -92,6 +94,7 @@ function PinSession({
     >
       <OTPInput
         ref={input}
+        data-testid="pin-input"
         aria-label="Mã PIN 6 chữ số"
         autoComplete="off"
         inputMode="numeric"
@@ -127,6 +130,7 @@ function PinSession({
       {error && (
         <p
           role="alert"
+          data-testid="pin-error"
           className="mt-3 text-center text-sm text-[var(--risk-red-text)]"
         >
           {error}

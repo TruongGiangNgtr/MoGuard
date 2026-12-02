@@ -159,12 +159,14 @@ export function AiStoryVerifyDrawer({
       onOpenChange={(o) => {
         if (!o) void cancel();
       }}
+      testId="story-drawer"
       title="Kể lại để AI cùng kiểm tra"
       description="Chọn mục đích và kể rõ tình huống chuyển tiền của bạn."
       height="90dvh"
       footer={
         <div className="grid grid-cols-2 gap-3">
           <button
+            data-testid="story-cancel"
             className="mg-button mg-secondary pressable"
             onClick={() => void cancel()}
           >
@@ -173,6 +175,7 @@ export function AiStoryVerifyDrawer({
           {result ? (
             <button
               className="mg-button mg-primary pressable"
+              data-testid="story-result-continue"
               onClick={() => onResult(result)}
             >
               Tiếp tục
@@ -181,6 +184,7 @@ export function AiStoryVerifyDrawer({
             <button
               className="mg-button mg-primary pressable"
               disabled={busy}
+              data-testid="story-recover"
               onClick={() => void recover()}
             >
               Kiểm tra trạng thái
@@ -189,6 +193,7 @@ export function AiStoryVerifyDrawer({
             <button
               className="mg-button mg-primary pressable"
               disabled={!valid || !readyConfig}
+              data-testid="story-submit"
               onClick={() => setConfirm(true)}
             >
               {busy ? "Đang xử lý…" : "Gửi câu chuyện"}
@@ -214,6 +219,7 @@ export function AiStoryVerifyDrawer({
                     <button
                       key={key}
                       className={`mg-button pressable ${purpose === key ? "mg-primary" : "mg-secondary"}`}
+                      data-testid={`story-purpose-${key}`}
                       aria-pressed={purpose === key}
                       onClick={() => void select(key)}
                     >
@@ -225,7 +231,10 @@ export function AiStoryVerifyDrawer({
             </fieldset>
             {busy && <p role="status">Đang chuẩn bị câu hỏi gợi ý…</p>}
             {prompts.length > 0 && (
-              <section className="rounded-xl bg-blue-50 p-3">
+              <section
+                data-testid="story-prompts"
+                className="rounded-xl bg-blue-50 p-3"
+              >
                 <h2 className="font-bold">Gợi ý để bạn dễ kể</h2>
                 {prompts.map((p) => (
                   <p key={p.id} className="mt-2 text-sm">
@@ -237,6 +246,7 @@ export function AiStoryVerifyDrawer({
             <label className="transfer-label">
               Câu chuyện của bạn
               <textarea
+                data-testid="story-text"
                 className="transfer-input min-h-40"
                 disabled={busy || !purpose}
                 maxLength={config.storyMaxChars}
@@ -257,6 +267,7 @@ export function AiStoryVerifyDrawer({
               <input
                 type="file"
                 multiple
+                data-testid="story-images"
                 accept="image/jpeg,image/png,image/webp"
                 disabled={busy || !purpose}
                 onChange={(e) => {
@@ -309,7 +320,7 @@ export function AiStoryVerifyDrawer({
                 </p>
               )}
             {remaining !== null && (
-              <p className="text-sm tnum">
+              <p data-testid="story-remaining" className="text-sm tnum">
                 Còn {remaining} lượt AI hôm nay. Hết lượt, hệ thống sẽ chuyển
                 sang kết luận chưa rõ tình huống.
               </p>
@@ -317,6 +328,7 @@ export function AiStoryVerifyDrawer({
             <label className="flex gap-3 text-sm">
               <input
                 type="checkbox"
+                data-testid="story-consent"
                 checked={consent}
                 disabled={busy}
                 onChange={(e) => setConsent(e.target.checked)}
@@ -327,6 +339,7 @@ export function AiStoryVerifyDrawer({
             <button
               className="mg-button mg-secondary pressable w-full"
               disabled={busy}
+              data-testid="story-open-chat"
               onClick={onOpenChat}
             >
               Gửi thêm đoạn chat để AI kiểm tra
@@ -341,6 +354,9 @@ export function AiStoryVerifyDrawer({
         )}
         {result && (
           <section
+            data-testid="story-result"
+            data-verdict={result.verdict}
+            data-ai-hold={result.aiHold ? "true" : "false"}
             className={`rounded-xl border p-4 ${result.verdict === "SCAM_LIKELY" ? "mg-danger" : result.verdict === "PLAUSIBLE" ? "mg-warn" : "mg-high"}`}
           >
             <h2 className="font-bold">
@@ -373,6 +389,7 @@ export function AiStoryVerifyDrawer({
         {confirm && (
           <section
             role="alertdialog"
+            data-testid="story-confirm-dialog"
             aria-label="Bạn đã kể xong chưa?"
             className="space-y-3 rounded-xl border border-blue-200 bg-blue-50 p-4"
           >
@@ -384,6 +401,7 @@ export function AiStoryVerifyDrawer({
             <div className="grid grid-cols-2 gap-2">
               <button
                 className="mg-button mg-secondary pressable"
+                data-testid="story-confirm-edit"
                 onClick={() => setConfirm(false)}
               >
                 Kể tiếp
@@ -391,6 +409,7 @@ export function AiStoryVerifyDrawer({
               <button
                 className="mg-button mg-primary pressable"
                 disabled={busy}
+                data-testid="story-confirm-send"
                 onClick={() => void submit()}
               >
                 Đã kể xong, gửi

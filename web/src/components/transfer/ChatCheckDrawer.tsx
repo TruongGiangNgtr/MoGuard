@@ -98,6 +98,7 @@ function ChatSession({
     <DrawerFrame
       open={open}
       onOpenChange={onOpenChange}
+      testId="chat-drawer"
       title="Nhờ AI kiểm tra đoạn chat"
       description={`Còn ${Math.max(0, remainingToday)}/${dailyLimit} lượt hôm nay`}
       height="81dvh"
@@ -108,6 +109,7 @@ function ChatSession({
             type="button"
             key={tab}
             disabled={busy}
+            data-testid={`chat-tab-${tab}`}
             aria-pressed={mode === tab}
             className={`mg-button pressable ${mode === tab ? "mg-primary" : "mg-secondary"}`}
             onClick={() => {
@@ -123,6 +125,7 @@ function ChatSession({
       {mode === "images" ? (
         <div className="mt-4 space-y-3">
           <input
+            data-testid="chat-file-input"
             ref={fileInput}
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -137,6 +140,7 @@ function ChatSession({
             type="button"
             className="mg-button mg-info pressable flex w-full flex-col gap-2 rounded-2xl border-dashed py-5"
             disabled={busy || files.length >= maxImages}
+            data-testid="chat-pick-images"
             onClick={() => fileInput.current?.click()}
           >
             <ImagePlus aria-hidden="true" strokeWidth={1.8} />
@@ -146,6 +150,7 @@ function ChatSession({
             <button
               type="button"
               disabled={busy}
+              data-testid="chat-use-sample"
               className="mg-button mg-secondary pressable w-full"
               onClick={async () => {
                 setSampleLoading(true);
@@ -189,6 +194,7 @@ function ChatSession({
         <label className="mt-4 block text-sm font-semibold">
           Nội dung tin nhắn
           <textarea
+            data-testid="chat-text"
             className="mt-2 min-h-32 w-full rounded-xl border border-[var(--border-input)] p-3 text-base font-normal"
             maxLength={maxTextLength}
             value={text}
@@ -205,6 +211,7 @@ function ChatSession({
       )}
       <label className="my-4 flex min-h-11 cursor-pointer items-start gap-3 text-sm">
         <input
+          data-testid="chat-consent"
           className="mt-1 size-5 shrink-0 accent-blue-700"
           type="checkbox"
           checked={consent}
@@ -223,6 +230,7 @@ function ChatSession({
       )}
       <button
         type="button"
+        data-testid="chat-submit"
         disabled={!canSubmit}
         className="mg-button mg-primary pressable w-full"
         onClick={() => {
@@ -245,7 +253,11 @@ function ChatSession({
         </p>
       )}
       {status === "DONE" && result && (
-        <div className="mt-4">
+        <div
+          data-testid="chat-result"
+          data-has-signals={result.hasScamSignals ? "true" : "false"}
+          className="mt-4"
+        >
           {result.hasScamSignals ? (
             <RiskPreviewCard
               decision="WARN"
