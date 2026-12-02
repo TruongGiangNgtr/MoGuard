@@ -37,6 +37,8 @@ const modes = {
   OFF: { variant: "safe-off", label: "Lớp nền" },
   PAUSED: { variant: "safe-paused", label: "An toàn: TẠM DỪNG" },
 } as const;
+// Home shows only the newest few; "Tải thêm" first expands, then pages older ones.
+const RECENT_TX_LIMIT = 5;
 export default function HomePage() {
   const auth = useAuth();
   const me = useMe();
@@ -46,10 +48,14 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [hidden, setHidden] = useState(false);
   const [selectedTx, setSelectedTx] = useState<string | null>(null);
+  const [showAllTx, setShowAllTx] = useState(false);
   const user = me.data;
   const notifications = useNotifications();
   const unread = notifications.data?.unreadCount ?? user?.unreadNotifications;
   const items = transactions.data?.pages.flatMap((page) => page.items) ?? [];
+  const visibleItems = showAllTx ? items : items.slice(0, RECENT_TX_LIMIT);
+  const canLoadMore =
+    !!transactions.hasNextPage || (!showAllTx && items.length > RECENT_TX_LIMIT);
   return (
     <MobileShell
       footer={
@@ -259,7 +265,7 @@ export default function HomePage() {
                 ))}
               </div>
             )}
-            {items.map((item) => (
+            {visibleItems.map((item) => (
               <TransactionCard
                 key={item.id}
                 {...item}
@@ -297,11 +303,15 @@ export default function HomePage() {
                 </button>
               </div>
             )}
-            {transactions.hasNextPage && (
+            {canLoadMore && (
               <button
                 className="pressable mg-button mg-secondary w-full"
                 disabled={transactions.isFetching}
-                onClick={() => void transactions.fetchNextPage()}
+                onClick={() => {
+                  setShowAllTx(true);
+                  if (transactions.hasNextPage)
+                    void transactions.fetchNextPage();
+                }}
               >
                 {transactions.isFetchingNextPage ? "Đang tải…" : "Tải thêm"}
               </button>
