@@ -47,7 +47,6 @@ Risk Engine không lưu dữ liệu và chỉ backend gọi được (`X-Interna
 | `engine/` | Risk Engine FastAPI, test pytest, kết quả đánh giá (`engine/evaluation/result.json`) – xem [engine/README.md](engine/README.md) |
 | `web/` | Frontend React – xem [web/README.md](web/README.md) |
 | `data/` | Script sinh dữ liệu, file seed, tập test câu chuyện – xem [data/README.md](data/README.md) |
-| `test-reports/` | Biên bản các vòng kiểm thử tích hợp |
 
 ## Chạy local
 
