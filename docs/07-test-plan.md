@@ -33,7 +33,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| URL | Web: **[Chưa có]** · Backend: **[Chưa có]** · Swagger: `<backend>/swagger` · Risk Engine: `https://moguard-engine.onrender.com` (chỉ cho đội; không đưa vào hướng dẫn giám khảo, DEC-38). Giang điền URL web và backend |
+| URL | Web: https://mo-guard.vercel.app (Console: `/console`) · Backend: https://moguard.onrender.com · Swagger: https://moguard.onrender.com/swagger · Risk Engine: `https://moguard-engine.onrender.com` (chỉ cho đội; không đưa vào hướng dẫn giám khảo, DEC-38). Giang điền URL web và backend |
 | Thiết bị | Máy tính (Chrome, cửa sổ ẩn danh) và ít nhất 1 điện thoại thật |
 | Cấu hình | `DEMO_MODE = true`: khoảng chờ 1 phút, nhắc ở giây 30 (BR-11). Các mốc khác giữ nguyên |
 | Tài khoản | 7 persona, PIN `111111` ([Data Model mục 8](02-data-model-persona.md#8-persona)); tài khoản ngân hàng kịch bản ([Data Model mục 9](02-data-model-persona.md#9-danh-bạ-ngân-hàng-giả-lập)) |
