@@ -56,7 +56,7 @@ Muốn xem phía người thân: mở **cửa sổ ẩn danh** hoặc trình duy
 | 7 | Tú | Bấm "Nhờ AI kiểm tra đoạn chat", bấm **"Dùng ảnh mẫu demo"**, rồi chuyển **7.400.000đ** tới MB 999903771045 | Tú chưa bật chế độ an toàn: cảnh báo đỏ kèm câu trích, Tú vẫn tự quyết |
 | 8 | Tú | Chuyển **7.400.000đ** tới VPB 999906987150 (nhà cung cấp mới) | Không bị làm phiền, vì Tú vốn hay chuyển cho tài khoản mới |
 
-**AI nằm ở đâu?** Thống kê thói quen của từng user quyết định khi nào cần hỏi. Khi cần, AI (Claude Haiku 5.5) đọc câu chuyện bạn kể cùng hồ sơ thói quen của chính bạn và kết luận hợp lý / chưa rõ / có dấu hiệu lừa đảo; luật công khai áp kết luận đó. Developer Console có số đo của AI khi có và khi không có hồ sơ thói quen. Bạn luôn là người quyết định và chịu trách nhiệm với giao dịch của mình.
+**AI nằm ở đâu?** Thống kê thói quen của từng user quyết định khi nào cần hỏi. Khi cần, AI (Claude Haiku 5.5) đọc câu chuyện bạn kể cùng hồ sơ thói quen của chính bạn và kết luận hợp lý / chưa rõ / có dấu hiệu lừa đảo; luật công khai áp kết luận đó. Developer Console có số đo đánh giá trên tập test. Bạn luôn là người quyết định và chịu trách nhiệm với giao dịch của mình.
 
 **Nếu thấy thông báo "Tài khoản này vừa được AI nhận ra dấu hiệu lừa đảo lúc…"** ở kịch bản 1, 2 hoặc phần của Bảo ở kịch bản 4: một giám khảo khác vừa thử kịch bản này. Theo thiết kế, trong 24 giờ sau khi AI phát hiện lừa đảo, mọi giao dịch mới tới cùng tài khoản được tạm giữ ngay, không cần kể lại, để kẻ gian không đổi số tiền rồi bảo nạn nhân kể chuyện khác. Bạn vẫn xem được phía người thân (tóm tắt AI, Duyệt / Từ chối). Muốn tự thử bước kể chuyện, dùng kịch bản 3 hoặc phần của chị Thu ở kịch bản 4.
 
